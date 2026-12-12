@@ -40,7 +40,7 @@ function scegliMisura(misure) {
     return (valide.find((m) => m.larghezza >= LARGHEZZA_MINIMA) || valide[valide.length - 1]).nome;
 }
 
-export default function Occhio({onFotogramma, onChiudi, attiva, inAttesa}) {
+export default function Occhio({onFotogramma, onChiudi, onSchermo, attiva, inAttesa}) {
     const [permesso, chiediPermesso] = useCameraPermissions();
     const [pronta, setPronta] = useState(false);
     const [misura, setMisura] = useState(undefined);
@@ -161,6 +161,13 @@ export default function Occhio({onFotogramma, onChiudi, attiva, inAttesa}) {
                 <TastoLiquido style={styles.occhioTasto} onPress={() => setDavanti((p) => !p)}>
                     <Text style={styles.occhioTastoTesto}>{davanti ? 'RETRO' : 'FRONTALE'}</Text>
                 </TastoLiquido>
+                {/* Dall'occhio allo schermo: stessa vista, altra sorgente.
+                    C'è solo dove la condivisione esiste, cioè su Android. */}
+                {onSchermo ? (
+                    <TastoLiquido style={styles.occhioTasto} onPress={onSchermo}>
+                        <Text style={styles.occhioTastoTesto}>SCHERMO</Text>
+                    </TastoLiquido>
+                ) : null}
                 <TastoLiquido style={styles.occhioTasto} onPress={onChiudi}>
                     <Text style={styles.occhioTastoTesto}>CHIUDI VISTA</Text>
                 </TastoLiquido>

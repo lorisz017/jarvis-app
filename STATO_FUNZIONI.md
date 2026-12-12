@@ -46,6 +46,7 @@ L'ultima versione provata sul telefono e funzionante è sul ramo `funzionante`.
 | Memoria personale — i ricordi | Automatica, parlando | ✅ si annota da solo, resta dopo la chiusura dell'app, e alla domanda successiva la sa |
 | Memoria personale — la nota | Impostazioni → Memoria | ✅ si salva da sola poco dopo l'ultimo tasto, e comunque prima che il pannello si chiuda |
 | La vista (fotocamera dentro la conversazione) | Tasto 📷 in alto | ✅ **funziona**: legge le scritte, capisce il contesto e lo racconta con naturalezza. Un fotogramma al secondo entra nella conversazione accanto alla voce, quindi "questo cos'è" non ha bisogno di spiegazioni |
+| Lo schermo (condivisione dello schermo) | 📷 in alto → SCHERMO | ⏳ **nuova, da provare**: Android chiede "Condividi lo schermo" come le app di registrazione; da lì un fotogramma al secondo dello schermo entra nella conversazione, anche fuori dall'app, mentre gli si parla dalla bolla. Accende la bolla se è spenta. Si ferma da SMETTI, dal 🚫, dalla notifica o dalla barra di stato |
 | Conversazione continua (modalità normale) | Si apre da sola all'avvio | ✅ **funziona**. Si attiva, si parla e resta aperta. Le azioni partono in un istante, più rapide che dal giro normale, e la voce è quella del modello stesso |
 | Scelta della voce naturale | Impostazioni → Voce naturale | ⏳ quattro voci italiane Edge: Diego, Giuseppe, Isabella, Elsa. Riguarda solo la modalità a comandi |
 | Volume pari fra le voci | Automatico | ✅ confermato: le voci più basse arrivano al livello delle altre |

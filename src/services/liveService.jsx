@@ -100,6 +100,12 @@ const conteggi = {
     // risposta. "Va lento" è un'impressione; questo è un numero, e dice se
     // sta lento l'app o sta lento chi risponde.
     ultimaAttesa: 0,
+    // I fotogrammi, della fotocamera o dello schermo: quelli mandati al
+    // modello e quelli arrivati quando la conversazione non era pronta. Se
+    // lui dice di non vedere niente, questi due dicono se le immagini non
+    // partono dal telefono o se partono e vanno perse.
+    fotogrammi: 0,
+    fotogrammiScartati: 0,
 };
 
 export function statisticheLive() {
@@ -310,7 +316,12 @@ export class LiveSession {
     }
 
     sendFrame(base64) {
-        if (!base64 || !this.pronta) return false;
+        if (!base64) return false;
+        if (!this.pronta) {
+            conteggi.fotogrammiScartati += 1;
+            return false;
+        }
+        conteggi.fotogrammi += 1;
         this._invia({realtimeInput: {video: {mimeType: MIME_FOTOGRAMMA, data: base64}}});
         return true;
     }
@@ -448,6 +459,12 @@ export class LiveSession {
                 // di quello che ci si è detti.
                 inputAudioTranscription: {},
                 outputAudioTranscription: {},
+                // Senza, una conversazione con le immagini dentro ha un tetto
+                // di pochi minuti: il contesto si riempie di fotogrammi e il
+                // server chiude. Con la finestra scorrevole i più vecchi
+                // escono man mano, ed è quello che permette di lasciarlo
+                // guardare lo schermo mentre si usa il telefono.
+                contextWindowCompression: {slidingWindow: {}},
             },
         });
     }

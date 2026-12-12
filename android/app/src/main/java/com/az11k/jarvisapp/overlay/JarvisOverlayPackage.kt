@@ -11,6 +11,7 @@ class JarvisOverlayPackage : ReactPackage {
     ): List<NativeModule> = listOf(
         JarvisOverlayModule(reactContext),
         JarvisAudioModule(reactContext),
+        JarvisScreenModule(reactContext),
     )
 
     override fun createViewManagers(

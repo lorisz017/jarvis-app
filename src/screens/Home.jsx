@@ -22,6 +22,7 @@ import MicrophoneButton from '../components/MicrophoneButton';
 import ActivityLog from '../components/ActivityLog';
 import TastoLiquido from '../components/TastoLiquido';
 import Occhio from '../components/Occhio';
+import Schermo from '../components/Schermo';
 import Avviso from '../components/Avviso';
 import Benvenuto from '../components/Benvenuto';
 import ResponseBox from '../components/ResponseBox';
@@ -37,6 +38,13 @@ import {callContact, sendWhatsAppToContact} from '../services/contactsService';
 import {loadState, saveState, DEFAULT_STATE} from '../services/storageService';
 import {LiveSession, isLiveSupported, flushLiveAudio, azioniInCorso} from '../services/liveService';
 import {caricaChiavi, mancaIlNecessario} from '../services/chiaviService';
+import {
+    isSchermoSupportato,
+    avviaSchermo,
+    fermaSchermo,
+    onFotogrammaSchermo,
+    onSchermoFermato,
+} from '../services/schermoService';
 import {useMisure} from '../utils/misure';
 import {
     caricaMemoria,
@@ -68,6 +76,15 @@ export default function Home() {
     const [displayedText, setDisplayedText] = useState('');
     // L'occhio: la fotocamera al posto del radar, dentro la conversazione.
     const [vistaAperta, setVistaAperta] = useState(false);
+    // Cosa guarda la vista: la fotocamera o lo schermo del telefono. Il
+    // riferimento serve a chi ascolta gli eventi nativi, che altrimenti
+    // vedrebbe il valore di quando si è iscritto.
+    const [sorgenteVista, setSorgenteVista] = useState('fotocamera');
+    const sorgenteVistaRef = useRef('fotocamera');
+    // Vero mentre è aperta la finestra di Android che chiede lo schermo: in
+    // quell'istante l'app risulta "uscita", e non deve chiudere la
+    // conversazione per una finestra che ha aperto lei.
+    const richiestaSchermoRef = useRef(false);
     // L'immagine agganciata al campo di testo, in attesa di partire.
     const [allegato, setAllegato] = useState(null);
     // L'avviso che si chiude toccando fuori, al posto della finestra di
@@ -736,6 +753,66 @@ export default function Home() {
         if (!sessioneLiveRef.current && statoLive === 'spenta') await toggleLive();
     };
 
+    const cambiaSorgente = (sorgente) => {
+        sorgenteVistaRef.current = sorgente;
+        setSorgenteVista(sorgente);
+    };
+
+    // Dall'occhio allo schermo. La bolla è la condizione: è lei che tiene
+    // viva la conversazione mentre si usano le altre app, e guardare lo
+    // schermo serve proprio a quello — dentro l'app vedrebbe solo l'app.
+    // Se è spenta si accende qui; se manca il permesso, toggleOverlay spiega
+    // come darlo e ci si ferma.
+    const guardaSchermo = async () => {
+        if (!isOverlayEnabled) {
+            await toggleOverlay();
+            if (!(await hasOverlayPermission())) return;
+        }
+
+        richiestaSchermoRef.current = true;
+        try {
+            if (await avviaSchermo()) cambiaSorgente('schermo');
+        } catch (errore) {
+            // Il motivo esatto, non un "non funziona": è quello che dice
+            // quale correzione fare.
+            setAvviso({titolo: 'SCHERMO NON CONDIVISO', testo: String(errore?.message || errore)});
+        } finally {
+            richiestaSchermoRef.current = false;
+        }
+    };
+
+    // I fotogrammi dello schermo arrivano dal servizio nativo anche mentre
+    // l'app è dietro: vanno nella conversazione come quelli della fotocamera.
+    useEffect(() => {
+        const viaFotogrammi = onFotogrammaSchermo((base64) => {
+            sessioneLiveRef.current?.sendFrame(base64);
+        });
+        // Finita da fuori — dalla notifica, dalla barra di stato, bloccando
+        // il telefono: la vista si chiude, così quello che si vede e quello
+        // che succede restano la stessa cosa. Se è finita perché noi siamo
+        // tornati alla fotocamera, la sorgente è già cambiata e non si tocca
+        // niente.
+        const viaFine = onSchermoFermato((motivo) => {
+            if (sorgenteVistaRef.current !== 'schermo') return;
+            cambiaSorgente('fotocamera');
+            setVistaAperta(false);
+            if (motivo) setAvviso({titolo: 'SCHERMO', testo: String(motivo)});
+        });
+        return () => {
+            viaFotogrammi();
+            viaFine();
+        };
+    }, []);
+
+    // Lo schermo si guarda solo finché la vista è aperta su di lui: chiusa la
+    // vista — a mano, o perché la conversazione è finita — si smette, e la
+    // volta dopo si riparte dalla fotocamera.
+    useEffect(() => {
+        if (vistaAperta && sorgenteVista === 'schermo') return;
+        fermaSchermo();
+        if (!vistaAperta && sorgenteVistaRef.current !== 'fotocamera') cambiaSorgente('fotocamera');
+    }, [vistaAperta, sorgenteVista]);
+
     const contestoAzioni = () => buildToolContext({
         goToSleep: vaiADormire,
         openCamera,
@@ -789,7 +866,7 @@ export default function Home() {
                 return;
             }
 
-            if (isOverlayEnabled) return;
+            if (isOverlayEnabled || richiestaSchermoRef.current) return;
             if (!sessioneLiveRef.current && !avvioInCorsoRef.current) return;
 
             // L'app può uscire **per una propria azione**: impostare una
@@ -1143,12 +1220,20 @@ export default function Home() {
 
                 <SystemStatus/>
 
-                {vistaAperta ? (
+                {vistaAperta && sorgenteVista === 'schermo' ? (
+                    <Schermo
+                        attiva={statoLive === 'attiva'}
+                        inAttesa={statoLive === 'connessione'}
+                        onFotocamera={() => cambiaSorgente('fotocamera')}
+                        onChiudi={() => setVistaAperta(false)}
+                    />
+                ) : vistaAperta ? (
                     <Occhio
                         attiva={statoLive === 'attiva'}
                         inAttesa={statoLive === 'connessione'}
                         onFotogramma={(base64) => sessioneLiveRef.current?.sendFrame(base64)}
                         onChiudi={() => setVistaAperta(false)}
+                        onSchermo={isSchermoSupportato() ? guardaSchermo : undefined}
                     />
                 ) : (
                 <MicrophoneButton

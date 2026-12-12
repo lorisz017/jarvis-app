@@ -374,6 +374,10 @@ export const styles = StyleSheet.create({
     occhioAttesa: {
         position: 'absolute',
     },
+    schermoIcona: {
+        fontSize: 34,
+        marginBottom: 10,
+    },
     occhioComandi: {
         flexDirection: 'row',
         gap: 10,

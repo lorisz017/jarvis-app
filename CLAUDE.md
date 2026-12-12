@@ -119,6 +119,36 @@ sopra i 640 pixel: sotto, il modello non distingue più le scritte. Uno scatto
 per volta, se no un telefono lento accoda fotogrammi che non guarderà
 nessuno.
 
+Dallo stesso canale passa anche **lo schermo del telefono** (da dicembre,
+chiesto da lui dopo una partita a scacchi: la condivisione schermo di Gemini
+non gli bastava, la fotocamera di J.A.R.V.I.S. puntata sulla scacchiera sì).
+Si accende dall'occhio, tasto SCHERMO. È la `MediaProjection` di Android, la
+stessa delle app di registrazione: la finestra di sistema chiede il permesso,
+lo schermo viene copiato su un display invisibile e se ne legge un'immagine
+al secondo — solo quando cambia qualcosa, perché il display ne produce una
+nuova solo allora. Lato corto 720 pixel, JPEG al 60%. Tre regole che vengono
+da Android 14 e non si aggirano:
+
+- **Il servizio va in primo piano col tipo `mediaProjection` *prima* di
+  chiedere la proiezione**, e solo dopo il sì nella finestra. Al contrario
+  lancia un'eccezione.
+- **La richiamata si registra prima di creare il display**, altrimenti
+  `createVirtualDisplay` lancia un'eccezione.
+- **Il permesso vale una volta sola**: ogni condivisione rifà la domanda.
+
+È un **servizio a parte** (`JarvisScreenService`), non un tipo in più sul
+servizio della bolla: quello è confermato, e cambiare tipo a un servizio già
+partito da dietro le altre app è proprio il genere di cosa che Android
+rifiuta. La condivisione **accende la bolla** se è spenta, perché è lei che
+tiene viva la conversazione fuori dall'app — e guardare lo schermo dall'app
+stessa non servirebbe a niente.
+
+Con le immagini, una sessione Live senza compressione ha un tetto di pochi
+minuti: per questo la configurazione chiede `contextWindowCompression` con
+la finestra scorrevole. Messo insieme allo schermo, **non verificato contro
+la documentazione** (il sito di Google non è raggiungibile da qui): se la
+conversazione non si aprisse più, è la prima cosa da togliere.
+
 **La conversazione è la modalità normale.** Quella a comandi esiste ancora ma
 va chiesta: si accende da Impostazioni → Modalità comandi, e solo allora
 compare in cima alla schermata la leva per passare dall'una all'altra.
@@ -210,6 +240,8 @@ Quella riga adesso dice quattro cose, e ognuna si è guadagnata il posto:
 | `src/components/FoglioLiquido.jsx` | L'apertura dei pannelli: vetro sul fondo, foglio che sale |
 | `src/components/TastoLiquido.jsx` | Il tasto che si abbassa e si vela sotto il dito |
 | `src/components/Occhio.jsx` | La fotocamera al posto del radar, un fotogramma al secondo |
+| `src/components/Schermo.jsx` | Il riquadro mentre guarda lo schermo del telefono |
+| `src/services/schermoService.jsx` | Il ponte con la condivisione dello schermo nativa |
 | `src/components/Avviso.jsx` | L'avviso che si toglie toccando fuori |
 | `src/components/ResponseBox.jsx` | L'ultima risposta: scorre, si seleziona, si copia col doppio tocco |
 | `src/components/ActivityLog.jsx` | Il registro: segue la conversazione, si ferma se si risale |
@@ -225,7 +257,7 @@ Quella riga adesso dice quattro cose, e ognuna si è guadagnata il posto:
 | `src/utils/constants.jsx` | Il prompt di sistema, costruito con la memoria dentro |
 | `src/utils/misure.jsx` | Le misure che dipendono dallo schermo: telefono, telefono girato, tablet |
 | `src/utils/sha256.jsx`, `base64.jsx` | Funzioni pure, verificate contro Node |
-| `android/.../overlay/` | Il codice nativo: bolla, servizio, audio a flusso |
+| `android/.../overlay/` | Il codice nativo: bolla, servizio, audio a flusso, schermo (`JarvisScreenService`) |
 
 Il codice nativo è registrato **a mano** in `MainApplication.kt`
 (`packages.add(JarvisOverlayPackage())`): non essendo una libreria di
@@ -671,6 +703,9 @@ conversazione perde.
 - **Su `main`, non ancora in una build**: il credito ad Azizbek tolto dalla
   scheda Info, al suo posto la sola riga LICENZA (vedi in cima). Solo
   JavaScript. La versione è ancora 3.2.5: per una release va alzata.
+- **Dicembre: la condivisione dello schermo** (vedi sopra, sotto "Il
+  percorso di una richiesta"). Kotlin nuovo e manifest: verificata solo dalla
+  build sul pubblico, mai provata sul telefono.
 - **Il passo dopo sul tablet**, quando lo chiede: le **due colonne in
   orizzontale** — radar e comandi da una parte, registro e risposta
   dall'altra. Il primo passo è confermato, quindi si può fare; è l'unica

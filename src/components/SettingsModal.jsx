@@ -491,6 +491,9 @@ export default function SettingsModal({
                                                     (voce.ultimaAttesa / 1000).toFixed(1)
                                                 } secondi di attesa.`
                                                 : 'Nessuna frase scritta ancora misurata.',
+                                            `Fotogrammi mandati: ${voce.fotogrammi || 0}, arrivati senza conversazione pronta: ${
+                                                voce.fotogrammiScartati || 0
+                                            }.`,
                                             voce.ultimaChiusura
                                                 ? `Chiusure non volute: ${voce.chiusureNonVolute}. L'ultima: ${voce.ultimaChiusura}`
                                                 : 'Nessuna chiusura non voluta.',
