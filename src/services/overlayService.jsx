@@ -108,3 +108,40 @@ export const onOverlayOpenApp = (callback) => ascolta('jarvisOverlayOpenApp', ca
 
 /** Trascinata sulla linguetta "Rimuovi": la bolla è stata tolta. */
 export const onOverlayRemoved = (callback) => ascolta('jarvisOverlayRemoved', callback);
+
+// === L'assistente digitale ===
+// La pressione lunga sul tasto di accensione, con J.A.R.V.I.S. scelto come
+// assistente nelle app predefinite. Arriva in due modi: come avviso, se l'app
+// è già viva con la bolla; o come richiesta da raccogliere, se l'app è stata
+// aperta apposta perché non lo era.
+
+/** L'assistente è stato chiamato e l'app è viva. */
+export const onAssistente = (callback) => ascolta('jarvisAssist', callback);
+
+/** Dice al codice nativo che la chiamata è arrivata: niente app da aprire. */
+export function assistenteAccolto() {
+    try {
+        modulo?.assistAccolto?.();
+    } catch (error) {
+        console.warn('Assistente:', error);
+    }
+}
+
+/** Vero una volta sola se l'app è stata aperta dall'assistente. */
+export async function prendiRichiestaAssistente() {
+    if (!modulo?.prendiRichiestaAssistente) return false;
+    try {
+        return Boolean(await modulo.prendiRichiestaAssistente());
+    } catch (error) {
+        return false;
+    }
+}
+
+/** Rimette l'app dietro, con bolla e conversazione accese. */
+export function mandaAppDietro() {
+    try {
+        modulo?.mandaDietro?.();
+    } catch (error) {
+        console.warn('App dietro:', error);
+    }
+}

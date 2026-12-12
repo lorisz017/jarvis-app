@@ -59,6 +59,10 @@ import {
     hideOverlay,
     isOverlaySupported,
     onOverlayRemoved,
+    onAssistente,
+    assistenteAccolto,
+    prendiRichiestaAssistente,
+    mandaAppDietro,
     onOverlayTap,
     requestOverlayPermission,
     setOverlayState,
@@ -599,7 +603,96 @@ export default function Home() {
     // funziona dentro.
     useEffect(() => {
         bubbleActionRef.current = () => toggleLive();
+        assistenteRef.current = rispondiAllAssistente;
     });
+
+    // === L'assistente digitale ===
+    // Pressione lunga sul tasto di accensione. A differenza del tocco sulla
+    // bolla non è un interruttore: chiamare l'assistente vuol dire "ascoltami",
+    // quindi apre la conversazione se è chiusa e non la chiude mai.
+    const assistenteRef = useRef(null);
+    // Aperta dall'assistente da spenta: quando la conversazione è in ascolto,
+    // l'app si rimette dietro da sola e resta la bolla.
+    const dietroQuandoProntaRef = useRef(false);
+
+    const apriSeChiusa = () => {
+        if (sessioneLiveRef.current || avvioInCorsoRef.current || statoLive !== 'spenta') return;
+        // Passare alla conversazione la apre già da sé.
+        if (modalita !== 'conversazione') {
+            cambiaModalita('conversazione');
+            return;
+        }
+        toggleLive();
+    };
+
+    // daSpenta: l'app è stata aperta apposta, ed è davanti. Va accesa la
+    // bolla — è lei che tiene viva la conversazione quando l'app torna dietro
+    // — e lo si può fare solo adesso, con l'app in primo piano.
+    const rispondiAllAssistente = async (daSpenta) => {
+        if (serveLaChiave) return;
+
+        if (daSpenta) {
+            // Chi tiene premuto il tasto vuole chiedere qualcosa: il riepilogo
+            // d'apertura, col meteo e gli impegni, qui sarebbe di troppo.
+            briefingDoneRef.current = true;
+            if (!isOverlayEnabled) {
+                if (!isOverlaySupported() || !(await hasOverlayPermission())) {
+                    // Senza bolla non si può tornare dietro restando in ascolto:
+                    // si resta nell'app, e si dice perché.
+                    setAvviso({
+                        titolo: scegli('ASSISTENTE', 'ASSISTANT'),
+                        testo: scegli(
+                            "Per ascoltarla senza aprire l'app mi serve la bolla, signore: "
+                                + 'la accenda con la pastiglia BOLLA e conceda il permesso.',
+                            'To listen to you without opening the app I need the bubble, sir: '
+                                + 'turn it on with the BUBBLE pill and grant the permission.'
+                        ),
+                    });
+                    apriSeChiusa();
+                    return;
+                }
+                setIsOverlayEnabled(true);
+            }
+            dietroQuandoProntaRef.current = true;
+        }
+
+        apriSeChiusa();
+        // Già aperta: niente da fare, si è già in ascolto. Dall'app spenta
+        // però si torna comunque dietro.
+        if (daSpenta && statoLive === 'attiva') {
+            dietroQuandoProntaRef.current = false;
+            mandaAppDietro();
+        }
+    };
+
+    useEffect(() => {
+        if (!dietroQuandoProntaRef.current || statoLive !== 'attiva') return;
+        dietroQuandoProntaRef.current = false;
+        mandaAppDietro();
+    }, [statoLive]);
+
+    // Chiamato con l'app viva: si risponde subito al codice nativo, che
+    // altrimenti dopo un attimo aprirebbe l'app per sicurezza.
+    useEffect(() => {
+        return onAssistente(() => {
+            assistenteAccolto();
+            assistenteRef.current?.(false);
+        });
+    }, []);
+
+    // Aperta dall'assistente: si raccoglie la richiesta appena le preferenze
+    // sono caricate, e ogni volta che l'app torna davanti.
+    useEffect(() => {
+        if (!isStateLoaded) return;
+        const controlla = async () => {
+            if (await prendiRichiestaAssistente()) assistenteRef.current?.(true);
+        };
+        controlla();
+        const iscrizione = AppState.addEventListener('change', (stato) => {
+            if (stato === 'active') controlla();
+        });
+        return () => iscrizione.remove();
+    }, [isStateLoaded]);
 
     useEffect(() => {
         return onOverlayTap(async () => {

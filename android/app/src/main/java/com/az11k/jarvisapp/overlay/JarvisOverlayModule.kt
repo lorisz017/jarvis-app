@@ -156,6 +156,40 @@ class JarvisOverlayModule(private val contesto: ReactApplicationContext) :
         emetti("jarvisOverlayRemoved")
     }
 
+    override fun onAssist() {
+        emetti("jarvisAssist")
+    }
+
+    /** JavaScript ha ricevuto la chiamata dell'assistente e se ne occupa. */
+    @ReactMethod
+    fun assistAccolto() {
+        AssistenteActivity.accolto = true
+    }
+
+    /**
+     * L'app è stata aperta dall'assistente perché non era viva: lo dice una
+     * volta sola, poi la richiesta si considera raccolta.
+     */
+    @ReactMethod
+    fun prendiRichiestaAssistente(promise: Promise) {
+        val pendente = AssistenteActivity.richiestaPendente
+        AssistenteActivity.richiestaPendente = false
+        promise.resolve(pendente)
+    }
+
+    /** Rimette l'app dietro, lasciando la bolla e la conversazione accese. */
+    @ReactMethod
+    fun mandaDietro() {
+        val attivita = contesto.currentActivity ?: return
+        attivita.runOnUiThread {
+            try {
+                attivita.moveTaskToBack(true)
+            } catch (e: Exception) {
+                // Se non si può, l'app resta davanti: si vede, ma funziona.
+            }
+        }
+    }
+
     private fun emetti(evento: String) {
         if (!contesto.hasActiveReactInstance()) return
         try {

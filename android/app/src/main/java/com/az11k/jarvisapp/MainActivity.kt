@@ -1,5 +1,6 @@
 package com.az11k.jarvisapp
 
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 
@@ -10,6 +11,8 @@ import com.facebook.react.defaults.DefaultReactActivityDelegate
 
 import expo.modules.ReactActivityDelegateWrapper
 
+import com.az11k.jarvisapp.overlay.AssistenteActivity
+
 class MainActivity : ReactActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     // Set the theme to AppTheme BEFORE onCreate to support
@@ -17,6 +20,21 @@ class MainActivity : ReactActivity() {
     // This is required for expo-splash-screen.
     setTheme(R.style.AppTheme);
     super.onCreate(null)
+    segnaAssistente(intent)
+  }
+
+  // Aperta dall'assistente digitale: JavaScript lo chiede appena è pronto,
+  // accende bolla e conversazione e rimette l'app dietro.
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+    segnaAssistente(intent)
+  }
+
+  private fun segnaAssistente(intent: Intent?) {
+    if (intent?.getBooleanExtra(AssistenteActivity.EXTRA_ASSISTENTE, false) == true) {
+      AssistenteActivity.richiestaPendente = true
+    }
   }
 
   /**

@@ -10,4 +10,7 @@ interface OverlayListener {
 
     /** Trascinata sulla linguetta "Rimuovi": va spenta anche nelle impostazioni. */
     fun onBubbleRemoved()
+
+    /** Chiamato come assistente digitale (pressione lunga sull'accensione). */
+    fun onAssist()
 }

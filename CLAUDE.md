@@ -250,7 +250,7 @@ Quella riga adesso dice quattro cose, e ognuna si è guadagnata il posto:
 | `src/services/edgeTtsService.jsx` | La voce di Edge |
 | `src/services/webSearchService.jsx` | Ricerca via DuckDuckGo, con lettura delle pagine |
 | `src/services/deviceActions.jsx` | Sveglie, timer, meteo, calendario |
-| `src/services/overlayService.jsx` | Il ponte con la bolla nativa |
+| `src/services/overlayService.jsx` | Il ponte con la bolla nativa, e la chiamata dell'assistente digitale |
 | `src/services/memoryService.jsx` | La memoria personale: la nota e i ricordi |
 | `src/services/chiaviService.jsx` | Le chiavi API: quelle scritte a mano e quelle compilate dentro |
 | `src/components/Benvenuto.jsx` | Il primo avvio di chi non ha le chiavi nell'APK |
@@ -723,6 +723,22 @@ conversazione perde.
   quale: "Schermata aperta N volte" che non sale dopo la chiusura dalle
   recenti = processo vivo; che sale col riepilogo fermo = errore, scritto lì.
   **Prima si legge quella, poi si corregge.**
+- **L'assistente digitale** (chiesto da lui: "come gli altri assistenti,
+  tenendo premuto il tasto di accensione", e deve accendersi **la bolla**,
+  non l'app). Scritto, non ancora in una build. Un'attività trasparente,
+  `AssistenteActivity`, risponde a `ACTION_ASSIST`: basta questo perché
+  l'app compaia fra gli "Assistenti digitali" nelle app predefinite, e la
+  pressione lunga apre lei. Due strade: **app viva con la bolla** → avvisa
+  JavaScript, che apre la conversazione come un tocco sulla bolla e
+  risponde entro 1,5 s, e l'app non si vede mai; **app spenta o senza
+  bolla** → apre l'app con la richiesta, che accende bolla e conversazione
+  (Android concede il microfono solo a un'app davanti) e appena è in
+  ascolto si rimette dietro da sola — si vede per un istante. Non è un
+  interruttore: apre se è chiusa, non chiude mai. Da spenta salta il
+  riepilogo d'apertura. **Da verificare sul suo Xiaomi**: che compaia nella
+  lista, e che HyperOS lasci al tasto di accensione un assistente che non è
+  quello di Google — su alcune versioni quella scorciatoia è legata a Google.
+  Se non compare nella lista, il passo dopo è un `VoiceInteractionService`.
 - **Lo schermo sempre acceso mentre la conversazione è in ascolto**, come
   con un video; in pausa riparte il normale spegnimento. Scritto, non ancora
   in una build. Dentro l'app `FLAG_KEEP_SCREEN_ON` sulla finestra
