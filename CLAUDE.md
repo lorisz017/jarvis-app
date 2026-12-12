@@ -703,6 +703,10 @@ conversazione perde.
 - **Su `main`, non ancora in una build**: il credito ad Azizbek tolto dalla
   scheda Info, al suo posto la sola riga LICENZA (vedi in cima). Solo
   JavaScript. La versione è ancora 3.2.5: per una release va alzata.
+- **Versione 3.3.0, `versionCode 7`** sui quattro posti, per la build
+  privata della condivisione dello schermo. Se lui conferma, si sposta
+  `funzionante` su quel commit e si pubblica la release `v3.3.0` (la
+  prossima vorrà `versionCode 8`).
 - **Dicembre: la condivisione dello schermo** (vedi sopra, sotto "Il
   percorso di una richiesta"). Kotlin nuovo e manifest: verificata solo dalla
   build sul pubblico, mai provata sul telefono.
