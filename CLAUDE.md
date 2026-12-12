@@ -712,9 +712,10 @@ conversazione perde.
   trascrizione, o prima di una domanda scritta) e la **vista continua**
   dietro un interruttore, perché consuma molto di più; la nota al modello
   quando smette di vedere; la cattura che si ferma se si chiude la
-  conversazione. Resta **3.3.0 / `versionCode 7`**: la release `v3.3.0` non
-  è ancora uscita, e una build con lo stesso numero si installa sopra.
-  **La release si pubblica dopo che lui ha provato questo giro.**
+  conversazione. Poi, insieme all'inglese, la versione è salita a
+  **3.3.5 / `versionCode 8`**, chiesta da lui per la build privata: la
+  release da pubblicare dopo le sue conferme è la **`v3.3.5`** (la 3.3.0 non
+  è mai uscita come release). La prossima vorrà `versionCode 9`.
 - **L'inglese**, chiesto da lui: **solo l'interfaccia** — il modello parla
   già le lingue da sé, l'ha provato lui. Impostazioni → LINGUA, prima voce;
   alla prima apertura segue il telefono. Le traduzioni stanno **accanto al
