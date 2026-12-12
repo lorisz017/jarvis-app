@@ -723,13 +723,15 @@ conversazione perde.
   quale: "Schermata aperta N volte" che non sale dopo la chiusura dalle
   recenti = processo vivo; che sale col riepilogo fermo = errore, scritto lì.
   **Prima si legge quella, poi si corregge.**
-- **Da fare quando lo chiede ("non farlo subito")**: **lo schermo sempre
-  acceso mentre la conversazione è in ascolto**, come con un video; quando
-  la si mette in pausa, riparte il normale spegnimento del telefono. Dentro
-  l'app basta `FLAG_KEEP_SCREEN_ON` sulla finestra dell'attività, acceso e
-  spento da JavaScript secondo `statoLive`. Fuori dall'app, con la bolla,
-  quel flag non vale — l'attività non è davanti — e servirebbe un wake lock,
-  che è un'altra cosa: chiedergli se gli serve anche lì.
+- **Lo schermo sempre acceso mentre la conversazione è in ascolto**, come
+  con un video; in pausa riparte il normale spegnimento. Scritto, non ancora
+  in una build. Dentro l'app `FLAG_KEEP_SCREEN_ON` sulla finestra
+  dell'attività; **fuori, la bolla**: Android tiene acceso lo schermo finché
+  una finestra *visibile* lo chiede, e la bolla è una finestra visibile sopra
+  le altre app — `keepScreenOn` sulla sua vista, senza wake lock. Si
+  riallinea al rientro nell'app, perché se la conversazione si chiude mentre
+  si è fuori il flag dell'attività non è raggiungibile. Senza bolla, fuori
+  dall'app la conversazione si chiude comunque.
 - **Dopo, su `main`, solo JavaScript**: il tondo 📱 accanto al 📷; la vista
   **su richiesta** come predefinita (i fotogrammi si tengono e ne parte uno
   quando lui comincia a parlare — dal livello del microfono, dalla

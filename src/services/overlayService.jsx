@@ -76,6 +76,16 @@ export function bringAppToFront() {
     }
 }
 
+// Lo schermo acceso finché la conversazione ascolta, dentro e fuori
+// dall'app. Spento, il telefono torna a spegnersi da sé come sempre.
+export function setSchermoSempreAcceso(acceso) {
+    try {
+        modulo?.setKeepScreenOn?.(Boolean(acceso));
+    } catch (error) {
+        console.warn('Schermo acceso:', error);
+    }
+}
+
 export function setOverlayState(stato) {
     try {
         modulo?.setState(stato);

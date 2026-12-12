@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.view.WindowManager
 import com.az11k.jarvisapp.MainActivity
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
@@ -102,6 +103,24 @@ class JarvisOverlayModule(private val contesto: ReactApplicationContext) :
         } catch (e: Exception) {
             // Senza il permesso di sovrapposizione Android può rifiutare:
             // la catena si interrompe, ma non succede niente di peggio.
+        }
+    }
+
+    /**
+     * Lo schermo acceso mentre la conversazione ascolta. Dentro l'app lo
+     * chiede la finestra dell'attività; fuori lo chiede la bolla. Spento,
+     * riparte il normale spegnimento del telefono.
+     */
+    @ReactMethod
+    fun setKeepScreenOn(acceso: Boolean) {
+        JarvisOverlayService.applyKeepScreenOn(acceso)
+        val attivita = contesto.currentActivity ?: return
+        attivita.runOnUiThread {
+            if (acceso) {
+                attivita.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            } else {
+                attivita.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
         }
     }
 

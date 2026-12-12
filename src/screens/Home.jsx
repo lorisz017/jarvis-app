@@ -62,6 +62,7 @@ import {
     onOverlayTap,
     requestOverlayPermission,
     setOverlayState,
+    setSchermoSempreAcceso,
     setOverlayVisible,
     showOverlay,
 } from '../services/overlayService';
@@ -684,6 +685,28 @@ export default function Home() {
         else if (recorderState.isRecording) setOverlayState(OVERLAY_STATE.LISTENING);
         else setOverlayState(OVERLAY_STATE.IDLE);
     }, [isOverlayEnabled, statoLive, recorderState.isRecording, isLoading]);
+
+    // Lo schermo resta acceso finché la conversazione ascolta, come quando
+    // si guarda un video: parlandogli non si deve toccare il telefono per
+    // tenerlo sveglio. In pausa riparte il normale spegnimento. Si riallinea
+    // anche al rientro nell'app: se la conversazione si è chiusa mentre si
+    // era fuori, la finestra dell'app non era raggiungibile e il suo flag
+    // sarebbe rimasto acceso.
+    const inAscoltoRef = useRef(false);
+    useEffect(() => {
+        inAscoltoRef.current = statoLive === 'attiva';
+        setSchermoSempreAcceso(inAscoltoRef.current);
+    }, [statoLive]);
+
+    useEffect(() => {
+        const iscrizione = AppState.addEventListener('change', (stato) => {
+            if (stato === 'active') setSchermoSempreAcceso(inAscoltoRef.current);
+        });
+        return () => {
+            iscrizione.remove();
+            setSchermoSempreAcceso(false);
+        };
+    }, []);
 
     const toggleOverlay = async () => {
         if (isOverlayEnabled) {

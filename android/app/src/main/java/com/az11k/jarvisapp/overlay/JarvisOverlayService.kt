@@ -51,6 +51,23 @@ class JarvisOverlayService : Service() {
 
         fun isRunning(): Boolean = instance != null
 
+        /**
+         * Lo schermo resta acceso finché la conversazione è in ascolto, come
+         * con un video. Fuori dall'app la finestra dell'attività non è
+         * davanti e il suo flag non conta: lo chiede la bolla, che è una
+         * finestra visibile sopra le altre app — ed è la stessa cosa, perché
+         * Android tiene acceso lo schermo finché una finestra visibile lo
+         * domanda. Si ricorda il valore per la bolla che nascerà dopo.
+         */
+        @Volatile
+        private var tenereAcceso = false
+
+        fun applyKeepScreenOn(acceso: Boolean) {
+            tenereAcceso = acceso
+            val bolla = instance?.bolla ?: return
+            bolla.post { bolla.keepScreenOn = acceso }
+        }
+
         /** Mostra o nasconde il cerchio, lasciando il servizio in piedi. */
         fun applyVisibility(visibile: Boolean) {
             val servizio = instance ?: return
@@ -210,6 +227,7 @@ class JarvisOverlayService : Service() {
 
         val vista = OverlayBubbleView(this)
         vista.setOnTouchListener { _, evento -> gestisciTocco(evento) }
+        vista.keepScreenOn = tenereAcceso
         // Nasce nascosta: il servizio parte mentre l'app è ancora aperta (è
         // l'unico momento in cui Android lo lascia partire col microfono), ma
         // il cerchio deve comparire solo quando si esce.
