@@ -210,11 +210,18 @@ export class LiveSession {
      * @param {function} opzioni.onErrore
      * @param {object}   opzioni.contesto  quello che serve a eseguire le azioni
      */
-    constructor({onStato, onTesto, onErrore, contesto}) {
+    constructor({onStato, onTesto, onErrore, contesto, onVoceUtente, vuoleVoceUtente}) {
         this.onStato = onStato || (() => {});
         this.onTesto = onTesto || (() => {});
         this.onErrore = onErrore || (() => {});
         this.contesto = contesto || {};
+        // "Sta parlando lui": serve alla vista su richiesta, che manda lo
+        // schermo nel momento della domanda invece che di continuo. Chi
+        // ascolta dice da sé se gli serve, perché misurare il microfono
+        // dieci volte al secondo quando non serve è lavoro buttato.
+        this.onVoceUtente = onVoceUtente || (() => {});
+        this.vuoleVoceUtente = vuoleVoceUtente || (() => false);
+        this.pezziVoceUtente = 0;
 
         this.socket = null;
         this.iscrizioneMicrofono = null;
@@ -269,6 +276,31 @@ export class LiveSession {
         this._zittisci();
 
         this.chiestoAlle = Date.now();
+
+        // Una domanda scritta è una domanda come quella detta: se la vista
+        // è su richiesta, lo schermo di adesso deve arrivare prima di lei.
+        this.onVoceUtente();
+
+        this._invia({
+            clientContent: {
+                turns: [{role: 'user', parts: [{text: pulito}]}],
+                turnComplete: true,
+            },
+        });
+
+        return true;
+    }
+
+    /**
+     * Una nota dell'app, non dell'utente: qualcosa che il modello deve sapere
+     * e che nessuno gli ha detto a voce. Si usa quando smette di vedere lo
+     * schermo — altrimenti continua a descrivere l'ultima immagine che ha in
+     * memoria come se la stesse guardando, e da fuori sembra che la
+     * condivisione non si sia fermata.
+     */
+    sendNota(testo) {
+        const pulito = String(testo || '').trim();
+        if (!pulito || !this.pronta) return false;
 
         this._invia({
             clientContent: {
@@ -515,6 +547,9 @@ export class LiveSession {
         // all'altoparlante deve ancora uscire, e finché esce lui sta parlando.
 
         if (contenuto?.inputTranscription?.text) {
+            // La trascrizione è la conferma che sta parlando lui, se il
+            // microfono non se n'era già accorto.
+            this.onVoceUtente();
             this.onTesto({chi: 'utente', testo: contenuto.inputTranscription.text});
         }
 
@@ -588,6 +623,16 @@ export class LiveSession {
                     }
                 } else {
                     this.pezziSopraSoglia = 0;
+                }
+            } else if (this.vuoleVoceUtente()) {
+                // Mentre tace lui, la voce che entra è quella dell'utente:
+                // è il momento in cui comincia una domanda. Stessa soglia e
+                // stessa prudenza dell'interruzione, due pezzi di fila.
+                if (livello(base64) >= SOGLIA_VOCE) {
+                    this.pezziVoceUtente += 1;
+                    if (this.pezziVoceUtente >= PEZZI_CONSECUTIVI) this.onVoceUtente();
+                } else {
+                    this.pezziVoceUtente = 0;
                 }
             }
 

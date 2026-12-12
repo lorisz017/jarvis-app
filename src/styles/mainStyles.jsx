@@ -615,6 +615,21 @@ export const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: 'rgba(0, 217, 255, 0.35)',
     },
+    // Il quarto tondo, a sinistra della fotocamera: condivide lo schermo.
+    schermoButton: {
+        position: 'absolute',
+        top: 16,
+        right: 172,
+        zIndex: 10,
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: 'rgba(0, 217, 255, 0.08)',
+        borderWidth: 1,
+        borderColor: 'rgba(0, 217, 255, 0.35)',
+    },
     settingsButton: {
         position: 'absolute',
         top: 16,

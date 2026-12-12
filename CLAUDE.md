@@ -703,10 +703,18 @@ conversazione perde.
 - **Su `main`, non ancora in una build**: il credito ad Azizbek tolto dalla
   scheda Info, al suo posto la sola riga LICENZA (vedi in cima). Solo
   JavaScript. La versione è ancora 3.2.5: per una release va alzata.
-- **Versione 3.3.0, `versionCode 7`** sui quattro posti, per la build
-  privata della condivisione dello schermo. Se lui conferma, si sposta
-  `funzionante` su quel commit e si pubblica la release `v3.3.0` (la
-  prossima vorrà `versionCode 8`).
+- **`funzionante` = `82f0c08`**, la 3.3.0 della build privata #34: lo
+  schermo confermato (vede, legge, segue i cambi, bolla accesa da sola).
+- **Dopo, su `main`, solo JavaScript**: il tondo 📱 accanto al 📷; la vista
+  **su richiesta** come predefinita (i fotogrammi si tengono e ne parte uno
+  quando lui comincia a parlare — dal livello del microfono, dalla
+  trascrizione, o prima di una domanda scritta) e la **vista continua**
+  dietro un interruttore, perché consuma molto di più; la nota al modello
+  quando smette di vedere; la cattura che si ferma se si chiude la
+  conversazione. Resta **3.3.0 / `versionCode 7`**: la release `v3.3.0` non
+  è ancora uscita, e una build con lo stesso numero si installa sopra.
+  **La release si pubblica dopo che lui ha provato questo giro.**
+- **Poi, chiesto da lui: l'inglese completo**, scelto dalle impostazioni.
 - **Dicembre: la condivisione dello schermo** (vedi sopra, sotto "Il
   percorso di una richiesta"). Kotlin nuovo e manifest: verificata solo dalla
   build sul pubblico, mai provata sul telefono.

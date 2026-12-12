@@ -17,6 +17,10 @@ export const DEFAULT_STATE = {
     // va chiesta: si accende dalle impostazioni.
     isCommandModeEnabled: false,
     apriConversazioneAllAvvio: true,
+    // Lo schermo condiviso si manda solo quando gli si parla. Quella
+    // continua — vede tutto quello che succede — consuma molto di più e va
+    // accesa a mano.
+    vistaContinua: false,
 };
 
 export async function loadState() {
@@ -46,6 +50,7 @@ export async function loadState() {
                     ? saved.apriConversazioneAllAvvio
                     : true,
             homeCity: typeof saved.homeCity === 'string' && saved.homeCity ? saved.homeCity : DEFAULT_STATE.homeCity,
+            vistaContinua: typeof saved.vistaContinua === 'boolean' ? saved.vistaContinua : false,
         };
     } catch (error) {
         console.warn('Lettura stato salvato:', error);
@@ -62,6 +67,7 @@ export async function saveState({
     isOverlayEnabled,
     isCommandModeEnabled,
     apriConversazioneAllAvvio,
+    vistaContinua,
 }) {
     try {
         const persistable = (messages || [])
@@ -79,6 +85,7 @@ export async function saveState({
                 isOverlayEnabled,
                 isCommandModeEnabled,
                 apriConversazioneAllAvvio,
+                vistaContinua,
             })
         );
     } catch (error) {

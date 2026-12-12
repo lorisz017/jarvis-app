@@ -162,6 +162,8 @@ export default function SettingsModal({
                                           onToggleCommandMode,
                                           apriConversazioneAllAvvio,
                                           onToggleApriAllAvvio,
+                                          vistaContinua,
+                                          onToggleVistaContinua,
                                           memoria,
                                           onSalvaNota,
                                           onDimentica,
@@ -283,6 +285,20 @@ export default function SettingsModal({
                                 <Text style={styles.settingsHint}>
                                     Con questa accesa si apre l&apos;app e si parla, senza toccare
                                     niente. Spenta, la conversazione si apre toccando il cerchio.
+                                </Text>
+
+                                <Text style={styles.settingsSectionTitle}>SCHERMO CONDIVISO</Text>
+                                <ToggleRow
+                                    label="Vista continua"
+                                    value={vistaContinua}
+                                    onToggle={onToggleVistaContinua}
+                                />
+                                <Text style={styles.settingsHint}>
+                                    Spenta, lo schermo gli arriva solo quando gli parla: guarda nel
+                                    momento della domanda e risponde su quello. Accesa, vede tutto
+                                    quello che succede mentre usa il telefono, e può dire cosa ha
+                                    fatto prima — ma manda un&apos;immagine ogni volta che lo schermo
+                                    cambia, e consuma molto di più della chiave.
                                 </Text>
 
                                 <Text style={styles.settingsSectionTitle}>RIEPILOGO DI APERTURA</Text>

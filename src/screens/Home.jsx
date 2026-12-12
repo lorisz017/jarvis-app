@@ -85,6 +85,14 @@ export default function Home() {
     // quell'istante l'app risulta "uscita", e non deve chiudere la
     // conversazione per una finestra che ha aperto lei.
     const richiestaSchermoRef = useRef(false);
+    // Vero da quando la condivisione è partita a quando finisce: serve a
+    // dire al modello che ha smesso di vedere, una volta sola.
+    const schermoAttivoRef = useRef(false);
+    // L'ultimo fotogramma dello schermo e se è già partito. Con la vista su
+    // richiesta i fotogrammi si tengono qui e ne parte uno solo quando lui
+    // comincia a parlare — e solo se lo schermo è cambiato da quello già
+    // mandato, perché quello il modello ce l'ha già.
+    const ultimoSchermoRef = useRef({dato: null, mandato: true});
     // L'immagine agganciata al campo di testo, in attesa di partire.
     const [allegato, setAllegato] = useState(null);
     // L'avviso che si chiude toccando fuori, al posto della finestra di
@@ -127,6 +135,9 @@ export default function Home() {
     modalitaRef.current = modalita;
     const [isCommandModeEnabled, setIsCommandModeEnabled] = useState(false);
     const [apriConversazioneAllAvvio, setApriConversazioneAllAvvio] = useState(true);
+    const [vistaContinua, setVistaContinua] = useState(false);
+    const vistaContinuaRef = useRef(false);
+    vistaContinuaRef.current = vistaContinua;
     const [memoria, setMemoria] = useState({nota: '', ricordi: []});
 
     const scrollRef = useRef();
@@ -266,6 +277,7 @@ export default function Home() {
             setIsOverlayEnabled(saved.isOverlayEnabled && (await hasOverlayPermission()));
             setIsCommandModeEnabled(saved.isCommandModeEnabled);
             setApriConversazioneAllAvvio(saved.apriConversazioneAllAvvio);
+            setVistaContinua(saved.vistaContinua);
             if (!saved.isCommandModeEnabled) setModalita('conversazione');
             setIsStateLoaded(true);
         })();
@@ -284,6 +296,7 @@ export default function Home() {
             isOverlayEnabled,
             isCommandModeEnabled,
             apriConversazioneAllAvvio,
+            vistaContinua,
         });
     }, [
         isStateLoaded,
@@ -295,6 +308,7 @@ export default function Home() {
         isOverlayEnabled,
         isCommandModeEnabled,
         apriConversazioneAllAvvio,
+        vistaContinua,
     ]);
 
     const startPulsing = () => {
@@ -744,6 +758,12 @@ export default function Home() {
     // n'è una aperta, aprirla è il primo passo, altrimenti i fotogrammi non
     // avrebbero dove andare.
     const apriChiudiVista = async () => {
+        // Se sta guardando lo schermo, il 📷 passa alla fotocamera invece di
+        // chiudere tutto: sono due tasti, uno per sorgente.
+        if (vistaAperta && sorgenteVistaRef.current === 'schermo') {
+            cambiaSorgente('fotocamera');
+            return;
+        }
         if (vistaAperta) {
             setVistaAperta(false);
             return;
@@ -758,7 +778,25 @@ export default function Home() {
         setSorgenteVista(sorgente);
     };
 
-    // Dall'occhio allo schermo. La bolla è la condizione: è lei che tiene
+    // Il tondo 📱: accende lo schermo, o lo spegne se lo sta già guardando.
+    const apriChiudiSchermo = () => {
+        if (vistaAperta && sorgenteVista === 'schermo') {
+            setVistaAperta(false);
+            return;
+        }
+        guardaSchermo();
+    };
+
+    // Con la vista su richiesta, il momento della domanda: parte l'ultimo
+    // fotogramma, se è nuovo.
+    const mandaSchermoSuRichiesta = () => {
+        if (sorgenteVistaRef.current !== 'schermo' || vistaContinuaRef.current) return;
+        const ultimo = ultimoSchermoRef.current;
+        if (!ultimo.dato || ultimo.mandato) return;
+        if (sessioneLiveRef.current?.sendFrame(ultimo.dato)) ultimo.mandato = true;
+    };
+
+    // Lo schermo. La bolla è la condizione: è lei che tiene
     // viva la conversazione mentre si usano le altre app, e guardare lo
     // schermo serve proprio a quello — dentro l'app vedrebbe solo l'app.
     // Se è spenta si accende qui; se manca il permesso, toggleOverlay spiega
@@ -771,7 +809,14 @@ export default function Home() {
 
         richiestaSchermoRef.current = true;
         try {
-            if (await avviaSchermo()) cambiaSorgente('schermo');
+            if (!(await avviaSchermo())) return;
+            schermoAttivoRef.current = true;
+            ultimoSchermoRef.current = {dato: null, mandato: true};
+            cambiaSorgente('schermo');
+            setVistaAperta(true);
+            // Guardare è una cosa che si fa dentro la conversazione: se non
+            // ce n'è una aperta si apre adesso, come fa l'occhio.
+            if (!sessioneLiveRef.current && statoLive === 'spenta') await toggleLive();
         } catch (errore) {
             // Il motivo esatto, non un "non funziona": è quello che dice
             // quale correzione fare.
@@ -785,7 +830,11 @@ export default function Home() {
     // l'app è dietro: vanno nella conversazione come quelli della fotocamera.
     useEffect(() => {
         const viaFotogrammi = onFotogrammaSchermo((base64) => {
-            sessioneLiveRef.current?.sendFrame(base64);
+            if (vistaContinuaRef.current) {
+                sessioneLiveRef.current?.sendFrame(base64);
+                return;
+            }
+            ultimoSchermoRef.current = {dato: base64, mandato: false};
         });
         // Finita da fuori — dalla notifica, dalla barra di stato, bloccando
         // il telefono: la vista si chiude, così quello che si vede e quello
@@ -811,6 +860,21 @@ export default function Home() {
         if (vistaAperta && sorgenteVista === 'schermo') return;
         fermaSchermo();
         if (!vistaAperta && sorgenteVistaRef.current !== 'fotocamera') cambiaSorgente('fotocamera');
+
+        // Ha smesso di vedere, e il modello deve saperlo: altrimenti, alla
+        // domanda "cosa vedi?", descrive l'ultima immagine che ha in memoria
+        // come se la stesse guardando, e da fuori sembra che SMETTI non
+        // abbia funzionato. La conferma detta a voce è anche il segno che
+        // il tocco è arrivato.
+        if (schermoAttivoRef.current) {
+            schermoAttivoRef.current = false;
+            ultimoSchermoRef.current = {dato: null, mandato: true};
+            sessioneLiveRef.current?.sendNota(
+                '[Nota dell\'app, non detta dall\'utente: la condivisione dello schermo è appena ' +
+                'finita. Da adesso non vedi più il suo schermo, e quello che ricordi è di prima. ' +
+                'Confermalo in poche parole.]'
+            );
+        }
     }, [vistaAperta, sorgenteVista]);
 
     const contestoAzioni = () => buildToolContext({
@@ -834,6 +898,11 @@ export default function Home() {
         sessioneLiveRef.current?.stop();
         sessioneLiveRef.current = null;
         setStatoLive('spenta');
+
+        // Senza conversazione lo schermo non ha dove andare, e una cattura
+        // accesa che nessuno usa è solo l'icona di registrazione nella barra
+        // di stato. La fotocamera invece resta, in pausa, com'era sempre.
+        if (sorgenteVistaRef.current === 'schermo') setVistaAperta(false);
 
         // Il servizio si spegne solo se era stato acceso per la
         // conversazione: se la bolla è attiva, deve restare.
@@ -945,6 +1014,8 @@ export default function Home() {
 
             const sessione = new LiveSession({
                 contesto: contestoAzioni(),
+                vuoleVoceUtente: () => sorgenteVistaRef.current === 'schermo' && !vistaContinuaRef.current,
+                onVoceUtente: () => mandaSchermoSuRichiesta(),
                 onStato: (stato, dettagli) => {
                     // Se nel frattempo è stata chiusa o ne è nata un'altra, questa
                     // è una sessione superata: quello che dice non deve toccare
@@ -1186,7 +1257,19 @@ export default function Home() {
             {/* Impostazioni e toggle voce, fissi in alto a destra */}
             {modalita === 'conversazione' ? (
                 <TastoLiquido style={styles.eyeButton} onPress={apriChiudiVista}>
-                    <Text style={styles.settingsButtonText}>{vistaAperta ? '🚫' : '📷'}</Text>
+                    <Text style={styles.settingsButtonText}>
+                        {vistaAperta && sorgenteVista === 'fotocamera' ? '🚫' : '📷'}
+                    </Text>
+                </TastoLiquido>
+            ) : null}
+
+            {/* Lo schermo ha il suo tondo, accanto alla fotocamera: prima
+                si passava dall'occhio, ed erano due passi per una cosa sola. */}
+            {modalita === 'conversazione' && isSchermoSupportato() ? (
+                <TastoLiquido style={styles.schermoButton} onPress={apriChiudiSchermo}>
+                    <Text style={styles.settingsButtonText}>
+                        {vistaAperta && sorgenteVista === 'schermo' ? '🚫' : '📱'}
+                    </Text>
                 </TastoLiquido>
             ) : null}
 
@@ -1233,7 +1316,6 @@ export default function Home() {
                         inAttesa={statoLive === 'connessione'}
                         onFotogramma={(base64) => sessioneLiveRef.current?.sendFrame(base64)}
                         onChiudi={() => setVistaAperta(false)}
-                        onSchermo={isSchermoSupportato() ? guardaSchermo : undefined}
                     />
                 ) : (
                 <MicrophoneButton
@@ -1403,6 +1485,8 @@ export default function Home() {
                 }}
                 apriConversazioneAllAvvio={apriConversazioneAllAvvio}
                 onToggleApriAllAvvio={() => setApriConversazioneAllAvvio((p) => !p)}
+                vistaContinua={vistaContinua}
+                onToggleVistaContinua={() => setVistaContinua((p) => !p)}
                 memoria={memoria}
                 onSalvaNota={async (nota) => {
                     const errore = await setNota(nota);
