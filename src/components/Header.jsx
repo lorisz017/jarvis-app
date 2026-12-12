@@ -2,9 +2,11 @@ import React, {useEffect, useState} from 'react';
 import {View, Text} from 'react-native';
 import {styles} from '../styles/mainStyles';
 import {useMisure} from '../utils/misure';
+import {useLingua, localeData} from '../utils/lingua';
 
 export default function Header() {
     const misure = useMisure();
+    useLingua();
     const [now, setNow] = useState(new Date());
 
     useEffect(() => {
@@ -12,8 +14,8 @@ export default function Header() {
         return () => clearInterval(interval);
     }, []);
 
-    const timeText = now.toLocaleTimeString('it-IT');
-    const dateText = now.toLocaleDateString('it-IT', {weekday: 'short', day: '2-digit', month: 'short'});
+    const timeText = now.toLocaleTimeString(localeData());
+    const dateText = now.toLocaleDateString(localeData(), {weekday: 'short', day: '2-digit', month: 'short'});
 
     return (
         <View style={[styles.header, {maxWidth: misure.colonna}]}>

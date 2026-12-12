@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {Animated, Easing, Pressable, Text, View} from 'react-native';
 import {BlurView} from 'expo-blur';
 import {styles, COLORS} from '../styles/mainStyles';
+import {scegli, useLingua} from '../utils/lingua';
 
 // La leva che cambia modalità.
 //
@@ -13,11 +14,12 @@ import {styles, COLORS} from '../styles/mainStyles';
 // somiglia: sotto scorre l'interfaccia e si intravede.
 
 const MODALITA = [
-    {id: 'comandi', etichetta: 'COMANDI'},
-    {id: 'conversazione', etichetta: 'CONVERSAZIONE'},
+    {id: 'comandi', etichetta: () => scegli('COMANDI', 'COMMANDS')},
+    {id: 'conversazione', etichetta: () => scegli('CONVERSAZIONE', 'CONVERSATION')},
 ];
 
 export default function ModeSwitch({valore, onChange, attiva, inAttesa}) {
+    useLingua();
     const indice = Math.max(0, MODALITA.findIndex((m) => m.id === valore));
     const scorrimento = useRef(new Animated.Value(indice)).current;
     const respiro = useRef(new Animated.Value(0)).current;
@@ -163,7 +165,7 @@ export default function ModeSwitch({valore, onChange, attiva, inAttesa}) {
                                 ]}
                                 numberOfLines={1}
                             >
-                                {modalita.etichetta}
+                                {modalita.etichetta()}
                             </Text>
                         </Pressable>
                     );

@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {View, Text, ActivityIndicator} from 'react-native';
 import {CameraView, useCameraPermissions} from 'expo-camera';
 import {styles, COLORS} from '../styles/mainStyles';
+import {scegli, useLingua} from '../utils/lingua';
 import TastoLiquido from './TastoLiquido';
 
 // L'occhio: la fotocamera al posto del radar, dentro la stessa cornice.
@@ -41,6 +42,7 @@ function scegliMisura(misure) {
 }
 
 export default function Occhio({onFotogramma, onChiudi, attiva, inAttesa}) {
+    useLingua();
     const [permesso, chiediPermesso] = useCameraPermissions();
     const [pronta, setPronta] = useState(false);
     const [misura, setMisura] = useState(undefined);
@@ -118,12 +120,12 @@ export default function Occhio({onFotogramma, onChiudi, attiva, inAttesa}) {
                     <View style={styles.occhioVuoto}>
                         <Text style={styles.occhioAvviso}>
                             {permesso
-                                ? 'Serve il permesso della fotocamera, signore.'
-                                : 'Sto chiedendo il permesso, signore.'}
+                                ? scegli('Serve il permesso della fotocamera, signore.', 'I need camera permission, sir.')
+                                : scegli('Sto chiedendo il permesso, signore.', 'Asking for permission, sir.')}
                         </Text>
                         {permesso ? (
                             <TastoLiquido style={styles.occhioTasto} onPress={chiediPermesso}>
-                                <Text style={styles.occhioTastoTesto}>CONCEDI</Text>
+                                <Text style={styles.occhioTastoTesto}>{scegli('CONCEDI', 'ALLOW')}</Text>
                             </TastoLiquido>
                         ) : null}
                     </View>
@@ -153,16 +155,20 @@ export default function Occhio({onFotogramma, onChiudi, attiva, inAttesa}) {
             <View style={styles.statusRow}>
                 <View style={[styles.statusDot, {backgroundColor: attiva ? COLORS.GREEN : COLORS.AMBER}]}/>
                 <Text style={[styles.statusText, {color: attiva ? COLORS.GREEN : COLORS.AMBER}]}>
-                    {inAttesa ? 'MI STO COLLEGANDO...' : attiva ? 'STO GUARDANDO...' : 'VISTA IN PAUSA'}
+                    {inAttesa
+                        ? scegli('MI STO COLLEGANDO...', 'CONNECTING...')
+                        : attiva
+                            ? scegli('STO GUARDANDO...', 'WATCHING...')
+                            : scegli('VISTA IN PAUSA', 'VIEW PAUSED')}
                 </Text>
             </View>
 
             <View style={styles.occhioComandi}>
                 <TastoLiquido style={styles.occhioTasto} onPress={() => setDavanti((p) => !p)}>
-                    <Text style={styles.occhioTastoTesto}>{davanti ? 'RETRO' : 'FRONTALE'}</Text>
+                    <Text style={styles.occhioTastoTesto}>{davanti ? scegli('RETRO', 'BACK') : scegli('FRONTALE', 'FRONT')}</Text>
                 </TastoLiquido>
                 <TastoLiquido style={styles.occhioTasto} onPress={onChiudi}>
-                    <Text style={styles.occhioTastoTesto}>CHIUDI VISTA</Text>
+                    <Text style={styles.occhioTastoTesto}>{scegli('CHIUDI VISTA', 'CLOSE VIEW')}</Text>
                 </TastoLiquido>
             </View>
         </View>

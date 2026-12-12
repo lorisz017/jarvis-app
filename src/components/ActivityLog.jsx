@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {View, ScrollView, Text} from 'react-native';
 import {styles} from '../styles/mainStyles';
+import {scegli, useLingua} from '../utils/lingua';
 import {useMisure} from '../utils/misure';
 
 // Quanto si può stare sopra il fondo continuando a considerarsi "in fondo":
@@ -8,6 +9,7 @@ import {useMisure} from '../utils/misure';
 const VICINO_AL_FONDO = 40;
 
 export default function ActivityLog({chatHistory, onGesto}) {
+    useLingua();
     const misure = useMisure();
     const scrollRef = useRef();
     // Finché si sta guardando il fondo, il registro segue la conversazione da
@@ -60,7 +62,9 @@ export default function ActivityLog({chatHistory, onGesto}) {
                 onMomentumScrollEnd={() => onGesto?.(false)}
             >
                 {entries.length === 0 ? (
-                    <Text style={styles.activityLogEmpty}>Nessuna attività, in attesa dei suoi comandi.</Text>
+                    <Text style={styles.activityLogEmpty}>
+                        {scegli('Nessuna attività, in attesa dei suoi comandi.', 'No activity yet, awaiting your orders.')}
+                    </Text>
                 ) : (
                     entries.map((entry, index) => {
                         const isUser = entry.role === 'user';
@@ -73,7 +77,7 @@ export default function ActivityLog({chatHistory, onGesto}) {
                         return (
                             <Text key={index} selectable style={styles.activityLogLine}>
                                 <Text style={isUser ? styles.activityLogLabelUser : styles.activityLogLabelJarvis}>
-                                    {isUser ? 'TU' : 'JARVIS'}:{' '}
+                                    {isUser ? scegli('TU', 'YOU') : 'JARVIS'}:{' '}
                                 </Text>
                                 {content}
                             </Text>

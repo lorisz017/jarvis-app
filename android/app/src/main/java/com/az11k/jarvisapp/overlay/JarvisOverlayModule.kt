@@ -105,6 +105,12 @@ class JarvisOverlayModule(private val contesto: ReactApplicationContext) :
         }
     }
 
+    /** La lingua delle scritte native, scelta nelle impostazioni dell'app. */
+    @ReactMethod
+    fun setLanguage(lingua: String) {
+        Lingua.inglese = lingua == "en"
+    }
+
     @ReactMethod
     fun setState(state: String) {
         JarvisOverlayService.applyState(state)

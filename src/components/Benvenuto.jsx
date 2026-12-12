@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {View, Text, TextInput, Linking, ActivityIndicator} from 'react-native';
 import {styles, COLORS} from '../styles/mainStyles';
+import {scegli, useLingua} from '../utils/lingua';
 import {setChiave, CHIAVI} from '../services/chiaviService';
 import TastoLiquido from './TastoLiquido';
 
@@ -15,6 +16,7 @@ import TastoLiquido from './TastoLiquido';
 const GEMINI = CHIAVI.find((c) => c.id === 'gemini');
 
 export default function Benvenuto({onFatto}) {
+    useLingua();
     const [valore, setValore] = useState('');
     const [salvando, setSalvando] = useState(false);
     const [errore, setErrore] = useState(null);
@@ -44,16 +46,20 @@ export default function Benvenuto({onFatto}) {
                 </Text>
 
                 <Text style={styles.benvenutoTesto}>
-                    Manca una cosa sola per cominciare: una chiave Gemini. È gratuita,
-                    si ottiene in un minuto, e resta su questo telefono — non passa da
-                    nessuna altra parte.
+                    {scegli(
+                        'Manca una cosa sola per cominciare: una chiave Gemini. È gratuita, '
+                            + 'si ottiene in un minuto, e resta su questo telefono — non passa da '
+                            + 'nessuna altra parte.',
+                        'Only one thing is missing to get started: a Gemini key. It is free, '
+                            + 'takes a minute to get, and stays on this phone — it goes nowhere else.'
+                    )}
                 </Text>
 
                 <TextInput
                     style={styles.benvenutoCampo}
                     value={valore}
                     onChangeText={(t) => { setValore(t); setErrore(null); }}
-                    placeholder="Incolli qui la chiave"
+                    placeholder={scegli('Incolli qui la chiave', 'Paste the key here')}
                     placeholderTextColor="rgba(200, 244, 255, 0.35)"
                     autoCapitalize="none"
                     autoCorrect={false}
@@ -61,7 +67,9 @@ export default function Benvenuto({onFatto}) {
                 />
 
                 {errore ? (
-                    <Text style={styles.benvenutoErrore}>Non si è potuta salvare: {errore}</Text>
+                    <Text style={styles.benvenutoErrore}>
+                        {scegli('Non si è potuta salvare: ', 'It could not be saved: ')}{errore}
+                    </Text>
                 ) : null}
 
                 <TastoLiquido
@@ -71,19 +79,23 @@ export default function Benvenuto({onFatto}) {
                 >
                     {salvando
                         ? <ActivityIndicator color={COLORS.BG}/>
-                        : <Text style={styles.benvenutoTastoTesto}>COMINCIAMO</Text>}
+                        : <Text style={styles.benvenutoTastoTesto}>{scegli('COMINCIAMO', "LET'S START")}</Text>}
                 </TastoLiquido>
 
                 <TastoLiquido
                     style={styles.benvenutoLink}
                     onPress={() => Linking.openURL(GEMINI.dove)}
                 >
-                    <Text style={styles.benvenutoLinkTesto}>Dove si prende la chiave →</Text>
+                    <Text style={styles.benvenutoLinkTesto}>{scegli('Dove si prende la chiave →', 'Where to get the key →')}</Text>
                 </TastoLiquido>
 
                 <Text style={styles.benvenutoNota}>
-                    Le altre chiavi — Groq, Deepgram, GitHub — sono facoltative e si
-                    aggiungono quando servono, da Impostazioni → Chiavi.
+                    {scegli(
+                        'Le altre chiavi — Groq, Deepgram, GitHub — sono facoltative e si '
+                            + 'aggiungono quando servono, da Impostazioni → Configurazione.',
+                        'The other keys — Groq, Deepgram, GitHub — are optional and can be '
+                            + 'added when needed, from Settings → Configuration.'
+                    )}
                 </Text>
             </View>
         </View>

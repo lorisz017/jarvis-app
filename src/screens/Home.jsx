@@ -46,6 +46,7 @@ import {
     onSchermoFermato,
 } from '../services/schermoService';
 import {useMisure} from '../utils/misure';
+import {scegli, useLingua, setLingua, linguaDelTelefono} from '../utils/lingua';
 import {
     caricaMemoria,
     dimenticaRicordo,
@@ -71,6 +72,7 @@ import {styles} from '../styles/mainStyles';
 import * as ImagePicker from 'expo-image-picker';
 
 export default function Home() {
+    const lingua = useLingua();
     const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
     const recorderState = useAudioRecorderState(audioRecorder);
     const [displayedText, setDisplayedText] = useState('');
@@ -278,6 +280,8 @@ export default function Home() {
             setIsCommandModeEnabled(saved.isCommandModeEnabled);
             setApriConversazioneAllAvvio(saved.apriConversazioneAllAvvio);
             setVistaContinua(saved.vistaContinua);
+            // Senza una scelta salvata si segue il telefono.
+            setLingua(saved.lingua || linguaDelTelefono());
             if (!saved.isCommandModeEnabled) setModalita('conversazione');
             setIsStateLoaded(true);
         })();
@@ -297,6 +301,7 @@ export default function Home() {
             isCommandModeEnabled,
             apriConversazioneAllAvvio,
             vistaContinua,
+            lingua,
         });
     }, [
         isStateLoaded,
@@ -309,6 +314,7 @@ export default function Home() {
         isCommandModeEnabled,
         apriConversazioneAllAvvio,
         vistaContinua,
+        lingua,
     ]);
 
     const startPulsing = () => {
@@ -425,7 +431,10 @@ export default function Home() {
         try {
             const {status} = await ImagePicker.requestCameraPermissionsAsync();
             if (status !== 'granted') {
-                Alert.alert('Permesso negato', 'Per usare la fotocamera è necessario concedere il permesso.');
+                Alert.alert(
+                    scegli('Permesso negato', 'Permission denied'),
+                    scegli('Per usare la fotocamera è necessario concedere il permesso.', 'To use the camera you need to grant the permission.')
+                );
                 await speak('Signore, non posso aprire la fotocamera senza il suo permesso.');
                 return;
             }
@@ -445,7 +454,10 @@ export default function Home() {
             }
         } catch (error) {
             console.error('Errore durante l\'apertura della fotocamera:', error);
-            Alert.alert('Errore fotocamera', 'Impossibile aprire la fotocamera: ' + error.message);
+            Alert.alert(
+                scegli('Errore fotocamera', 'Camera error'),
+                scegli('Impossibile aprire la fotocamera: ', 'Could not open the camera: ') + error.message
+            );
             await speak('Signore, si è verificato un errore nel tentativo di aprire la fotocamera.');
         }
     };
@@ -663,7 +675,10 @@ export default function Home() {
         }
 
         if (!isOverlaySupported()) {
-            Alert.alert('Non disponibile', 'La bolla flottante esiste solo nella versione Android.');
+            Alert.alert(
+                scegli('Non disponibile', 'Not available'),
+                scegli('La bolla flottante esiste solo nella versione Android.', 'The floating bubble exists only on Android.')
+            );
             return;
         }
 
@@ -672,12 +687,16 @@ export default function Home() {
         // telefoni, non è una stranezza dell'app.
         if (!(await hasOverlayPermission())) {
             Alert.alert(
-                'Serve un permesso',
-                'Android chiede di autorizzare a mano la sovrapposizione alle altre app. ' +
-                'Le apro la schermata: attivi il permesso, torni qui e riaccenda la bolla.',
+                scegli('Serve un permesso', 'A permission is needed'),
+                scegli(
+                    'Android chiede di autorizzare a mano la sovrapposizione alle altre app. '
+                        + 'Le apro la schermata: attivi il permesso, torni qui e riaccenda la bolla.',
+                    'Android asks you to allow drawing over other apps by hand. '
+                        + "I'll open the screen: turn the permission on, come back here and turn the bubble on again."
+                ),
                 [
-                    {text: 'Annulla', style: 'cancel'},
-                    {text: 'Apri impostazioni', onPress: requestOverlayPermission},
+                    {text: scegli('Annulla', 'Cancel'), style: 'cancel'},
+                    {text: scegli('Apri impostazioni', 'Open settings'), onPress: requestOverlayPermission},
                 ]
             );
             return;
@@ -820,7 +839,10 @@ export default function Home() {
         } catch (errore) {
             // Il motivo esatto, non un "non funziona": è quello che dice
             // quale correzione fare.
-            setAvviso({titolo: 'SCHERMO NON CONDIVISO', testo: String(errore?.message || errore)});
+            setAvviso({
+                titolo: scegli('SCHERMO NON CONDIVISO', 'SCREEN NOT SHARED'),
+                testo: String(errore?.message || errore),
+            });
         } finally {
             richiestaSchermoRef.current = false;
         }
@@ -845,7 +867,7 @@ export default function Home() {
             if (sorgenteVistaRef.current !== 'schermo') return;
             cambiaSorgente('fotocamera');
             setVistaAperta(false);
-            if (motivo) setAvviso({titolo: 'SCHERMO', testo: String(motivo)});
+            if (motivo) setAvviso({titolo: scegli('SCHERMO', 'SCREEN'), testo: String(motivo)});
         });
         return () => {
             viaFotogrammi();
@@ -979,8 +1001,11 @@ export default function Home() {
 
         if (!isLiveSupported()) {
             Alert.alert(
-                'Non disponibile',
-                'La conversazione continua richiede Android e la chiave Gemini.'
+                scegli('Non disponibile', 'Not available'),
+                scegli(
+                    'La conversazione continua richiede Android e la chiave Gemini.',
+                    'The continuous conversation needs Android and the Gemini key.'
+                )
             );
             return;
         }
@@ -1084,9 +1109,9 @@ export default function Home() {
                     // motivo non si capisce perché la conversazione sia morta.
                     setChatHistory((prev) => [
                         ...prev,
-                        {role: 'assistant', content: `Conversazione continua: ${errore.message}`},
+                        {role: 'assistant', content: `${scegli('Conversazione continua', 'Continuous conversation')}: ${errore.message}`},
                     ]);
-                    Alert.alert('Conversazione continua', errore.message);
+                    Alert.alert(scegli('Conversazione continua', 'Continuous conversation'), errore.message);
                     fermaLive();
                 },
             });
@@ -1134,8 +1159,11 @@ export default function Home() {
             const permesso = await ImagePicker.requestMediaLibraryPermissionsAsync();
             if (!permesso.granted) {
                 setAvviso({
-                    titolo: 'PERMESSO NEGATO',
-                    testo: 'Senza accesso alle immagini non posso allegarne una, signore.',
+                    titolo: scegli('PERMESSO NEGATO', 'PERMISSION DENIED'),
+                    testo: scegli(
+                        'Senza accesso alle immagini non posso allegarne una, signore.',
+                        "Without access to your pictures I can't attach one, sir."
+                    ),
                 });
                 return;
             }
@@ -1154,8 +1182,8 @@ export default function Home() {
             const immagine = scelta.assets[0];
             if (!immagine.base64) {
                 setAvviso({
-                    titolo: 'IMMAGINE NON LEGGIBILE',
-                    testo: 'Non sono riuscito a leggere quell\'immagine, signore.',
+                    titolo: scegli('IMMAGINE NON LEGGIBILE', 'PICTURE NOT READABLE'),
+                    testo: scegli("Non sono riuscito a leggere quell'immagine, signore.", "I couldn't read that picture, sir."),
                 });
                 return;
             }
@@ -1166,7 +1194,7 @@ export default function Home() {
                 mimeType: immagine.mimeType || 'image/jpeg',
             });
         } catch (errore) {
-            setAvviso({titolo: 'ALLEGATO', testo: String(errore?.message || errore)});
+            setAvviso({titolo: scegli('ALLEGATO', 'ATTACHMENT'), testo: String(errore?.message || errore)});
         }
     };
 
@@ -1201,9 +1229,13 @@ export default function Home() {
             // comandi manda testo e basta, e fingere il contrario vorrebbe
             // dire farsi rispondere su un'immagine mai arrivata.
             setAvviso({
-                titolo: 'SERVE LA CONVERSAZIONE',
-                testo: 'Le immagini entrano nella conversazione continua, signore: '
-                    + 'tocchi il radar per aprirla e me la rimandi.',
+                titolo: scegli('SERVE LA CONVERSAZIONE', 'THE CONVERSATION IS NEEDED'),
+                testo: scegli(
+                    'Le immagini entrano nella conversazione continua, signore: '
+                        + 'tocchi il radar per aprirla e me la rimandi.',
+                    'Pictures go into the continuous conversation, sir: '
+                        + 'tap the radar to open it and send it to me again.'
+                ),
             });
             setTypedText(message);
             return;
@@ -1354,10 +1386,16 @@ export default function Home() {
                     {modalita === 'conversazione' ? (
                         <Text style={styles.conversazioneNota}>
                             {statoLive === 'attiva'
-                                ? 'La conversazione è aperta, signore. Parli pure, o scriva se preferisce.'
+                                ? scegli(
+                                    'La conversazione è aperta, signore. Parli pure, o scriva se preferisce.',
+                                    'The conversation is open, sir. Go ahead and talk, or type if you prefer.'
+                                )
                                 : statoLive === 'connessione'
-                                    ? 'Mi sto collegando, signore...'
-                                    : 'Conversazione chiusa. Tocchi il cerchio per riaprirla.'}
+                                    ? scegli('Mi sto collegando, signore...', 'Connecting, sir...')
+                                    : scegli(
+                                        'Conversazione chiusa. Tocchi il cerchio per riaprirla.',
+                                        'Conversation closed. Tap the circle to reopen it.'
+                                    )}
                         </Text>
                     ) : null}
 
@@ -1365,7 +1403,10 @@ export default function Home() {
                         <View style={[styles.allegatoRiga, {maxWidth: misure.colonna}]}>
                             <Image source={{uri: allegato.uri}} style={styles.allegatoMiniatura}/>
                             <Text style={styles.allegatoTesto} numberOfLines={2}>
-                                Immagine pronta. Scriva la domanda e la mandi insieme.
+                                {scegli(
+                                    'Immagine pronta. Scriva la domanda e la mandi insieme.',
+                                    'Picture ready. Type your question and send them together.'
+                                )}
                             </Text>
                             <TastoLiquido
                                 style={styles.allegatoVia}
@@ -1384,7 +1425,7 @@ export default function Home() {
                             style={styles.textInput}
                             value={typedText}
                             onChangeText={setTypedText}
-                            placeholder="Scriva un comando, signore..."
+                            placeholder={scegli('Scriva un comando, signore...', 'Type a command, sir...')}
                             placeholderTextColor="rgba(200, 244, 255, 0.35)"
                             onSubmitEditing={sendTypedMessage}
                             returnKeyType="send"
@@ -1416,23 +1457,26 @@ export default function Home() {
                             onPress={toggleOverlay}
                         >
                             <Text style={styles.pillButtonIcon}>🫧</Text>
-                            <Text style={styles.pillButtonText}>BOLLA</Text>
+                            <Text style={styles.pillButtonText}>{scegli('BOLLA', 'BUBBLE')}</Text>
                         </TastoLiquido>
 
                         <TastoLiquido
                             style={[styles.pillButton, styles.pillButtonDanger]}
                             onPress={() => {
                                 setChatHistory([buildSystemMessage()]);
-                                setDisplayedText('In attesa dei suoi comandi, signore.');
+                                setDisplayedText(scegli('In attesa dei suoi comandi, signore.', 'Awaiting your orders, sir.'));
                                 setAllegato(null);
                                 setAvviso({
-                                    titolo: 'CHAT CANCELLATA',
-                                    testo: 'La cronologia della conversazione è stata azzerata, signore.',
+                                    titolo: scegli('CHAT CANCELLATA', 'CHAT CLEARED'),
+                                    testo: scegli(
+                                        'La cronologia della conversazione è stata azzerata, signore.',
+                                        'The conversation history has been cleared, sir.'
+                                    ),
                                 });
                             }}
                         >
                             <Text style={styles.pillButtonIcon}>🗑</Text>
-                            <Text style={[styles.pillButtonText, styles.pillButtonTextDanger]}>PULISCI</Text>
+                            <Text style={[styles.pillButtonText, styles.pillButtonTextDanger]}>{scegli('PULISCI', 'CLEAR')}</Text>
                         </TastoLiquido>
 
                         <TastoLiquido
@@ -1448,7 +1492,7 @@ export default function Home() {
                             }}
                         >
                             <Text style={styles.pillButtonIcon}>⛔</Text>
-                            <Text style={[styles.pillButtonText, styles.pillButtonTextDanger]}>FERMA</Text>
+                            <Text style={[styles.pillButtonText, styles.pillButtonTextDanger]}>{scegli('FERMA', 'STOP')}</Text>
                         </TastoLiquido>
                     </View>
                 </View>
@@ -1487,12 +1531,14 @@ export default function Home() {
                 onToggleApriAllAvvio={() => setApriConversazioneAllAvvio((p) => !p)}
                 vistaContinua={vistaContinua}
                 onToggleVistaContinua={() => setVistaContinua((p) => !p)}
+                lingua={lingua}
+                onCambiaLingua={setLingua}
                 memoria={memoria}
                 onSalvaNota={async (nota) => {
                     const errore = await setNota(nota);
                     setMemoria({...getMemoria()});
                     if (errore) {
-                        Alert.alert('Memoria non salvata', errore);
+                        Alert.alert(scegli('Memoria non salvata', 'Memory not saved'), errore);
                         return;
                     }
                     // Una conversazione già aperta ha ricevuto il prompt di
@@ -1502,8 +1548,12 @@ export default function Home() {
                     if (sessioneLiveRef.current) {
                         setChatHistory((prev) => [...prev, {
                             role: 'assistant',
-                            content: 'Memoria aggiornata. La conversazione in corso non la conosce ' +
-                                'ancora: chiuda e riapra il radar perché la legga.',
+                            content: scegli(
+                                'Memoria aggiornata. La conversazione in corso non la conosce '
+                                    + 'ancora: chiuda e riapra il radar perché la legga.',
+                                "Memory updated. The current conversation doesn't know it yet: "
+                                    + 'close and reopen the radar so it reads it.'
+                            ),
                             live: true,
                         }]);
                     }

@@ -2,11 +2,13 @@ import React, {useEffect, useRef, useState} from 'react';
 import {View, ScrollView, Text, ActivityIndicator, Alert} from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import {styles} from '../styles/mainStyles';
+import {scegli, useLingua} from '../utils/lingua';
 import {useMisure} from '../utils/misure';
 
 const VICINO_AL_FONDO = 30;
 
 export default function ResponseBox({isLoading, displayedText, scrollRef, onGesto}) {
+    useLingua();
     const misure = useMisure();
     const mio = useRef();
     const riquadro = scrollRef || mio;
@@ -36,7 +38,7 @@ export default function ResponseBox({isLoading, displayedText, scrollRef, onGest
         if (adesso - ultimoTocco.current < 300) {
             ultimoTocco.current = 0;
             Clipboard.setStringAsync(displayedText);
-            Alert.alert('Signore', 'Risposta copiata negli appunti.');
+            Alert.alert(scegli('Signore', 'Sir'), scegli('Risposta copiata negli appunti.', 'Reply copied to the clipboard.'));
             return;
         }
         ultimoTocco.current = adesso;
@@ -68,7 +70,9 @@ export default function ResponseBox({isLoading, displayedText, scrollRef, onGest
                 nestedScrollEnabled
             >
                 <Text onPress={forseCopia} selectable style={styles.resp}>
-                    {displayedText || (isLoading ? 'Sto pensando...' : 'In attesa dei suoi comandi, signore.')}
+                    {displayedText || (isLoading
+                        ? scegli('Sto pensando...', 'Thinking...')
+                        : scegli('In attesa dei suoi comandi, signore.', 'Awaiting your orders, sir.'))}
                 </Text>
             </ScrollView>
         </View>

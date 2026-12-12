@@ -65,6 +65,6 @@ class RemoveZoneView(context: Context) : View(context) {
         // Il testo si centra sulla linea di base, non sul bordo superiore:
         // senza questa correzione resterebbe visibilmente troppo in basso.
         val centroTesto = riquadro.centerY() - (testo.descent() + testo.ascent()) / 2f
-        canvas.drawText("✕  RIMUOVI", riquadro.centerX(), centroTesto, testo)
+        canvas.drawText(Lingua.scegli("✕  RIMUOVI", "✕  REMOVE"), riquadro.centerX(), centroTesto, testo)
     }
 }

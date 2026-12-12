@@ -128,7 +128,10 @@ class JarvisScreenService : Service() {
         // essere in primo piano col tipo "proiezione", poi si può chiedere la
         // proiezione. Al contrario Android lancia un'eccezione.
         if (dati == null || !vaiInPrimoPiano()) {
-            motivoFine = "Android non ha lasciato partire la condivisione dello schermo"
+            motivoFine = Lingua.scegli(
+                "Android non ha lasciato partire la condivisione dello schermo",
+                "Android did not let the screen sharing start"
+            )
             stopSelf()
             return START_NOT_STICKY
         }
@@ -136,7 +139,8 @@ class JarvisScreenService : Service() {
         try {
             avvia(codice, dati)
         } catch (e: Exception) {
-            motivoFine = "Condivisione dello schermo non riuscita: " + (e.message ?: e.javaClass.simpleName)
+            motivoFine = Lingua.scegli("Condivisione dello schermo non riuscita: ", "Screen sharing failed: ") +
+                (e.message ?: e.javaClass.simpleName)
             stopSelf()
         }
 
@@ -198,7 +202,7 @@ class JarvisScreenService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val canale = NotificationChannel(
                 CHANNEL_ID,
-                "J.A.R.V.I.S. guarda lo schermo",
+                Lingua.scegli("J.A.R.V.I.S. guarda lo schermo", "J.A.R.V.I.S. watches the screen"),
                 NotificationManager.IMPORTANCE_LOW
             )
             canale.setShowBadge(false)
@@ -219,13 +223,13 @@ class JarvisScreenService : Service() {
         )
 
         val notifica: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("J.A.R.V.I.S. sta guardando lo schermo")
-            .setContentText("Vede quello che c'è sul telefono mentre gli parla")
+            .setContentTitle(Lingua.scegli("J.A.R.V.I.S. sta guardando lo schermo", "J.A.R.V.I.S. is watching the screen"))
+            .setContentText(Lingua.scegli("Vede quello che c'è sul telefono mentre gli parla", "It sees what is on the phone while you talk to it"))
             .setSmallIcon(R.drawable.ic_jarvis_notification)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setOngoing(true)
             .setContentIntent(tocco)
-            .addAction(0, "Smetti di guardare", toccoFerma)
+            .addAction(0, Lingua.scegli("Smetti di guardare", "Stop watching"), toccoFerma)
             .build()
 
         return try {

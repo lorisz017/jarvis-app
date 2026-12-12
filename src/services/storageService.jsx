@@ -21,6 +21,8 @@ export const DEFAULT_STATE = {
     // continua — vede tutto quello che succede — consuma molto di più e va
     // accesa a mano.
     vistaContinua: false,
+    // La lingua dell'interfaccia. Vuota vuol dire "segui il telefono".
+    lingua: '',
 };
 
 export async function loadState() {
@@ -51,6 +53,7 @@ export async function loadState() {
                     : true,
             homeCity: typeof saved.homeCity === 'string' && saved.homeCity ? saved.homeCity : DEFAULT_STATE.homeCity,
             vistaContinua: typeof saved.vistaContinua === 'boolean' ? saved.vistaContinua : false,
+            lingua: saved.lingua === 'it' || saved.lingua === 'en' ? saved.lingua : '',
         };
     } catch (error) {
         console.warn('Lettura stato salvato:', error);
@@ -68,6 +71,7 @@ export async function saveState({
     isCommandModeEnabled,
     apriConversazioneAllAvvio,
     vistaContinua,
+    lingua,
 }) {
     try {
         const persistable = (messages || [])
@@ -86,6 +90,7 @@ export async function saveState({
                 isCommandModeEnabled,
                 apriConversazioneAllAvvio,
                 vistaContinua,
+                lingua,
             })
         );
     } catch (error) {

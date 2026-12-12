@@ -118,7 +118,7 @@ class JarvisOverlayService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val canale = NotificationChannel(
                 CHANNEL_ID,
-                "J.A.R.V.I.S. attivo",
+                Lingua.scegli("J.A.R.V.I.S. attivo", "J.A.R.V.I.S. active"),
                 NotificationManager.IMPORTANCE_LOW
             )
             canale.setShowBadge(false)
@@ -134,7 +134,7 @@ class JarvisOverlayService : Service() {
 
         val notifica: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("J.A.R.V.I.S.")
-            .setContentText("In ascolto anche fuori dall'app")
+            .setContentText(Lingua.scegli("In ascolto anche fuori dall'app", "Listening outside the app too"))
             .setSmallIcon(R.drawable.ic_jarvis_notification)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setOngoing(true)

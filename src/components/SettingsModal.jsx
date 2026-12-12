@@ -4,7 +4,8 @@ import {BlurView} from 'expo-blur';
 import {styles} from '../styles/mainStyles';
 import FoglioLiquido from './FoglioLiquido';
 import TastoLiquido from './TastoLiquido';
-import {FEATURE_SECTIONS} from '../utils/features';
+import {featureSections} from '../utils/features';
+import {scegli, useLingua} from '../utils/lingua';
 import {getVoiceInfo, getUltimoErroreEdge} from '../services/ttsService';
 import {statoMemoria} from '../services/memoryService';
 import {statoChiavi, setChiave} from '../services/chiaviService';
@@ -16,15 +17,16 @@ const GITHUB_REPO = 'https://github.com/lorisz017/jarvis-app';
 const INSPIRATION_REPO = 'https://github.com/FatihMakes/Mark-LIII';
 
 const TABS = [
-    {key: 'settings', label: 'IMPOSTAZIONI'},
-    {key: 'features', label: 'FUNZIONI'},
-    {key: 'about', label: 'INFO'},
+    {key: 'settings', label: () => scegli('IMPOSTAZIONI', 'SETTINGS')},
+    {key: 'features', label: () => scegli('FUNZIONI', 'FEATURES')},
+    {key: 'about', label: () => 'INFO'},
 ];
 
 // Una chiave. Non mostra mai quella che c'è — né la propria né quella
 // arrivata con l'installazione — perché una chiave visibile è una chiave che
 // finisce in uno screenshot. Dice solo da dove viene e quanto è lunga.
 function RigaChiave({dati, onSalva}) {
+    useLingua();
     const [valore, setValore] = useState('');
     const [salvata, setSalvata] = useState(false);
 
@@ -36,10 +38,15 @@ function RigaChiave({dati, onSalva}) {
     };
 
     const stato = dati.origine === 'tua'
-        ? `impostata da lei · ${dati.lunghezza} caratteri`
+        ? scegli(`impostata da lei · ${dati.lunghezza} caratteri`, `set by you · ${dati.lunghezza} characters`)
         : dati.origine === 'installazione'
-            ? `inclusa in questa installazione · ${dati.lunghezza} caratteri`
-            : dati.necessaria ? 'MANCANTE — serve questa' : 'non impostata';
+            ? scegli(
+                `inclusa in questa installazione · ${dati.lunghezza} caratteri`,
+                `included in this install · ${dati.lunghezza} characters`
+            )
+            : dati.necessaria
+                ? scegli('MANCANTE — serve questa', 'MISSING — this one is needed')
+                : scegli('non impostata', 'not set');
 
     return (
         <View style={styles.chiaveRiga}>
@@ -49,18 +56,20 @@ function RigaChiave({dati, onSalva}) {
                     styles.chiaveStato,
                     dati.origine === 'mancante' && dati.necessaria && styles.chiaveStatoMancante,
                 ]}>
-                    {salvata ? 'salvata' : stato}
+                    {salvata ? scegli('salvata', 'saved') : stato}
                 </Text>
             </View>
 
-            <Text style={styles.settingsHint}>{dati.aCosaServe}</Text>
+            <Text style={styles.settingsHint}>{scegli(dati.aCosaServe, dati.aCosaServeEn)}</Text>
 
             <View style={styles.chiaveCampoRiga}>
                 <TextInput
                     style={styles.chiaveCampo}
                     value={valore}
                     onChangeText={setValore}
-                    placeholder={dati.origine === 'mancante' ? 'Incolli la chiave' : 'Incolli per sostituirla'}
+                    placeholder={dati.origine === 'mancante'
+                        ? scegli('Incolli la chiave', 'Paste the key')
+                        : scegli('Incolli per sostituirla', 'Paste to replace it')}
                     placeholderTextColor="rgba(200, 244, 255, 0.35)"
                     autoCapitalize="none"
                     autoCorrect={false}
@@ -71,18 +80,19 @@ function RigaChiave({dati, onSalva}) {
                     disabled={!valore.trim()}
                     raggio={14}
                 >
-                    <Text style={styles.chiaveSalvaTesto}>SALVA</Text>
+                    <Text style={styles.chiaveSalvaTesto}>{scegli('SALVA', 'SAVE')}</Text>
                 </TastoLiquido>
             </View>
 
             <TastoLiquido style={styles.chiaveDove} onPress={() => Linking.openURL(dati.dove)} raggio={12}>
-                <Text style={styles.chiaveDoveTesto}>Dove si prende →</Text>
+                <Text style={styles.chiaveDoveTesto}>{scegli('Dove si prende →', 'Where to get it →')}</Text>
             </TastoLiquido>
         </View>
     );
 }
 
 function ToggleRow({label, value, onToggle}) {
+    useLingua();
     // Nell'istante in cui l'interruttore cambia, la pastiglia si gonfia appena
     // e si vela di vetro. Un battito solo: subito dopo è di nuovo la pastiglia
     // di prima, perché è a riposo che deve restare leggibile.
@@ -127,7 +137,7 @@ function ToggleRow({label, value, onToggle}) {
                 ]}
             >
                 <Text style={[styles.settingsToggleText, value && styles.settingsToggleTextOn]}>
-                    {value ? 'ATTIVA' : 'SPENTA'}
+                    {value ? scegli('ATTIVA', 'ON') : scegli('SPENTA', 'OFF')}
                 </Text>
                 <Animated.View
                     pointerEvents="none"
@@ -164,11 +174,14 @@ export default function SettingsModal({
                                           onToggleApriAllAvvio,
                                           vistaContinua,
                                           onToggleVistaContinua,
+                                          lingua,
+                                          onCambiaLingua,
                                           memoria,
                                           onSalvaNota,
                                           onDimentica,
                                           onRileggiMemoria,
                                       }) {
+    useLingua();
     const [activeTab, setActiveTab] = useState('settings');
     // La voce viene scelta alla prima frase pronunciata: si rilegge ogni volta
     // che il pannello si apre, così mostra sempre lo stato aggiornato.
@@ -253,7 +266,7 @@ export default function SettingsModal({
                                         activeTab === tab.key && styles.settingsTabTextActive,
                                     ]}
                                 >
-                                    {tab.label}
+                                    {tab.label()}
                                 </Text>
                             </TastoLiquido>
                         ))}
@@ -262,88 +275,131 @@ export default function SettingsModal({
                     <ScrollView style={styles.settingsScroll}>
                         {activeTab === 'settings' && (
                             <View>
-                                <Text style={styles.settingsSectionTitle}>BOLLA FLOTTANTE</Text>
+                                {/* Per prima, perché chi non legge l'italiano deve poterla
+                                    trovare senza leggere niente: le due lingue sono scritte
+                                    ciascuna nella propria. */}
+                                <Text style={styles.settingsSectionTitle}>{scegli('LINGUA', 'LANGUAGE')}</Text>
+                                <View style={styles.settingsTabRow}>
+                                    {[
+                                        {id: 'it', nome: 'ITALIANO'},
+                                        {id: 'en', nome: 'ENGLISH'},
+                                    ].map((voceLingua) => (
+                                        <TastoLiquido
+                                            key={voceLingua.id}
+                                            raggio={12}
+                                            style={[styles.settingsTab, lingua === voceLingua.id && styles.settingsTabActive]}
+                                            onPress={() => onCambiaLingua?.(voceLingua.id)}
+                                        >
+                                            <Text
+                                                style={[
+                                                    styles.settingsTabText,
+                                                    lingua === voceLingua.id && styles.settingsTabTextActive,
+                                                ]}
+                                            >
+                                                {voceLingua.nome}
+                                            </Text>
+                                        </TastoLiquido>
+                                    ))}
+                                </View>
+                                <Text style={styles.settingsHint}>
+                                    {scegli(
+                                        "Cambia le scritte dell'app. J.A.R.V.I.S. capisce e parla molte lingue da sé: gli si parla nella propria, e risponde in quella.",
+                                        'Changes the text in the app. J.A.R.V.I.S. understands and speaks many languages on its own: talk to it in yours, and it answers in it.'
+                                    )}
+                                </Text>
+
+                                <Text style={styles.settingsSectionTitle}>{scegli('BOLLA FLOTTANTE', 'FLOATING BUBBLE')}</Text>
                                 <ToggleRow
-                                    label="Resta sopra le altre app"
+                                    label={scegli('Resta sopra le altre app', 'Stays over other apps')}
                                     value={isOverlayEnabled}
                                     onToggle={onToggleOverlay}
                                 />
                                 <Text style={styles.settingsHint}>
-                                    Uscendo dall&apos;app resta un cerchio sullo schermo. Un tocco apre
-                                    lì la conversazione continua: si parla e basta, senza rientrare. Una
-                                    pressione lunga riapre l&apos;app. Si trascina dove serve, e
-                                    trascinandola sulla linguetta in basso si toglie. Android chiede un
-                                    permesso a parte la prima volta.
+                                    {scegli(
+                                        "Uscendo dall'app resta un cerchio sullo schermo. Un tocco apre lì la conversazione continua: si parla e basta, senza rientrare. Una pressione lunga riapre l'app. Si trascina dove serve, e trascinandola sulla linguetta in basso si toglie. Android chiede un permesso a parte la prima volta.",
+                                        'When you leave the app, a circle stays on the screen. A tap opens the continuous conversation right there: just talk, without going back in. A long press reopens the app. Drag it wherever you like, and drop it on the tab at the bottom to remove it. Android asks for a separate permission the first time.'
+                                    )}
                                 </Text>
 
-                                <Text style={styles.settingsSectionTitle}>CONVERSAZIONE</Text>
+                                <Text style={styles.settingsSectionTitle}>{scegli('CONVERSAZIONE', 'CONVERSATION')}</Text>
                                 <ToggleRow
-                                    label="Aprila all'avvio"
+                                    label={scegli("Aprila all'avvio", 'Open it at startup')}
                                     value={apriConversazioneAllAvvio}
                                     onToggle={onToggleApriAllAvvio}
                                 />
                                 <Text style={styles.settingsHint}>
-                                    Con questa accesa si apre l&apos;app e si parla, senza toccare
-                                    niente. Spenta, la conversazione si apre toccando il cerchio.
+                                    {scegli(
+                                        "Con questa accesa si apre l'app e si parla, senza toccare niente. Spenta, la conversazione si apre toccando il cerchio.",
+                                        'With this on, you open the app and talk, without touching anything. With it off, the conversation opens when you tap the circle.'
+                                    )}
                                 </Text>
 
-                                <Text style={styles.settingsSectionTitle}>SCHERMO CONDIVISO</Text>
+                                <Text style={styles.settingsSectionTitle}>{scegli('SCHERMO CONDIVISO', 'SHARED SCREEN')}</Text>
                                 <ToggleRow
-                                    label="Vista continua"
+                                    label={scegli('Vista continua', 'Continuous view')}
                                     value={vistaContinua}
                                     onToggle={onToggleVistaContinua}
                                 />
                                 <Text style={styles.settingsHint}>
-                                    Spenta, lo schermo gli arriva solo quando gli parla: guarda nel
-                                    momento della domanda e risponde su quello. Accesa, vede tutto
-                                    quello che succede mentre usa il telefono, e può dire cosa ha
-                                    fatto prima — ma manda un&apos;immagine ogni volta che lo schermo
-                                    cambia, e consuma molto di più della chiave.
+                                    {scegli(
+                                        "Spenta, lo schermo gli arriva solo quando gli parla: guarda nel momento della domanda e risponde su quello. Accesa, vede tutto quello che succede mentre usa il telefono, e può dire cosa ha fatto prima — ma manda un'immagine ogni volta che lo schermo cambia, e consuma molto di più della chiave.",
+                                        'With it off, the screen reaches it only when you speak: it looks at the moment of the question and answers on that. With it on, it sees everything that happens while you use the phone, and can tell what you did before — but it sends a picture every time the screen changes, and uses much more of the key.'
+                                    )}
                                 </Text>
 
-                                <Text style={styles.settingsSectionTitle}>RIEPILOGO DI APERTURA</Text>
+                                <Text style={styles.settingsSectionTitle}>{scegli('RIEPILOGO DI APERTURA', 'OPENING BRIEFING')}</Text>
                                 <Text style={styles.settingsHint}>
-                                    Città usata per il meteo del riepilogo che ascolta all&apos;avvio.
+                                    {scegli(
+                                        "Città usata per il meteo del riepilogo che ascolta all'avvio.",
+                                        'City used for the weather in the briefing you hear at startup.'
+                                    )}
                                 </Text>
                                 <TextInput
                                     style={styles.settingsInput}
                                     value={homeCity}
                                     onChangeText={setHomeCity}
-                                    placeholder="La sua città"
+                                    placeholder={scegli('La sua città', 'Your city')}
                                     placeholderTextColor="rgba(200, 244, 255, 0.35)"
                                 />
                                 <ToggleRow
-                                    label="Riepilogo all'avvio"
+                                    label={scegli("Riepilogo all'avvio", 'Briefing at startup')}
                                     value={isBriefingEnabled}
                                     onToggle={() => setIsBriefingEnabled(!isBriefingEnabled)}
                                 />
 
-                                <Text style={styles.settingsSectionTitle}>VOCE</Text>
+                                <Text style={styles.settingsSectionTitle}>{scegli('VOCE', 'VOICE')}</Text>
                                 <ToggleRow
-                                    label="Risposta vocale"
+                                    label={scegli('Risposta vocale', 'Spoken reply')}
                                     value={isVoiceEnabled}
                                     onToggle={onToggleVoice}
                                 />
                                 <Text style={styles.settingsHint}>
-                                    Con la voce spenta J.A.R.V.I.S. risponde solo a schermo, anche in
-                                    conversazione: continua ad ascoltare e a capire, ma non parla.
+                                    {scegli(
+                                        'Con la voce spenta J.A.R.V.I.S. risponde solo a schermo, anche in conversazione: continua ad ascoltare e a capire, ma non parla.',
+                                        "With the voice off J.A.R.V.I.S. answers on screen only, even in the conversation: it keeps listening and understanding, but doesn't speak."
+                                    )}
                                 </Text>
 
                                 {isCommandModeEnabled ? (
                                 <>
-                                <Text style={styles.settingsSectionTitle}>VOCE NATURALE</Text>
+                                <Text style={styles.settingsSectionTitle}>{scegli('VOCE NATURALE', 'NATURAL VOICE')}</Text>
                                 {erroreVoce ? (
                                     <Text style={styles.settingsHint}>
-                                        Ultimo tentativo con la voce principale non riuscito:{' '}
-                                        {erroreVoce}. Sta parlando la voce di riserva.
+                                        {scegli(
+                                            'Ultimo tentativo con la voce principale non riuscito: ',
+                                            'Last attempt with the main voice failed: '
+                                        )}
+                                        {erroreVoce}
+                                        {scegli('. Sta parlando la voce di riserva.', '. The backup voice is speaking.')}
                                     </Text>
                                 ) : null}
                                 {voiceInfo.available.length ? (
                                     <>
                                         <Text style={styles.settingsHint}>
-                                            Tocchi una voce per usarla: cambia dalla frase successiva.
-                                            Se questa voce non fosse raggiungibile, J.A.R.V.I.S. scende
-                                            da solo su quella di riserva senza restare muto.
+                                            {scegli(
+                                                'Tocchi una voce per usarla: cambia dalla frase successiva. Se questa voce non fosse raggiungibile, J.A.R.V.I.S. scende da solo su quella di riserva senza restare muto.',
+                                                "Tap a voice to use it: it changes from the next sentence. If this voice can't be reached, J.A.R.V.I.S. falls back to the backup one by itself instead of going silent."
+                                            )}
                                         </Text>
                                         {voiceInfo.available.map((nome) => {
                                             const inUso = nome === voiceInfo.selected;
@@ -366,37 +422,40 @@ export default function SettingsModal({
                                     </>
                                 ) : (
                                     <Text style={styles.settingsHint}>
-                                        Nessuna voce disponibile: si usa quella di sistema.
+                                        {scegli(
+                                            'Nessuna voce disponibile: si usa quella di sistema.',
+                                            'No voice available: the system one is used.'
+                                        )}
                                     </Text>
                                 )}
                                 </>
                                 ) : null}
-                                <Text style={styles.settingsSectionTitle}>MODALITÀ COMANDI</Text>
+                                <Text style={styles.settingsSectionTitle}>{scegli('MODALITÀ COMANDI', 'COMMAND MODE')}</Text>
                                 <ToggleRow
-                                    label="Mostra la modalità a comandi"
+                                    label={scegli('Mostra la modalità a comandi', 'Show command mode')}
                                     value={isCommandModeEnabled}
                                     onToggle={onToggleCommandMode}
                                 />
                                 <Text style={styles.settingsHint}>
-                                    È il modo precedente: si registra una frase, viene trascritta e il
-                                    modello risponde a comandi. Funziona, ma è più lento e capisce
-                                    meno — la conversazione sente la voce, non un testo ripulito.
-                                    Accendendola compare una leva in cima alla schermata per passare
-                                    dall&apos;una all&apos;altra.
+                                    {scegli(
+                                        "È il modo precedente: si registra una frase, viene trascritta e il modello risponde a comandi. Funziona, ma è più lento e capisce meno — la conversazione sente la voce, non un testo ripulito. Accendendola compare una leva in cima alla schermata per passare dall'una all'altra.",
+                                        'The older way: a sentence is recorded, transcribed, and the model answers with commands. It works, but it is slower and understands less — the conversation hears the voice, not a cleaned-up text. Turning it on adds a switch at the top of the screen to move between the two. It speaks Italian only.'
+                                    )}
                                 </Text>
 
-                                <Text style={styles.settingsSectionTitle}>MEMORIA</Text>
+                                <Text style={styles.settingsSectionTitle}>{scegli('MEMORIA', 'MEMORY')}</Text>
                                 <Text style={styles.settingsHint}>
-                                    Quello che scrive qui J.A.R.V.I.S. lo sa sempre: chi è, di cosa si
-                                    occupa, che dispositivi possiede. Serve a rispondere senza doverglielo
-                                    ripetere ogni volta.
+                                    {scegli(
+                                        'Quello che scrive qui J.A.R.V.I.S. lo sa sempre: chi è, di cosa si occupa, che dispositivi possiede. Serve a rispondere senza doverglielo ripetere ogni volta.',
+                                        'What you write here J.A.R.V.I.S. always knows: who you are, what you do, which devices you own. It lets it answer without you repeating it every time.'
+                                    )}
                                 </Text>
                                 <TextInput
                                     style={styles.memoriaInput}
                                     value={nota}
                                     onChangeText={scriviNota}
                                     onBlur={() => salvaNota(nota)}
-                                    placeholder="Mi chiamo... lavoro come... ho un..."
+                                    placeholder={scegli('Mi chiamo... lavoro come... ho un...', 'My name is... I work as... I have a...')}
                                     placeholderTextColor="rgba(200, 244, 255, 0.35)"
                                     multiline
                                     textAlignVertical="top"
@@ -405,8 +464,10 @@ export default function SettingsModal({
                                 {memoria?.ricordi?.length ? (
                                     <>
                                         <Text style={styles.settingsHint}>
-                                            Cose che si è annotato da solo parlando con lei. Tocchi una
-                                            voce per farla dimenticare.
+                                            {scegli(
+                                                'Cose che si è annotato da solo parlando con lei. Tocchi una voce per farla dimenticare.',
+                                                'Things it noted down by itself while talking with you. Tap one to make it forget.'
+                                            )}
                                         </Text>
                                         {memoria.ricordi.map((ricordo, indice) => (
                                             <TouchableOpacity
@@ -421,33 +482,46 @@ export default function SettingsModal({
                                     </>
                                 ) : (
                                     <Text style={styles.settingsHint}>
-                                        Non si è ancora annotato niente da solo: lo fa quando le sente
-                                        dire qualcosa che resterà vero anche fra un mese.
+                                        {scegli(
+                                            'Non si è ancora annotato niente da solo: lo fa quando le sente dire qualcosa che resterà vero anche fra un mese.',
+                                            "It hasn't noted anything by itself yet: it does when it hears you say something that will still be true in a month."
+                                        )}
                                     </Text>
                                 )}
 
                                 {diagnosi ? (
                                     <Text style={styles.settingsHint}>
                                         {diagnosi.erroreScrittura
-                                            ? `⚠ L'ultimo salvataggio non è riuscito: ${diagnosi.erroreScrittura}`
+                                            ? scegli(
+                                                `⚠ L'ultimo salvataggio non è riuscito: ${diagnosi.erroreScrittura}`,
+                                                `⚠ The last save failed: ${diagnosi.erroreScrittura}`
+                                            )
                                             : diagnosi.erroreLettura
-                                                ? `⚠ La memoria non si è potuta rileggere: ${diagnosi.erroreLettura}`
+                                                ? scegli(
+                                                    `⚠ La memoria non si è potuta rileggere: ${diagnosi.erroreLettura}`,
+                                                    `⚠ The memory could not be read back: ${diagnosi.erroreLettura}`
+                                                )
                                                 : diagnosi.nelPrompt
-                                                    ? `Nel prompt: ${diagnosi.nota} caratteri di nota e ${diagnosi.ricordi} ricordi, ${diagnosi.nelPrompt} caratteri in tutto. Salvataggi riusciti: ${diagnosi.scritture}.`
-                                                    : 'Nel prompt non va niente: la memoria è vuota. Se ha appena scritto qualcosa qui sopra, tocchi fuori dalla casella per salvarla.'}
+                                                    ? scegli(
+                                                        `Nel prompt: ${diagnosi.nota} caratteri di nota e ${diagnosi.ricordi} ricordi, ${diagnosi.nelPrompt} caratteri in tutto. Salvataggi riusciti: ${diagnosi.scritture}.`,
+                                                        `In the prompt: ${diagnosi.nota} characters of note and ${diagnosi.ricordi} memories, ${diagnosi.nelPrompt} characters in all. Successful saves: ${diagnosi.scritture}.`
+                                                    )
+                                                    : scegli(
+                                                        'Nel prompt non va niente: la memoria è vuota. Se ha appena scritto qualcosa qui sopra, tocchi fuori dalla casella per salvarla.',
+                                                        'Nothing goes into the prompt: the memory is empty. If you just wrote something above, tap outside the box to save it.'
+                                                    )}
                                         {diagnosi.fileEsisteva === false && !diagnosi.scritture
-                                            ? ' Il file non esiste ancora.'
+                                            ? scegli(' Il file non esiste ancora.', " The file doesn't exist yet.")
                                             : ''}
                                     </Text>
                                 ) : null}
 
-                                <Text style={styles.settingsSectionTitle}>CONFIGURAZIONE</Text>
+                                <Text style={styles.settingsSectionTitle}>{scegli('CONFIGURAZIONE', 'CONFIGURATION')}</Text>
                                 <Text style={styles.settingsHint}>
-                                    Le chiavi dei servizi. Restano su questo telefono e non
-                                    passano da nessuna altra parte. Quella che scrive qui ha la
-                                    precedenza su quella eventualmente inclusa
-                                    nell&apos;installazione; svuotando il campo e salvando si
-                                    torna a quest&apos;ultima.
+                                    {scegli(
+                                        "Le chiavi dei servizi. Restano su questo telefono e non passano da nessuna altra parte. Quella che scrive qui ha la precedenza su quella eventualmente inclusa nell'installazione; svuotando il campo e salvando si torna a quest'ultima.",
+                                        'The service keys. They stay on this phone and go nowhere else. The one you write here takes precedence over any key included in the install; emptying the field and saving goes back to the included one.'
+                                    )}
                                 </Text>
 
                                 {chiavi.map((dati) => (
@@ -466,7 +540,7 @@ export default function SettingsModal({
 
                         {activeTab === 'features' && (
                             <View>
-                                {FEATURE_SECTIONS.map((section) => (
+                                {featureSections().map((section) => (
                                     <View key={section.title}>
                                         <Text style={styles.settingsSectionTitle}>{section.title}</Text>
                                         {section.items.map((item) => (
@@ -484,43 +558,58 @@ export default function SettingsModal({
                             <View>
                                 <Text style={styles.aboutTitle}>J.A.R.V.I.S.</Text>
                                 <Text style={styles.aboutSubtitle}>Just A Rather Very Intelligent System</Text>
-                                <Text style={styles.aboutVersion}>Versione {APP_VERSION}</Text>
+                                <Text style={styles.aboutVersion}>{scegli('Versione', 'Version')} {APP_VERSION}</Text>
 
-                                <Text style={styles.settingsSectionTitle}>VOCE DELLA CONVERSAZIONE</Text>
+                                <Text style={styles.settingsSectionTitle}>{scegli('VOCE DELLA CONVERSAZIONE', 'CONVERSATION VOICE')}</Text>
                                 <Text style={styles.aboutText}>
                                     {voce
                                         ? [
-                                            `Conversazioni aperte: ${voce.sessioni}.`,
-                                            `Microfono ${
-                                                voce.motore?.microfonoAcceso ? 'acceso' : 'fermo'
-                                            }, altoparlante ${
-                                                voce.motore?.altoparlanteAcceso ? 'acceso' : 'fermo'
-                                            }.`,
-                                            `Pezzi da quando l'app è aperta: ${voce.pezziMicrofono} dal microfono, ${
-                                                voce.pezziVoce
-                                            } di voce.`,
-                                            `Interruzioni: ${voce.interruzioniLocali} decise dall'app, ${
-                                                voce.interruzioniServer
-                                            } dal server.`,
+                                            scegli(`Conversazioni aperte: ${voce.sessioni}.`, `Conversations opened: ${voce.sessioni}.`),
+                                            scegli(
+                                                `Microfono ${voce.motore?.microfonoAcceso ? 'acceso' : 'fermo'}, altoparlante ${
+                                                    voce.motore?.altoparlanteAcceso ? 'acceso' : 'fermo'
+                                                }.`,
+                                                `Microphone ${voce.motore?.microfonoAcceso ? 'on' : 'off'}, speaker ${
+                                                    voce.motore?.altoparlanteAcceso ? 'on' : 'off'
+                                                }.`
+                                            ),
+                                            scegli(
+                                                `Pezzi da quando l'app è aperta: ${voce.pezziMicrofono} dal microfono, ${voce.pezziVoce} di voce.`,
+                                                `Chunks since the app opened: ${voce.pezziMicrofono} from the microphone, ${voce.pezziVoce} of voice.`
+                                            ),
+                                            scegli(
+                                                `Interruzioni: ${voce.interruzioniLocali} decise dall'app, ${voce.interruzioniServer} dal server.`,
+                                                `Interruptions: ${voce.interruzioniLocali} by the app, ${voce.interruzioniServer} by the server.`
+                                            ),
                                             voce.ultimaAttesa
-                                                ? `Ultima risposta a una frase scritta: ${
-                                                    (voce.ultimaAttesa / 1000).toFixed(1)
-                                                } secondi di attesa.`
-                                                : 'Nessuna frase scritta ancora misurata.',
-                                            `Fotogrammi mandati: ${voce.fotogrammi || 0}, arrivati senza conversazione pronta: ${
-                                                voce.fotogrammiScartati || 0
-                                            }.`,
+                                                ? scegli(
+                                                    `Ultima risposta a una frase scritta: ${(voce.ultimaAttesa / 1000).toFixed(1)} secondi di attesa.`,
+                                                    `Last reply to a typed sentence: ${(voce.ultimaAttesa / 1000).toFixed(1)} seconds of waiting.`
+                                                )
+                                                : scegli('Nessuna frase scritta ancora misurata.', 'No typed sentence measured yet.'),
+                                            scegli(
+                                                `Fotogrammi mandati: ${voce.fotogrammi || 0}, arrivati senza conversazione pronta: ${voce.fotogrammiScartati || 0}.`,
+                                                `Frames sent: ${voce.fotogrammi || 0}, arrived with no conversation ready: ${voce.fotogrammiScartati || 0}.`
+                                            ),
                                             voce.ultimaChiusura
-                                                ? `Chiusure non volute: ${voce.chiusureNonVolute}. L'ultima: ${voce.ultimaChiusura}`
-                                                : 'Nessuna chiusura non voluta.',
+                                                ? scegli(
+                                                    `Chiusure non volute: ${voce.chiusureNonVolute}. L'ultima: ${voce.ultimaChiusura}`,
+                                                    `Unwanted closures: ${voce.chiusureNonVolute}. The last one: ${voce.ultimaChiusura}`
+                                                )
+                                                : scegli('Nessuna chiusura non voluta.', 'No unwanted closures.'),
                                         ].join(' ')
-                                        : 'Nessun dato: la conversazione non è ancora stata aperta.'}
+                                        : scegli(
+                                            'Nessun dato: la conversazione non è ancora stata aperta.',
+                                            'No data: the conversation has not been opened yet.'
+                                        )}
                                 </Text>
 
-                                <Text style={styles.settingsSectionTitle}>QUESTA VERSIONE</Text>
+                                <Text style={styles.settingsSectionTitle}>{scegli('QUESTA VERSIONE', 'THIS VERSION')}</Text>
                                 <Text style={styles.aboutText}>
-                                    Di lorisz017: l&apos;interfaccia, le azioni sul telefono, la voce e in
-                                    pratica tutto quello che l&apos;app fa oggi.
+                                    {scegli(
+                                        "Di lorisz017: l'interfaccia, le azioni sul telefono, la voce e in pratica tutto quello che l'app fa oggi.",
+                                        'By lorisz017: the interface, the actions on the phone, the voice and practically everything the app does today.'
+                                    )}
                                 </Text>
                                 <TouchableOpacity onPress={() => Linking.openURL(GITHUB_PROFILE)}>
                                     <Text style={styles.aboutLink}>github.com/lorisz017</Text>
@@ -529,24 +618,26 @@ export default function SettingsModal({
                                     <Text style={styles.aboutLink}>github.com/lorisz017/jarvis-app</Text>
                                 </TouchableOpacity>
 
-                                <Text style={styles.settingsSectionTitle}>UN GRAZIE PARTICOLARE</Text>
+                                <Text style={styles.settingsSectionTitle}>{scegli('UN GRAZIE PARTICOLARE', 'SPECIAL THANKS')}</Text>
                                 <Text style={styles.aboutText}>
-                                    A FatihMakes, autore dell&apos;assistente desktop Mark-LIII. È da lì che è
-                                    nata l&apos;idea di questo progetto, ed è per via della sua interfaccia che
-                                    quest&apos;app ha l&apos;aspetto che ha.
+                                    {scegli(
+                                        "A FatihMakes, autore dell'assistente desktop Mark-LIII. È da lì che è nata l'idea di questo progetto, ed è per via della sua interfaccia che quest'app ha l'aspetto che ha.",
+                                        'To FatihMakes, author of the Mark-LIII desktop assistant. That is where the idea for this project came from, and its interface is why this app looks the way it does.'
+                                    )}
                                 </Text>
                                 <TouchableOpacity onPress={() => Linking.openURL(INSPIRATION_REPO)}>
                                     <Text style={styles.aboutLink}>github.com/FatihMakes/Mark-LIII</Text>
                                 </TouchableOpacity>
 
-                                <Text style={styles.settingsSectionTitle}>TECNOLOGIE</Text>
+                                <Text style={styles.settingsSectionTitle}>{scegli('TECNOLOGIE', 'TECHNOLOGIES')}</Text>
                                 <Text style={styles.aboutText}>
-                                    Conversazione, voce e ragionamento tramite Gemini. Ricerca sul web
-                                    tramite DuckDuckGo, meteo tramite Open-Meteo. Applicazione
-                                    realizzata con React Native ed Expo.
+                                    {scegli(
+                                        'Conversazione, voce e ragionamento tramite Gemini. Ricerca sul web tramite DuckDuckGo, meteo tramite Open-Meteo. Applicazione realizzata con React Native ed Expo.',
+                                        'Conversation, voice and reasoning through Gemini. Web search through DuckDuckGo, weather through Open-Meteo. Built with React Native and Expo.'
+                                    )}
                                 </Text>
 
-                                <Text style={styles.settingsSectionTitle}>LICENZA</Text>
+                                <Text style={styles.settingsSectionTitle}>{scegli('LICENZA', 'LICENSE')}</Text>
                                 <Text style={styles.aboutText}>
                                     MIT. Copyright (c) 2025 Azizbek Anvarjonov, copyright (c) 2026 lorisz017.
                                 </Text>
@@ -555,7 +646,7 @@ export default function SettingsModal({
                     </ScrollView>
 
                 <TastoLiquido style={styles.closeModalButton} onPress={onClose}>
-                    <Text style={styles.closeModalButtonText}>Chiudi</Text>
+                    <Text style={styles.closeModalButtonText}>{scegli('Chiudi', 'Close')}</Text>
                 </TastoLiquido>
         </FoglioLiquido>
     );

@@ -1,65 +1,157 @@
+import {scegli} from './lingua';
+
 // Elenco delle funzioni dell'app, mostrato nella scheda "Funzioni" delle
 // impostazioni. Fa anche da manuale: per ogni voce, la frase da dire.
-export const FEATURE_SECTIONS = [
-    {
-        title: 'VOCE E TESTO',
-        items: [
-            {name: 'Conversazione continua', example: 'Si apre da sola: si parla e basta, senza toccare nulla'},
-            {name: 'Memoria personale', example: 'Impostazioni → Memoria, e si annota da solo quello che conta'},
-            {name: 'Comando vocale', example: 'Tocchi il radar e parli'},
-            {name: 'Comando scritto', example: 'Scriva nel campo in fondo alla schermata'},
-            {name: 'Risposta parlata', example: 'Voce naturale, con ripiego su quella di sistema'},
-            {name: 'Voce disattivabile', example: 'Il pulsante in alto a destra'},
-            {name: 'Interruzione immediata', example: 'Il pulsante FERMA, o tocchi il radar'},
-            {name: 'Bolla flottante', example: 'Sopra le altre app: tocco per parlare, trascina in basso per toglierla'},
-        ],
-    },
-    {
-        title: 'INFORMAZIONI',
-        items: [
-            {name: 'Meteo', example: '"Che tempo fa a Milano?"'},
-            {name: 'Ricerca sul web', example: '"Chi ha vinto ieri?", "Prezzo di..."'},
-            {name: 'Riepilogo di apertura', example: 'All\'avvio: ora, meteo e impegni del giorno'},
-        ],
-    },
-    {
-        title: 'TEMPO E PROMEMORIA',
-        items: [
-            {name: 'Sveglia', example: '"Svegliami alle 7 e 30"'},
-            {name: 'Timer', example: '"Timer di 10 minuti per la pasta"'},
-            {name: 'Promemoria', example: '"Ricordami tra 20 minuti di chiamare il dentista"'},
-            {name: 'Elenco promemoria', example: '"Che promemoria ho?"'},
-            {name: 'Annulla promemoria', example: '"Cancella i promemoria"'},
-            {name: 'Evento in calendario', example: '"Appuntamento domani alle 15 dal dentista"'},
-        ],
-    },
-    {
-        title: 'TELEFONO E APP',
-        items: [
-            {name: 'Chiamate', example: '"Chiama Marco"'},
-            {name: 'Messaggi WhatsApp', example: '"Manda un whatsapp a Marco che arrivo"'},
-            {name: 'Navigazione', example: '"Portami a Milano"'},
-            {name: 'Apertura app', example: '"Apri Spotify" — una ventina di app note'},
-            {name: 'Fotocamera', example: '"Apri la fotocamera"'},
-            {name: 'Telegram', example: '"Apri Telegram"'},
-            {name: 'YouTube', example: '"Cerca musica rilassante su YouTube"'},
-        ],
-    },
-    {
-        title: 'SVILUPPO',
-        items: [
-            {name: 'Crea repository', example: '"Crea un repository chiamato ..."'},
-            {name: 'Elimina repository', example: '"Elimina il repository ..." — con conferma'},
-            {name: 'Ultimi commit', example: '"Mostrami gli ultimi commit"'},
-            {name: 'Nota', example: 'Richiede il token GitHub configurato su expo.dev'},
-        ],
-    },
-    {
-        title: 'SISTEMA',
-        items: [
-            {name: 'Registro attività', example: 'La conversazione, scorrevole sotto il radar'},
-            {name: 'Memoria persistente', example: 'La chat resta anche dopo aver chiuso l\'app'},
-            {name: 'Monitor batteria', example: 'Livello e stato di ricarica nell\'intestazione'},
-        ],
-    },
-];
+//
+// È una funzione e non una costante perché le scritte dipendono dalla lingua
+// scelta: costruito una volta sola all'avvio, resterebbe nella lingua di
+// allora.
+const voce = (nomeIt, nomeEn, esempioIt, esempioEn) => ({
+    name: scegli(nomeIt, nomeEn),
+    example: scegli(esempioIt, esempioEn),
+});
+
+export function featureSections() {
+    return [
+        {
+            title: scegli('VOCE E TESTO', 'VOICE AND TEXT'),
+            items: [
+                voce('Conversazione continua', 'Continuous conversation',
+                    'Si apre da sola: si parla e basta, senza toccare nulla',
+                    'Opens by itself: just talk, no need to touch anything'),
+                voce('Memoria personale', 'Personal memory',
+                    'Impostazioni → Memoria, e si annota da solo quello che conta',
+                    'Settings → Memory, and it notes down what matters by itself'),
+                voce('Comando vocale', 'Voice command',
+                    'Tocchi il radar e parli',
+                    'Tap the radar and speak'),
+                voce('Comando scritto', 'Typed command',
+                    'Scriva nel campo in fondo alla schermata',
+                    'Type in the field at the bottom of the screen'),
+                voce('Risposta parlata', 'Spoken reply',
+                    'Voce naturale, con ripiego su quella di sistema',
+                    'Natural voice, falling back to the system one'),
+                voce('Voce disattivabile', 'Voice can be muted',
+                    'Il pulsante in alto a destra',
+                    'The button at the top right'),
+                voce('Interruzione immediata', 'Instant interruption',
+                    'Il pulsante FERMA, o tocchi il radar',
+                    'The STOP button, or tap the radar'),
+                voce('Bolla flottante', 'Floating bubble',
+                    'Sopra le altre app: tocco per parlare, pressione lunga per tornare nell\'app, trascina in basso per toglierla',
+                    'Over other apps: tap to talk, long press to go back to the app, drag down to remove it'),
+            ],
+        },
+        {
+            title: scegli('VISTA', 'VISION'),
+            items: [
+                voce('Fotocamera', 'Camera',
+                    'Il tondo 📷 in alto: vede quello che inquadra mentre parlate',
+                    'The 📷 button at the top: it sees what you point at while you talk'),
+                voce('Schermo', 'Screen',
+                    'Il tondo 📱 in alto: vede lo schermo del telefono, anche fuori dall\'app',
+                    'The 📱 button at the top: it sees the phone screen, even outside the app'),
+                voce('Immagine allegata', 'Attached picture',
+                    'La graffetta accanto al campo di testo',
+                    'The paperclip next to the text field'),
+            ],
+        },
+        {
+            title: scegli('INFORMAZIONI', 'INFORMATION'),
+            items: [
+                voce('Meteo', 'Weather',
+                    '"Che tempo fa a Milano?"',
+                    '"What\'s the weather in London?"'),
+                voce('Ricerca sul web', 'Web search',
+                    '"Chi ha vinto ieri?", "Prezzo di..."',
+                    '"Who won yesterday?", "Price of..."'),
+                voce('Riepilogo di apertura', 'Opening briefing',
+                    'All\'avvio: ora, meteo e impegni del giorno',
+                    'At startup: time, weather and the day\'s appointments'),
+            ],
+        },
+        {
+            title: scegli('TEMPO E PROMEMORIA', 'TIME AND REMINDERS'),
+            items: [
+                voce('Sveglia', 'Alarm',
+                    '"Svegliami alle 7 e 30"',
+                    '"Wake me up at 7:30"'),
+                voce('Timer', 'Timer',
+                    '"Timer di 10 minuti per la pasta"',
+                    '"10 minute timer for the pasta"'),
+                voce('Promemoria', 'Reminder',
+                    '"Ricordami tra 20 minuti di chiamare il dentista"',
+                    '"Remind me in 20 minutes to call the dentist"'),
+                voce('Elenco promemoria', 'List reminders',
+                    '"Che promemoria ho?"',
+                    '"What reminders do I have?"'),
+                voce('Annulla promemoria', 'Cancel reminders',
+                    '"Cancella i promemoria"',
+                    '"Cancel my reminders"'),
+                voce('Evento in calendario', 'Calendar event',
+                    '"Appuntamento domani alle 15 dal dentista"',
+                    '"Dentist appointment tomorrow at 3 pm"'),
+            ],
+        },
+        {
+            title: scegli('TELEFONO E APP', 'PHONE AND APPS'),
+            items: [
+                voce('Chiamate', 'Calls',
+                    '"Chiama Marco"',
+                    '"Call Mark"'),
+                voce('Messaggi WhatsApp', 'WhatsApp messages',
+                    '"Manda un whatsapp a Marco che arrivo"',
+                    '"Send Mark a WhatsApp saying I\'m on my way"'),
+                voce('Navigazione', 'Navigation',
+                    '"Portami a Milano"',
+                    '"Take me to London"'),
+                voce('Apertura app', 'Opening apps',
+                    '"Apri Spotify" — una ventina di app note',
+                    '"Open Spotify" — about twenty known apps'),
+                voce('Fotocamera', 'Camera',
+                    '"Apri la fotocamera"',
+                    '"Open the camera"'),
+                voce('Telegram', 'Telegram',
+                    '"Apri Telegram"',
+                    '"Open Telegram"'),
+                voce('YouTube', 'YouTube',
+                    '"Cerca musica rilassante su YouTube"',
+                    '"Search relaxing music on YouTube"'),
+            ],
+        },
+        {
+            title: scegli('SVILUPPO', 'DEVELOPMENT'),
+            items: [
+                voce('Crea repository', 'Create repository',
+                    '"Crea un repository chiamato ..."',
+                    '"Create a repository called ..."'),
+                voce('Elimina repository', 'Delete repository',
+                    '"Elimina il repository ..." — con conferma',
+                    '"Delete the repository ..." — with confirmation'),
+                voce('Ultimi commit', 'Latest commits',
+                    '"Mostrami gli ultimi commit"',
+                    '"Show me the latest commits"'),
+                voce('Nota', 'Note',
+                    'Richiede la chiave GitHub in Impostazioni → Configurazione',
+                    'Needs the GitHub key in Settings → Configuration'),
+            ],
+        },
+        {
+            title: scegli('SISTEMA', 'SYSTEM'),
+            items: [
+                voce('Registro attività', 'Activity log',
+                    'La conversazione, scorrevole sotto il radar',
+                    'The conversation, scrollable under the radar'),
+                voce('Memoria persistente', 'Persistent memory',
+                    'La chat resta anche dopo aver chiuso l\'app',
+                    'The chat stays even after closing the app'),
+                voce('Monitor batteria', 'Battery monitor',
+                    'Livello e stato di ricarica nell\'intestazione',
+                    'Level and charging state in the header'),
+                voce('Lingua', 'Language',
+                    'Italiano o inglese, da Impostazioni → Lingua',
+                    'Italian or English, from Settings → Language'),
+            ],
+        },
+    ];
+}

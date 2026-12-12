@@ -2,9 +2,11 @@ import React, {useEffect, useState} from 'react';
 import {View, Text} from 'react-native';
 import * as Battery from 'expo-battery';
 import {styles, COLORS} from '../styles/mainStyles';
+import {scegli, useLingua} from '../utils/lingua';
 import {useMisure} from '../utils/misure';
 
 export default function SystemStatus() {
+    useLingua();
     const misure = useMisure();
     const [level, setLevel] = useState(null);
     const [isCharging, setIsCharging] = useState(false);
@@ -41,7 +43,7 @@ export default function SystemStatus() {
 
     return (
         <View style={[styles.systemStatusRow, {maxWidth: misure.colonna}]}>
-            <Text style={styles.systemStatusLabel}>ALIMENTAZIONE</Text>
+            <Text style={styles.systemStatusLabel}>{scegli('ALIMENTAZIONE', 'POWER')}</Text>
 
             <View style={styles.systemStatusBarTrack}>
                 <View style={[styles.systemStatusBarFill, {width: `${level}%`, backgroundColor: color}]}/>

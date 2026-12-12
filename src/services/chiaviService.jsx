@@ -36,6 +36,8 @@ export const CHIAVI = [
         necessaria: true,
         aCosaServe: 'La conversazione, il ragionamento e la vista dalla fotocamera. '
             + "Senza questa l'app non ha la sua strada principale.",
+        aCosaServeEn: 'The conversation, the reasoning and the camera and screen view. '
+            + 'Without it the app has no main road.',
     },
     {
         id: 'groq',
@@ -44,6 +46,8 @@ export const CHIAVI = [
         necessaria: false,
         aCosaServe: 'Trascrizione e ragionamento della modalità a comandi, che è '
             + 'spenta salvo richiesta. Senza, tutto il resto funziona lo stesso.',
+        aCosaServeEn: 'Transcription and reasoning for command mode, which is off unless '
+            + 'turned on. Everything else works without it.',
     },
     {
         id: 'deepgram',
@@ -52,6 +56,8 @@ export const CHIAVI = [
         necessaria: false,
         aCosaServe: 'Voce di riserva della sola modalità a comandi. In '
             + 'conversazione la voce è il modello stesso.',
+        aCosaServeEn: 'Backup voice for command mode only. In the conversation the voice '
+            + 'is the model itself.',
     },
     {
         id: 'github',
@@ -60,6 +66,8 @@ export const CHIAVI = [
         necessaria: false,
         aCosaServe: 'Solo per i tre comandi sui repository: crearne uno, '
             + 'eliminarlo, leggere gli ultimi commit.',
+        aCosaServeEn: 'Only for the three repository commands: create one, delete it, '
+            + 'read the latest commits.',
     },
 ];
 

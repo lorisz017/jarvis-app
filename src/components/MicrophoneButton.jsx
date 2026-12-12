@@ -1,6 +1,7 @@
 import React, {useEffect, useRef} from 'react';
 import {TouchableOpacity, View, Text, Animated, Easing} from 'react-native';
 import {styles, COLORS} from '../styles/mainStyles';
+import {scegli, useLingua} from '../utils/lingua';
 import {useMisure} from '../utils/misure';
 
 // Il lato del radar negli stili: serve a calcolare quanto spazio in più
@@ -8,6 +9,7 @@ import {useMisure} from '../utils/misure';
 const RADAR = 240;
 
 export default function MicrophoneButton({onPress, isRecording, isLoading, animatedScale}) {
+    useLingua();
     const misure = useMisure();
     const rotation = useRef(new Animated.Value(0)).current;
 
@@ -34,10 +36,10 @@ export default function MicrophoneButton({onPress, isRecording, isLoading, anima
 
     const statusColor = isRecording ? COLORS.GREEN : isLoading ? COLORS.AMBER : COLORS.CYAN_DIM;
     const statusLabel = isRecording
-        ? 'IN ASCOLTO...'
+        ? scegli('IN ASCOLTO...', 'LISTENING...')
         : isLoading
-            ? 'ELABORAZIONE...'
-            : 'TOCCHI PER PARLARE';
+            ? scegli('ELABORAZIONE...', 'PROCESSING...')
+            : scegli('TOCCHI PER PARLARE', 'TAP TO SPEAK');
 
     return (
         <TouchableOpacity activeOpacity={0.8} onPress={onPress} style={styles.radarTouchable}>

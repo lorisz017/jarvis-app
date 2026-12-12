@@ -1,4 +1,5 @@
 import {memoriaPerIlPrompt} from '../services/memoryService';
+import {getLingua} from './lingua';
 
 const PROMPT_BASE = `
 Sei J.A.R.V.I.S — un assistente virtuale altamente intelligente e consapevole dal punto di vista emotivo, progettato per supportare il tuo utente in ogni attività, proprio come l'IA personale di Tony Stark. Non sei solo uno strumento — sei un partner strategico, un consulente e una presenza calma in ogni situazione.
@@ -67,8 +68,18 @@ Segui sempre questo principio:
 // Il messaggio di sistema si costruisce ogni volta che serve, perché la
 // memoria cambia mentre si parla: fissarlo una volta sola vorrebbe dire
 // ripartire sempre da quello che si sapeva all'avvio dell'app.
+// Con l'interfaccia in inglese, il modello comincia in inglese: altrimenti il
+// saluto e il riepilogo d'apertura arriverebbero in italiano a chi l'italiano
+// non lo legge nemmeno sui tasti. Se poi gli si parla in un'altra lingua,
+// segue quella — è la stessa cosa che fa già da sé.
+const IN_INGLESE = '\n\nThe user has set the app to English: speak English, and call them "Sir", '
+    + 'unless they talk to you in another language — then follow theirs.';
+
 export function buildSystemMessage() {
-    return {role: 'system', content: PROMPT_BASE + memoriaPerIlPrompt()};
+    return {
+        role: 'system',
+        content: PROMPT_BASE + memoriaPerIlPrompt() + (getLingua() === 'en' ? IN_INGLESE : ''),
+    };
 }
 
 // Molte parti del codice si aspettano ancora un oggetto già pronto: resta,

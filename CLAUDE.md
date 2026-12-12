@@ -256,6 +256,7 @@ Quella riga adesso dice quattro cose, e ognuna si è guadagnata il posto:
 | `src/components/Benvenuto.jsx` | Il primo avvio di chi non ha le chiavi nell'APK |
 | `src/utils/constants.jsx` | Il prompt di sistema, costruito con la memoria dentro |
 | `src/utils/misure.jsx` | Le misure che dipendono dallo schermo: telefono, telefono girato, tablet |
+| `src/utils/lingua.jsx` | La lingua dell'interfaccia, italiano o inglese: `scegli('it', 'en')` e `useLingua()` |
 | `src/utils/sha256.jsx`, `base64.jsx` | Funzioni pure, verificate contro Node |
 | `android/.../overlay/` | Il codice nativo: bolla, servizio, audio a flusso, schermo (`JarvisScreenService`) |
 
@@ -714,7 +715,19 @@ conversazione perde.
   conversazione. Resta **3.3.0 / `versionCode 7`**: la release `v3.3.0` non
   è ancora uscita, e una build con lo stesso numero si installa sopra.
   **La release si pubblica dopo che lui ha provato questo giro.**
-- **Poi, chiesto da lui: l'inglese completo**, scelto dalle impostazioni.
+- **L'inglese**, chiesto da lui: **solo l'interfaccia** — il modello parla
+  già le lingue da sé, l'ha provato lui. Impostazioni → LINGUA, prima voce;
+  alla prima apertura segue il telefono. Le traduzioni stanno **accanto al
+  testo**, `scegli('italiano', 'english')`, non in un elenco di chiavi a
+  parte, che è il posto dove restano indietro: **ogni scritta nuova va
+  scritta così, nelle due lingue**, e ogni componente che usa `scegli` deve
+  chiamare `useLingua()`, se no non si ridisegna al cambio. Le scritte
+  native (notifiche, la linguetta della bolla) seguono la scelta dell'app,
+  non il telefono: JavaScript la passa al Kotlin (`Lingua.kt`). Con
+  l'interfaccia in inglese il prompt aggiunge una riga perché il modello
+  **cominci** in inglese — saluto e riepilogo — e segua poi la lingua in
+  cui gli si parla. Resta in italiano, di proposito, la sola modalità a
+  comandi, che è nascosta e parla con voci italiane.
 - **Dicembre: la condivisione dello schermo** (vedi sopra, sotto "Il
   percorso di una richiesta"). Kotlin nuovo e manifest: verificata solo dalla
   build sul pubblico, mai provata sul telefono.

@@ -65,7 +65,10 @@ class JarvisScreenModule(private val contesto: ReactApplicationContext) :
         if (attivita == null) {
             // Senza un'attività davanti la finestra del permesso non si può
             // mostrare: succede se la richiesta arriva da fuori dall'app.
-            promise.reject("SENZA_ATTIVITA", "Per condividere lo schermo l'app deve essere aperta")
+            promise.reject(
+                "SENZA_ATTIVITA",
+                Lingua.scegli("Per condividere lo schermo l'app deve essere aperta", "The app must be open to share the screen")
+            )
             return
         }
 
@@ -76,7 +79,11 @@ class JarvisScreenModule(private val contesto: ReactApplicationContext) :
             attivita.startActivityForResult(gestore.createScreenCaptureIntent(), RICHIESTA)
         } catch (e: Exception) {
             inAttesa = null
-            promise.reject("FINESTRA", "Android non ha aperto la richiesta di condivisione: " + (e.message ?: ""))
+            promise.reject(
+                "FINESTRA",
+                Lingua.scegli("Android non ha aperto la richiesta di condivisione: ", "Android did not open the sharing request: ") +
+                    (e.message ?: "")
+            )
         }
     }
 
@@ -130,7 +137,10 @@ class JarvisScreenModule(private val contesto: ReactApplicationContext) :
             }
             promessa.resolve(true)
         } catch (e: Exception) {
-            promessa.reject("SERVIZIO", "Android non ha avviato la condivisione: " + (e.message ?: ""))
+            promessa.reject(
+                "SERVIZIO",
+                Lingua.scegli("Android non ha avviato la condivisione: ", "Android did not start the sharing: ") + (e.message ?: "")
+            )
         }
     }
 
