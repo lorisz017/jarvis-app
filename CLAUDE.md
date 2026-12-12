@@ -704,8 +704,32 @@ conversazione perde.
 - **Su `main`, non ancora in una build**: il credito ad Azizbek tolto dalla
   scheda Info, al suo posto la sola riga LICENZA (vedi in cima). Solo
   JavaScript. La versione è ancora 3.2.5: per una release va alzata.
-- **`funzionante` = `82f0c08`**, la 3.3.0 della build privata #34: lo
-  schermo confermato (vede, legge, segue i cambi, bolla accesa da sola).
+- **`funzionante` = `8d0b9f2`**, la 3.3.5 della build privata #35:
+  confermati il tondo 📱, la vista su richiesta (2 fotogrammi all'inizio
+  della domanda) e quella continua (uno ogni secondo e mezzo circa), SMETTI,
+  la pressione lunga sulla bolla, l'inglese. Prima era `82f0c08` (la 3.3.0,
+  build #34). **Il riepilogo d'apertura non parte**, in nessuna delle due
+  lingue: vedi sotto.
+- **Dopo la #35, su `main`, solo JavaScript**: la nota a SMETTI ora è
+  **muta** (turno lasciato aperto, `turnComplete: false`: entra nel contesto
+  senza far rispondere — se dopo SMETTI non rispondesse più alle domande, è
+  quella la causa); toccare la bolla **non** spegne più lo schermo condiviso,
+  chiesto da lui (uno la tocca per zittirlo, non per smettere di farsi
+  guardare); e una riga in Info sul riepilogo. **Il riepilogo**: o il
+  processo resta vivo chiudendo dalle recenti — la condivisione accende la
+  bolla, e il suo servizio lo tiene su — e allora la schermata non rinasce e
+  il riepilogo, una volta per avvio, non riparte; oppure `buildBriefing`
+  fallisce, e prima l'errore finiva solo nel registro interno. La riga dice
+  quale: "Schermata aperta N volte" che non sale dopo la chiusura dalle
+  recenti = processo vivo; che sale col riepilogo fermo = errore, scritto lì.
+  **Prima si legge quella, poi si corregge.**
+- **Da fare quando lo chiede ("non farlo subito")**: **lo schermo sempre
+  acceso mentre la conversazione è in ascolto**, come con un video; quando
+  la si mette in pausa, riparte il normale spegnimento del telefono. Dentro
+  l'app basta `FLAG_KEEP_SCREEN_ON` sulla finestra dell'attività, acceso e
+  spento da JavaScript secondo `statoLive`. Fuori dall'app, con la bolla,
+  quel flag non vale — l'attività non è davanti — e servirebbe un wake lock,
+  che è un'altra cosa: chiedergli se gli serve anche lì.
 - **Dopo, su `main`, solo JavaScript**: il tondo 📱 accanto al 📷; la vista
   **su richiesta** come predefinita (i fotogrammi si tengono e ne parte uno
   quando lui comincia a parlare — dal livello del microfono, dalla

@@ -5,7 +5,7 @@ import {styles} from '../styles/mainStyles';
 import FoglioLiquido from './FoglioLiquido';
 import TastoLiquido from './TastoLiquido';
 import {featureSections} from '../utils/features';
-import {scegli, useLingua} from '../utils/lingua';
+import {scegli, useLingua, localeData} from '../utils/lingua';
 import {getVoiceInfo, getUltimoErroreEdge} from '../services/ttsService';
 import {statoMemoria} from '../services/memoryService';
 import {statoChiavi, setChiave} from '../services/chiaviService';
@@ -88,6 +88,23 @@ function RigaChiave({dati, onSalva}) {
                 <Text style={styles.chiaveDoveTesto}>{scegli('Dove si prende →', 'Where to get it →')}</Text>
             </TastoLiquido>
         </View>
+    );
+}
+
+// Il riepilogo d'apertura e la schermata: dicono se, chiudendo l'app dalle
+// recenti, la schermata rinasce davvero o se il processo resta vivo.
+function riepilogoInInfo(voce) {
+    const ora = (quando) => (quando ? new Date(quando).toLocaleTimeString(localeData(), {hour: '2-digit', minute: '2-digit'}) : '—');
+    const stato = !voce.riepilogo
+        ? scegli('non ancora partito', 'not sent yet')
+        : voce.riepilogo === 'mandato'
+            ? scegli(`mandato alle ${ora(voce.riepilogoAlle)}`, `sent at ${ora(voce.riepilogoAlle)}`)
+            : voce.riepilogo === 'spento'
+                ? scegli('spento nelle impostazioni', 'off in the settings')
+                : `${voce.riepilogo} (${ora(voce.riepilogoAlle)})`;
+    return scegli(
+        `Riepilogo d'apertura: ${stato}. Schermata aperta ${voce.schermateNate || 0} volte, l'ultima alle ${ora(voce.schermataNataAlle)}.`,
+        `Opening briefing: ${stato}. Screen opened ${voce.schermateNate || 0} times, the last at ${ora(voce.schermataNataAlle)}.`
     );
 }
 
@@ -591,6 +608,7 @@ export default function SettingsModal({
                                                 `Fotogrammi mandati: ${voce.fotogrammi || 0}, arrivati senza conversazione pronta: ${voce.fotogrammiScartati || 0}.`,
                                                 `Frames sent: ${voce.fotogrammi || 0}, arrived with no conversation ready: ${voce.fotogrammiScartati || 0}.`
                                             ),
+                                            riepilogoInInfo(voce),
                                             voce.ultimaChiusura
                                                 ? scegli(
                                                     `Chiusure non volute: ${voce.chiusureNonVolute}. L'ultima: ${voce.ultimaChiusura}`,

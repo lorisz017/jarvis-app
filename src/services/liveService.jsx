@@ -106,10 +106,25 @@ const conteggi = {
     // partono dal telefono o se partono e vanno perse.
     fotogrammi: 0,
     fotogrammiScartati: 0,
+    // Il riepilogo d'apertura, e quante volte è nata la schermata. Se dopo
+    // aver chiuso l'app dalle recenti la schermata non risulta rinata, il
+    // processo è rimasto vivo — lo tiene su il servizio della bolla — e il
+    // riepilogo, che parte una volta per avvio, non ha motivo di ripartire.
+    // Se invece è rinata e il riepilogo no, il problema è altrove, e
+    // l'errore è scritto qui.
+    schermateNate: 0,
+    schermataNataAlle: 0,
+    riepilogo: '',
+    riepilogoAlle: 0,
 };
 
 export function statisticheLive() {
     return {...conteggi};
+}
+
+/** Per i numeri che non nascono qui ma vanno letti in Info insieme agli altri. */
+export function annotaDiagnosi(campi) {
+    Object.assign(conteggi, campi);
 }
 
 export async function diagnosticaAudio() {
@@ -302,10 +317,14 @@ export class LiveSession {
         const pulito = String(testo || '').trim();
         if (!pulito || !this.pronta) return false;
 
+        // Il turno resta **aperto**: la nota entra nel contesto ma non fa
+        // partire una risposta. Lui la trova lì alla domanda successiva, e
+        // intanto non dice niente — la conferma a voce a ogni SMETTI era
+        // scomoda, ed è stato lui a chiedere che stesse zitto.
         this._invia({
             clientContent: {
                 turns: [{role: 'user', parts: [{text: pulito}]}],
-                turnComplete: true,
+                turnComplete: false,
             },
         });
 

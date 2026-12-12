@@ -36,7 +36,7 @@ import {setNativeAlarm, setNativeTimer, getWeatherByCity, createCalendarEvent} f
 import {openApp, startNavigation} from '../services/appLauncher';
 import {callContact, sendWhatsAppToContact} from '../services/contactsService';
 import {loadState, saveState, DEFAULT_STATE} from '../services/storageService';
-import {LiveSession, isLiveSupported, flushLiveAudio, azioniInCorso} from '../services/liveService';
+import {LiveSession, isLiveSupported, flushLiveAudio, azioniInCorso, annotaDiagnosi, statisticheLive} from '../services/liveService';
 import {caricaChiavi, mancaIlNecessario} from '../services/chiaviService';
 import {
     isSchermoSupportato,
@@ -383,10 +383,18 @@ export default function Home() {
     // dopo il ripristino delle preferenze, così usa la città giusta e
     // rispetta il toggle della voce.
     useEffect(() => {
+        annotaDiagnosi({
+            schermateNate: statisticheLive().schermateNate + 1,
+            schermataNataAlle: Date.now(),
+        });
+    }, []);
+
+    useEffect(() => {
         if (!isStateLoaded || briefingDoneRef.current) return;
 
         if (!isBriefingEnabled) {
             briefingDoneRef.current = true;
+            annotaDiagnosi({riepilogo: 'spento', riepilogoAlle: Date.now()});
             return;
         }
 
@@ -403,13 +411,23 @@ export default function Home() {
             (async () => {
                 try {
                     const briefing = await buildBriefing(homeCity);
-                    sessioneLiveRef.current?.sendText(
+                    const partito = sessioneLiveRef.current?.sendText(
                         '[RIEPILOGO DI APERTURA — non sta parlando l\'utente] ' +
                         'Saluti il signore e gli riferisca questo in una o due frasi, ' +
                         'con parole sue, senza leggere etichette: ' + briefing
                     );
+                    annotaDiagnosi({
+                        riepilogo: partito ? 'mandato' : 'conversazione non pronta',
+                        riepilogoAlle: Date.now(),
+                    });
                 } catch (error) {
+                    // Prima restava solo nel registro interno, che lui non
+                    // vede: un riepilogo che non parte sembrava non esistere.
                     console.warn('Riepilogo di apertura:', error);
+                    annotaDiagnosi({
+                        riepilogo: 'errore: ' + String(error?.message || error),
+                        riepilogoAlle: Date.now(),
+                    });
                 }
             })();
             return;
@@ -894,7 +912,7 @@ export default function Home() {
             sessioneLiveRef.current?.sendNota(
                 '[Nota dell\'app, non detta dall\'utente: la condivisione dello schermo è appena ' +
                 'finita. Da adesso non vedi più il suo schermo, e quello che ricordi è di prima. ' +
-                'Confermalo in poche parole.]'
+                'Non rispondere a questa nota: tienila presente per le prossime domande.]'
             );
         }
     }, [vistaAperta, sorgenteVista]);
@@ -921,10 +939,10 @@ export default function Home() {
         sessioneLiveRef.current = null;
         setStatoLive('spenta');
 
-        // Senza conversazione lo schermo non ha dove andare, e una cattura
-        // accesa che nessuno usa è solo l'icona di registrazione nella barra
-        // di stato. La fotocamera invece resta, in pausa, com'era sempre.
-        if (sorgenteVistaRef.current === 'schermo') setVistaAperta(false);
+        // Lo schermo condiviso **non** si spegne qui: chi tocca la bolla
+        // magari vuole solo zittirlo, non smettere di farsi guardare. Si
+        // spegne dall'app, con SMETTI o col 🚫. Riaprendo la conversazione,
+        // i fotogrammi tornano ad andare nella nuova.
 
         // Il servizio si spegne solo se era stato acceso per la
         // conversazione: se la bolla è attiva, deve restare.
