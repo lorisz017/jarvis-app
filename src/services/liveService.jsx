@@ -1,4 +1,4 @@
-import {NativeModules, NativeEventEmitter, Platform} from 'react-native';
+import {AppState, NativeModules, NativeEventEmitter, Platform} from 'react-native';
 import {TOOLS, executeTool} from './tools';
 import {decodeUtf8} from '../utils/utf8';
 import {buildSystemMessage} from '../utils/constants';
@@ -116,6 +116,14 @@ const conteggi = {
     schermataNataAlle: 0,
     riepilogo: '',
     riepilogoAlle: 0,
+    // L'ultima azione chiesta dal modello: quale, se con l'app dietro, e
+    // quanto ci ha messo — o da quando aspetta, se non è finita. Dalla bolla
+    // una ricerca restava appesa fino al rientro nell'app: questo dice se
+    // succede ancora, e su quale azione.
+    ultimaAzione: '',
+    ultimaAzioneFuori: false,
+    ultimaAzioneInizio: 0,
+    ultimaAzioneDurata: 0,
 };
 
 export function statisticheLive() {
@@ -613,11 +621,19 @@ export class LiveSession {
         try {
             for (const chiamata of chiamate) {
                 let esito;
+                const inizio = Date.now();
+                Object.assign(conteggi, {
+                    ultimaAzione: chiamata.name,
+                    ultimaAzioneFuori: AppState.currentState !== 'active',
+                    ultimaAzioneInizio: inizio,
+                    ultimaAzioneDurata: 0,
+                });
                 try {
                     esito = await executeTool(chiamata.name, chiamata.args || {}, this.contesto);
                 } catch (error) {
                     esito = `Non sono riuscito a completare "${chiamata.name}": ${error.message}`;
                 }
+                conteggi.ultimaAzioneDurata = Math.max(1, Date.now() - inizio);
 
                 this.onTesto({chi: 'azione', testo: esito});
                 risposte.push({

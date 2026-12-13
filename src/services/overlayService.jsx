@@ -86,6 +86,26 @@ export function setSchermoSempreAcceso(acceso) {
     }
 }
 
+// I timer di JavaScript vivi anche con l'app dietro, finché la conversazione
+// è aperta. Senza, React Native li ferma all'uscita dall'app, e con loro ogni
+// `fetch`: dalla bolla una ricerca restava appesa fino al rientro.
+export function setTimerSvegli(acceso) {
+    try {
+        modulo?.setTimerSvegli?.(Boolean(acceso));
+    } catch (error) {
+        console.warn('Timer svegli:', error);
+    }
+}
+
+/** "attivi", "spenti" o l'errore, per la riga di diagnosi. */
+export async function statoTimerSvegli() {
+    try {
+        return (await modulo?.statoTimerSvegli?.()) || 'non disponibile';
+    } catch (error) {
+        return `errore: ${error.message}`;
+    }
+}
+
 // Se il cerchio è voluto: segue l'interruttore della bolla. Quando si vede
 // lo decide il codice nativo, che sa se l'app è davanti.
 export function setBollaVoluta(voluta) {

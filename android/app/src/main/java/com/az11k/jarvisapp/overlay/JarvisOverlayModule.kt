@@ -6,10 +6,14 @@ import android.os.Build
 import android.provider.Settings
 import android.view.WindowManager
 import com.az11k.jarvisapp.MainActivity
+import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
+import com.facebook.react.bridge.UiThreadUtil
+import com.facebook.react.jstasks.HeadlessJsTaskConfig
+import com.facebook.react.jstasks.HeadlessJsTaskContext
 import com.facebook.react.modules.core.DeviceEventManagerModule
 
 /** Il ponte fra la bolla nativa e il resto dell'app, che è scritto in JavaScript. */
@@ -24,6 +28,15 @@ class JarvisOverlayModule(private val contesto: ReactApplicationContext) :
     }
 
     override fun getName(): String = "JarvisOverlay"
+
+    // Il compito che tiene vivi i timer (vedi setTimerSvegli). Il nome deve
+    // essere lo stesso registrato in index.js.
+    @Volatile private var compitoSveglio: Int? = null
+    @Volatile private var erroreSveglio = ""
+
+    companion object {
+        const val COMPITO_SVEGLIO = "JarvisTimerSvegli"
+    }
 
     /** Quante volte l'app è stata aperta davvero (vedi AssistenteActivity). */
     @ReactMethod
@@ -216,6 +229,60 @@ class JarvisOverlayModule(private val contesto: ReactApplicationContext) :
                 // Se non si può, l'app resta davanti: si vede, ma funziona.
             }
         }
+    }
+
+    /**
+     * Tiene vivi i timer di JavaScript mentre l'app è dietro.
+     *
+     * React Native ferma **ogni** `setTimeout` appena l'attività va in pausa
+     * (`JavaTimerManager.onHostPause`), e li fa ripartire solo al rientro —
+     * a meno che non ci sia un compito "headless" in corso. La conversazione
+     * di per sé non se ne accorge, perché vive di eventi nativi; ma `fetch`
+     * consegna ogni risposta passando da un `setTimeout(…, 0)`, quindi dalla
+     * bolla una ricerca o il meteo restano appesi finché non si rientra
+     * nell'app, e intanto il modello aspetta l'esito e non risponde più.
+     * Un compito che non finisce mai, aperto finché la conversazione è
+     * aperta, è il modo previsto da React Native per dire "sono al lavoro".
+     */
+    @ReactMethod
+    fun setTimerSvegli(acceso: Boolean) {
+        UiThreadUtil.runOnUiThread {
+            try {
+                val compiti = HeadlessJsTaskContext.getInstance(contesto)
+                val vecchio = compitoSveglio
+                if (acceso) {
+                    if (vecchio == null || !compiti.isTaskRunning(vecchio)) {
+                        compitoSveglio = compiti.startTask(
+                            HeadlessJsTaskConfig(COMPITO_SVEGLIO, Arguments.createMap(), 0, true)
+                        )
+                    }
+                } else {
+                    if (vecchio != null && compiti.isTaskRunning(vecchio)) compiti.finishTask(vecchio)
+                    compitoSveglio = null
+                }
+                erroreSveglio = ""
+            } catch (e: Exception) {
+                erroreSveglio = e.message ?: e.javaClass.simpleName
+            }
+        }
+    }
+
+    /** Per la riga di diagnosi: "attivi", "spenti", o l'errore. */
+    @ReactMethod
+    fun statoTimerSvegli(promise: Promise) {
+        val id = compitoSveglio
+        val vivi = id != null && try {
+            HeadlessJsTaskContext.getInstance(contesto).isTaskRunning(id)
+        } catch (e: Exception) {
+            false
+        }
+        promise.resolve(
+            when {
+                erroreSveglio.isNotEmpty() -> "errore: $erroreSveglio"
+                vivi -> "attivi"
+                else -> "spenti"
+            }
+        )
     }
 
     private fun emetti(evento: String) {

@@ -353,6 +353,14 @@ Ognuna di queste è costata almeno una build, alcune parecchie:
   basta — chi si è avviato con il numero vecchio si ferma da sé. Senza,
   nasce una sessione *dopo* la chiusura e resta in ascolto mentre
   l'interfaccia dice "tocchi per parlare".
+- **Con l'app dietro, React Native ferma tutti i timer di JavaScript**
+  (`JavaTimerManager.onHostPause`) — e con loro ogni `fetch`, che consegna
+  la risposta passando da un `setTimeout(…, 0)`. La conversazione non se ne
+  accorge perché vive di eventi nativi, quindi dalla bolla le domande
+  semplici vanno e una ricerca resta appesa fino al rientro. L'eccezione
+  prevista è un compito headless in corso: per questo ce n'è uno aperto
+  finché la conversazione è aperta. **Qualunque cosa nuova che debba
+  funzionare dalla bolla e usi un timer o la rete passa da qui.**
 - **Uscire dall'app per una propria azione non è uscire dall'app.** Impostare
   una sveglia apre l'orologio, quindi una catena di diciassette sveglie fa
   uscire e rientrare l'app diciassette volte. Se ogni uscita chiude la
@@ -784,6 +792,16 @@ conversazione perde.
   a lui va bene così. **Release `v3.5.0` pubblicata** da `funzionante`.
   La prossima release vuole `versionCode 10` e la versione alzata nei
   quattro posti.
+- **Dopo la release, su `main` (13 dicembre)**: dalla bolla, dopo una
+  domanda che cerca sul web, **non rispondeva più** finché non si rientrava
+  nell'app — poi rispondeva subito. Causa letta nel sorgente di React Native
+  0.81.5: con l'attività in pausa **tutti i timer di JavaScript si
+  fermano**, e `fetch` consegna le risposte con un `setTimeout(…, 0)`;
+  Gemini aspetta l'esito dell'azione e tace. Correzione: un compito
+  headless aperto finché la conversazione è aperta (`setTimerSvegli`,
+  registrato in `index.js`). Kotlin nuovo: verificato solo dalla build sul
+  pubblico. In Info la riga "Ultima azione … Timer con l'app dietro: …"
+  dice se torna. Vedi anche la trappola sotto.
 - **(Fatto il 13 dicembre)** Il piano che aveva dettato: quando conferma la build
   di questo giro (bolla di vetro, assistente da spenta, riepilogo alla
   riapertura, barra in fondo), si sposta `funzionante` sul commit **da cui è

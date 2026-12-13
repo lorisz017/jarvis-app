@@ -148,6 +148,14 @@ L'ultima versione provata sul telefono e funzionante è sul ramo `funzionante`.
 
 ## Cosa resta aperto
 
+**Dalla bolla, dopo una domanda che cerca sul web, non risponde più** — corretto, da provare. Succedeva quasi sempre: dalla bolla una domanda "da ricerca" restava senza risposta, richiamarlo non serviva, e appena si rientrava nell'app la risposta arrivava subito.
+
+*La causa, letta nel codice di React Native 0.81.5.* `JavaTimerManager` ferma tutti i `setTimeout` quando l'attività va in pausa (`onHostPause`) e li fa ripartire solo al rientro (`onHostResume`), a meno che non ci sia un compito headless in corso. La conversazione dal vivo non usa timer: vive di eventi nativi, ed è per questo che le domande semplici dalla bolla funzionano. Ma `fetch` (il polyfill `whatwg-fetch`) consegna ogni risposta con un `setTimeout(…, 0)`: la ricerca su DuckDuckGo arriva, e la sua risposta resta in coda finché l'app non torna davanti. Intanto Gemini aspetta l'esito dell'azione e non risponde a nient'altro. Vale anche per il meteo e per qualunque azione che passi dalla rete.
+
+*La correzione.* Finché la conversazione è aperta, il codice nativo tiene aperto un compito headless che non fa niente (`setTimerSvegli` in `JarvisOverlayModule.kt`, registrato in `index.js`): è il modo previsto da React Native per dire "sono al lavoro", e con quello i timer non si fermano più. Si chiude con la conversazione.
+
+*Come si capisce se funziona.* In Impostazioni → Info c'è una riga nuova: l'ultima azione chiesta dal modello, se con l'app dietro, quanto ci ha messo (o da quanto aspetta), e se i timer con l'app dietro sono attivi. Se dalla bolla una ricerca non torna ancora, quella riga dice se la causa è questa o un'altra.
+
 **"Chiave non valida" con una chiave valida, e risposte lente** — aperto, e riprodotto su **due dispositivi con l'APK pubblico**: il tablet e il telefono di un amico. Su tutti e due la conversazione va lenta e ogni tanto si chiude dicendo che la chiave API non è valida, subito dopo aver risposto con quella stessa chiave. Sul telefono di sviluppo non succede.
 
 *Cosa si sa.* Il processore non c'entra: il tablet ha uno Snapdragon 8s Gen 4 e il telefono di sviluppo un 8 Elite Gen 5, due fra i più veloci in commercio. L'unica differenza certa fra i due casi è **da dove arriva la chiave**: sull'APK pubblico solo da quella scritta a mano, su quello di sviluppo anche da quella compilata dentro, che fa da riserva.

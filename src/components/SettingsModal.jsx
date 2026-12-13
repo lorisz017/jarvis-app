@@ -10,6 +10,7 @@ import {getVoiceInfo, getUltimoErroreEdge} from '../services/ttsService';
 import {statoMemoria} from '../services/memoryService';
 import {statoChiavi, setChiave} from '../services/chiaviService';
 import {statisticheLive, diagnosticaAudio} from '../services/liveService';
+import {statoTimerSvegli} from '../services/overlayService';
 
 const APP_VERSION = '3.5.0';
 const GITHUB_PROFILE = 'https://github.com/lorisz017';
@@ -106,6 +107,30 @@ function riepilogoInInfo(voce) {
         `Riepilogo d'apertura: ${stato}. Schermata aperta ${voce.schermateNate || 0} volte, l'ultima alle ${ora(voce.schermataNataAlle)}.`,
         `Opening briefing: ${stato}. Screen opened ${voce.schermateNate || 0} times, the last at ${ora(voce.schermataNataAlle)}.`
     );
+}
+
+// L'ultima azione chiesta dal modello, e se i timer restano vivi con l'app
+// dietro. Se dalla bolla una ricerca non torna, qui si legge se è ancora in
+// attesa e da quanto — e se i timer erano spenti, la causa è quella.
+function azioneInInfo(voce) {
+    const timer = voce.timer === 'attivi'
+        ? scegli('attivi', 'on')
+        : voce.timer === 'spenti'
+            ? scegli('spenti', 'off')
+            : voce.timer || '—';
+    const timerFrase = scegli(`Timer con l'app dietro: ${timer}.`, `Timers with the app in the background: ${timer}.`);
+    if (!voce.ultimaAzione) {
+        return `${scegli('Nessuna azione ancora chiesta.', 'No action requested yet.')} ${timerFrase}`;
+    }
+    const dove = voce.ultimaAzioneFuori ? scegli('con l\'app dietro', 'with the app in the background') : scegli('con l\'app aperta', 'with the app open');
+    const secondi = (ms) => (ms / 1000).toFixed(1);
+    const come = voce.ultimaAzioneDurata
+        ? scegli(`finita in ${secondi(voce.ultimaAzioneDurata)} s`, `done in ${secondi(voce.ultimaAzioneDurata)} s`)
+        : scegli(
+            `ancora in attesa da ${secondi(Date.now() - voce.ultimaAzioneInizio)} s`,
+            `still waiting for ${secondi(Date.now() - voce.ultimaAzioneInizio)} s`
+        );
+    return `${scegli('Ultima azione', 'Last action')}: ${voce.ultimaAzione}, ${dove}, ${come}. ${timerFrase}`;
 }
 
 function ToggleRow({label, value, onToggle}) {
@@ -244,8 +269,8 @@ export default function SettingsModal({
         setChiavi(statoChiavi());
 
         let vivo = true;
-        diagnosticaAudio().then((motore) => {
-            if (vivo) setVoce({...statisticheLive(), motore});
+        Promise.all([diagnosticaAudio(), statoTimerSvegli()]).then(([motore, timer]) => {
+            if (vivo) setVoce({...statisticheLive(), motore, timer});
         });
         return () => {
             vivo = false;
@@ -609,6 +634,7 @@ export default function SettingsModal({
                                                 `Frames sent: ${voce.fotogrammi || 0}, arrived with no conversation ready: ${voce.fotogrammiScartati || 0}.`
                                             ),
                                             riepilogoInInfo(voce),
+                                            azioneInInfo(voce),
                                             voce.ultimaChiusura
                                                 ? scegli(
                                                     `Chiusure non volute: ${voce.chiusureNonVolute}. L'ultima: ${voce.ultimaChiusura}`,

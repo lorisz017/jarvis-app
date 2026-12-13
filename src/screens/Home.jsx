@@ -77,6 +77,7 @@ import {
     requestOverlayPermission,
     setOverlayState,
     setSchermoSempreAcceso,
+    setTimerSvegli,
     setBollaVoluta,
     setOverlayVisible,
     showOverlay,
@@ -876,6 +877,16 @@ export default function Home() {
         inAscoltoRef.current = statoLive === 'attiva';
         setSchermoSempreAcceso(inAscoltoRef.current);
     }, [statoLive]);
+
+    // Finché la conversazione è aperta, i timer di JavaScript non si fermano
+    // uscendo dall'app: è da loro che passa ogni risposta di `fetch`, quindi
+    // la ricerca e il meteo chiesti dalla bolla. Senza, l'azione restava
+    // appesa fino al rientro e il modello, che aspetta l'esito, taceva.
+    useEffect(() => {
+        setTimerSvegli(statoLive !== 'spenta');
+    }, [statoLive]);
+
+    useEffect(() => () => setTimerSvegli(false), []);
 
     useEffect(() => {
         const iscrizione = AppState.addEventListener('change', (stato) => {
