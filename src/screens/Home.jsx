@@ -72,6 +72,7 @@ import {
     prendiRichiestaAssistente,
     mandaAppDietro,
     aperture,
+    servizioBollaAcceso,
     onOverlayTap,
     requestOverlayPermission,
     setOverlayState,
@@ -670,6 +671,10 @@ export default function Home() {
     // Aperta dall'assistente da spenta: quando la conversazione è in ascolto,
     // l'app si rimette dietro da sola e resta la bolla.
     const dietroQuandoProntaRef = useRef(false);
+    // Vero mentre l'app, chiamata dall'assistente, si rimette dietro con la
+    // conversazione che si sta ancora aprendo: in quel tratto uscire
+    // dall'app non deve chiuderla.
+    const assistenteInCorsoRef = useRef(false);
 
     const apriSeChiusa = () => {
         if (sessioneLiveRef.current || avvioInCorsoRef.current || statoLive !== 'spenta') return;
@@ -720,15 +725,26 @@ export default function Home() {
         }
 
         apriSeChiusa();
-        // Già aperta: niente da fare, si è già in ascolto. Dall'app spenta
-        // però si torna comunque dietro.
-        if (daSpenta && statoLive === 'attiva') {
+
+        if (!daSpenta) return;
+
+        // L'app è stata aperta solo perché nascesse: il servizio della bolla
+        // l'ha già acceso la finestra dell'assistente, col microfono, quindi
+        // la conversazione può aprirsi anche da dietro. Si torna dietro
+        // **subito**, senza aspettare che sia in ascolto: l'app resta
+        // davanti solo il tempo di nascere. Provata a farla nascere già
+        // dietro, non partiva niente — la schermata si disegna solo quando
+        // è davanti almeno un istante.
+        if (statoLive === 'attiva' || (await servizioBollaAcceso())) {
             dietroQuandoProntaRef.current = false;
+            assistenteInCorsoRef.current = true;
             mandaAppDietro();
         }
     };
 
     useEffect(() => {
+        // In ascolto, o chiusa: il tratto delicato è finito.
+        if (statoLive !== 'connessione') assistenteInCorsoRef.current = false;
         if (!dietroQuandoProntaRef.current || statoLive !== 'attiva') return;
         dietroQuandoProntaRef.current = false;
         mandaAppDietro();
@@ -1164,7 +1180,7 @@ export default function Home() {
                 return;
             }
 
-            if (isOverlayEnabled || richiestaSchermoRef.current) return;
+            if (isOverlayEnabled || richiestaSchermoRef.current || assistenteInCorsoRef.current) return;
             if (!sessioneLiveRef.current && !avvioInCorsoRef.current) return;
 
             // L'app può uscire **per una propria azione**: impostare una

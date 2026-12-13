@@ -40,12 +40,12 @@ class MainActivity : ReactActivity() {
     setTheme(R.style.AppTheme);
     super.onCreate(null)
     segnaAssistente(intent)
-    // Aperta dall'assistente da spenta: il servizio della bolla è già acceso,
-    // quindi l'app può caricarsi dietro, senza farsi vedere. Non conta come
-    // un'apertura: lui non l'ha aperta, l'ha chiamata.
-    if (vaDietro(intent)) {
-      moveTaskToBack(true)
-    } else {
+    // Aperta dall'assistente da spenta: non conta come un'apertura, lui non
+    // l'ha aperta, l'ha chiamata. **Non** la si rimette dietro qui: provato,
+    // e la schermata non nasceva — React Native la disegna solo quando
+    // l'attività è davanti almeno un istante, e senza schermata nessuno
+    // apriva la conversazione. La rimette dietro JavaScript, appena è nata.
+    if (!vaDietro(intent)) {
       AssistenteActivity.aperture += 1
     }
   }
@@ -56,7 +56,6 @@ class MainActivity : ReactActivity() {
     super.onNewIntent(intent)
     setIntent(intent)
     segnaAssistente(intent)
-    if (vaDietro(intent)) moveTaskToBack(true)
   }
 
   private fun vaDietro(intent: Intent?): Boolean =

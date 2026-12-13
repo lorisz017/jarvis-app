@@ -157,6 +157,16 @@ export async function aperture() {
     }
 }
 
+/** Se il servizio della bolla gira: col microfono già concesso, si può stare dietro. */
+export async function servizioBollaAcceso() {
+    if (!modulo?.isVisible) return false;
+    try {
+        return Boolean(await modulo.isVisible());
+    } catch (error) {
+        return false;
+    }
+}
+
 /** Rimette l'app dietro, con bolla e conversazione accese. */
 export function mandaAppDietro() {
     try {

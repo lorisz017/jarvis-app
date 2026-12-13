@@ -763,6 +763,21 @@ conversazione perde.
   tutto. **Il riepilogo**: nelle sue impostazioni "Aprila all'avvio" è
   spenta, e in conversazione il riepilogo lo dice il modello, quindi
   aspetta che la conversazione si apra — da chiarire con lui.
+- **`funzionante` = `f97ba0b`**, la 3.5.0 della build privata #39:
+  confermato tutto il giro — niente microfono fantasma, chiusura dalle
+  recenti che ferma tutto, bolla tolta che spegne il microfono, congedo che
+  lascia la bolla, impostazioni leggibili, riepilogo — **tranne
+  l'assistente ad app chiusa del tutto**: la bolla compariva ciano, non
+  ascoltava, e toccarla non faceva niente; una seconda pressione
+  funzionava, dopo un attimo nero in alto. La lettura: `MainActivity`
+  rimessa dietro già in `onCreate` **non disegna la schermata** — React
+  Native la fa nascere solo quando l'attività è davanti almeno un istante —
+  quindi nessuno apriva la conversazione; alla seconda pressione l'app
+  veniva davanti per un attimo e allora partiva. Ora `MainActivity` nasce
+  davanti e la rimette dietro JavaScript **appena è nata**, senza aspettare
+  che la conversazione sia in ascolto (il servizio col microfono l'ha già
+  acceso la finestra dell'assistente). Si vede un lampo: è il prezzo, e va
+  detto. **La release aspetta** che anche questo sia confermato.
 - **DETTO DA LUI, da fare senza che lo richieda**: quando conferma la build
   di questo giro (bolla di vetro, assistente da spenta, riepilogo alla
   riapertura, barra in fondo), si sposta `funzionante` sul commit **da cui è
