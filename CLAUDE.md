@@ -778,7 +778,13 @@ conversazione perde.
   che la conversazione sia in ascolto (il servizio col microfono l'ha già
   acceso la finestra dell'assistente). Si vede un lampo: è il prezzo, e va
   detto. **La release aspetta** che anche questo sia confermato.
-- **DETTO DA LUI, da fare senza che lo richieda**: quando conferma la build
+- **`funzionante` = `8d38499`**, la 3.5.0 della build privata #40 (13
+  dicembre): confermato anche l'assistente ad app chiusa del tutto, alla
+  prima pressione e dopo un riavvio. Un po' più lento del lampo di prima, e
+  a lui va bene così. **Release `v3.5.0` pubblicata** da `funzionante`.
+  La prossima release vuole `versionCode 10` e la versione alzata nei
+  quattro posti.
+- **(Fatto il 13 dicembre)** Il piano che aveva dettato: quando conferma la build
   di questo giro (bolla di vetro, assistente da spenta, riepilogo alla
   riapertura, barra in fondo), si sposta `funzionante` sul commit **da cui è
   stata costruita quella build** e **si pubblica subito la release**:
