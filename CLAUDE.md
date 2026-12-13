@@ -748,12 +748,14 @@ conversazione perde.
   di questo giro (bolla di vetro, assistente da spenta, riepilogo alla
   riapertura, barra in fondo), si sposta `funzionante` sul commit **da cui è
   stata costruita quella build** e **si pubblica subito la release**:
-  *Pubblica una release* con versione **3.3.5** — è quella che c'è in
-  `build.gradle` (`versionCode 8`) e non è mai uscita — lanciato con
+  *Pubblica una release* con versione **3.5.0** — l'ha chiesta lui ("la
+  versione vola a 3.5"), è già in `build.gradle` con `versionCode 9`, e la
+  3.3.5 non è mai uscita come release; la prossima vorrà `versionCode 10` —
+  lanciato con
   `ref` = `funzionante`, non `main`, così la release contiene esattamente
   la build che ha provato anche se `main` nel frattempo si è mosso. Poi si
   scarica l'APK pubblicato e si controlla che non abbia chiavi e che dica
-  3.3.5, come per le release prima.
+  3.5.0, come per le release prima.
 - **Dopo la #37 (dicembre)**: confermati l'assistente digitale con l'app
   viva (punti 1-5), lo schermo acceso dentro l'app, SMETTI muto, la bolla
   che non ferma la condivisione. La riga del riepilogo ha detto "schermata

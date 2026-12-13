@@ -2,7 +2,7 @@ export default {
   expo: {
     name: "JARVIS",
     slug: "project_jarvis",
-    version: '3.3.5',
+    version: '3.5.0',
     orientation: "default",
     icon: "./assets/icon.png",
     userInterfaceStyle: "light",
