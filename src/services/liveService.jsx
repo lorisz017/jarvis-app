@@ -122,6 +122,17 @@ export function statisticheLive() {
     return {...conteggi};
 }
 
+/**
+ * Una conversazione rimasta senza padrone. Succede quando Android rifà la
+ * schermata con il processo ancora vivo: la schermata vecchia se ne va senza
+ * chiudere la sua conversazione, e quella nuova non ne sa niente — dice
+ * "tocchi per parlare" mentre il microfono è ancora acceso. Chi nasce la
+ * chiude, perché nessun altro lo farebbe.
+ */
+export function chiudiSessioneOrfana() {
+    if (sessioneCorrente) sessioneCorrente.stop();
+}
+
 /** Per i numeri che non nascono qui ma vanno letti in Info insieme agli altri. */
 export function annotaDiagnosi(campi) {
     Object.assign(conteggi, campi);

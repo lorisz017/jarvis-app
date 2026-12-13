@@ -744,6 +744,25 @@ conversazione perde.
   quale: "Schermata aperta N volte" che non sale dopo la chiusura dalle
   recenti = processo vivo; che sale col riepilogo fermo = errore, scritto lì.
   **Prima si legge quella, poi si corregge.**
+- **Build #38 (3.5.0)**, provata: confermati bolla e linguetta di vetro
+  ("mi piace molto"), "cosa vedi" senza condivisione (ora dice di non
+  vedere niente), titolo, radar, icone, barra in fondo, batteria. **Non
+  confermata**, quindi niente `funzionante` né release: le impostazioni
+  trasparenti si leggevano male e l'`elevation` disegnava un rettangolo
+  netto attorno al pannello (tornato pannello, senza `elevation`); da
+  spenta l'assistente ascoltava ma **la bolla non si vedeva** (ora è il
+  nativo a decidere quando si vede — voluta e app non davanti — perché
+  JavaScript, nato con l'app già dietro, non lo sapeva); un **microfono
+  acceso da solo** aprendo l'app, con la scritta "tocchi per parlare", e
+  che restava dopo aver tolto la bolla: una conversazione **orfana** di una
+  schermata precedente, rifatta da Android col processo vivo — ora chi
+  nasce chiude l'orfana, e chi se ne va chiude la sua; e **chiudere dalle
+  recenti deve fermare tutto** (detto da lui): `onTaskRemoved` dei servizi,
+  solo per il compito dell'app vera, ferma servizi e processo. Il congedo
+  ora manda l'app dietro invece di chiuderla, se no anche lui fermerebbe
+  tutto. **Il riepilogo**: nelle sue impostazioni "Aprila all'avvio" è
+  spenta, e in conversazione il riepilogo lo dice il modello, quindi
+  aspetta che la conversazione si apra — da chiarire con lui.
 - **DETTO DA LUI, da fare senza che lo richieda**: quando conferma la build
   di questo giro (bolla di vetro, assistente da spenta, riepilogo alla
   riapertura, barra in fondo), si sposta `funzionante` sul commit **da cui è

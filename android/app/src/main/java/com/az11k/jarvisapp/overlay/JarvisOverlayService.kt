@@ -69,6 +69,25 @@ class JarvisOverlayService : Service() {
         }
 
         /** Mostra o nasconde il cerchio, lasciando il servizio in piedi. */
+        /**
+         * Se il cerchio è voluto: la bolla accesa nelle impostazioni, o
+         * chiamata dall'assistente. Il servizio a volte gira senza — tiene
+         * viva la sola conversazione — e allora il cerchio non si mostra.
+         */
+        @Volatile
+        var bollaVoluta = false
+
+        /**
+         * Il cerchio si vede quando è voluto **e** l'app non è davanti. Lo
+         * decide il codice nativo, che sa davvero se l'app è davanti: prima
+         * lo diceva JavaScript, e partendo dall'assistente con l'app già
+         * dietro JavaScript non lo sapeva — la bolla restava invisibile
+         * mentre la conversazione ascoltava.
+         */
+        fun aggiornaVisibilita() {
+            applyVisibility(bollaVoluta && !MainActivity.davanti)
+        }
+
         fun applyVisibility(visibile: Boolean) {
             val servizio = instance ?: return
             val bolla = servizio.bolla ?: return
@@ -110,6 +129,22 @@ class JarvisOverlayService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_NOT_STICKY
+
+    /**
+     * L'app tolta dalle recenti: si ferma **tutto**, subito — microfono,
+     * bolla, schermo condiviso, conversazione. Chiesto da lui: chiudere dalle
+     * recenti vuol dire chiudere, e un microfono che resta acceso dopo è la
+     * cosa peggiore che un assistente possa fare.
+     *
+     * Conta solo il compito dell'app vera: anche la finestrella trasparente
+     * dell'assistente ha un suo compito, che si chiude da solo ogni volta.
+     */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        if (rootIntent?.component?.className == MainActivity::class.java.name) {
+            ChiusuraTotale.esegui(this)
+        }
+        super.onTaskRemoved(rootIntent)
+    }
 
     override fun onDestroy() {
         nascondiZonaRimozione()
@@ -228,10 +263,11 @@ class JarvisOverlayService : Service() {
         val vista = OverlayBubbleView(this)
         vista.setOnTouchListener { _, evento -> gestisciTocco(evento) }
         vista.keepScreenOn = tenereAcceso
-        // Nasce nascosta: il servizio parte mentre l'app è ancora aperta (è
-        // l'unico momento in cui Android lo lascia partire col microfono), ma
-        // il cerchio deve comparire solo quando si esce.
-        vista.visibility = View.GONE
+        // Nasce visibile solo se è voluta e l'app non è davanti: di solito il
+        // servizio parte con l'app aperta (è l'unico momento in cui Android lo
+        // lascia partire col microfono) e il cerchio compare quando si esce;
+        // dall'assistente invece l'app non c'è, e il cerchio serve subito.
+        vista.visibility = if (bollaVoluta && !MainActivity.davanti) View.VISIBLE else View.GONE
         bolla = vista
 
         try {

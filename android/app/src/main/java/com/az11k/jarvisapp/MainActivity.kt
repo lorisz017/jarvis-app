@@ -12,8 +12,27 @@ import com.facebook.react.defaults.DefaultReactActivityDelegate
 import expo.modules.ReactActivityDelegateWrapper
 
 import com.az11k.jarvisapp.overlay.AssistenteActivity
+import com.az11k.jarvisapp.overlay.JarvisOverlayService
 
 class MainActivity : ReactActivity() {
+  companion object {
+    /** L'app è davanti: il cerchio della bolla non si mostra. */
+    @Volatile
+    var davanti = false
+  }
+
+  override fun onResume() {
+    super.onResume()
+    davanti = true
+    JarvisOverlayService.aggiornaVisibilita()
+  }
+
+  override fun onPause() {
+    davanti = false
+    JarvisOverlayService.aggiornaVisibilita()
+    super.onPause()
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     // Set the theme to AppTheme BEFORE onCreate to support
     // coloring the background, status bar, and navigation bar.

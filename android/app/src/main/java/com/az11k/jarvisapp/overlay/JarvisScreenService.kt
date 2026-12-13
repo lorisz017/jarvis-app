@@ -99,6 +99,14 @@ class JarvisScreenService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    /** Tolta dalle recenti: si ferma tutto, anche senza la bolla accesa. */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        if (rootIntent?.component?.className == MainActivity::class.java.name) {
+            ChiusuraTotale.esegui(this)
+        }
+        super.onTaskRemoved(rootIntent)
+    }
+
     override fun onCreate() {
         super.onCreate()
         instance = this

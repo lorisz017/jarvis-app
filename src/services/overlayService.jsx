@@ -86,6 +86,16 @@ export function setSchermoSempreAcceso(acceso) {
     }
 }
 
+// Se il cerchio è voluto: segue l'interruttore della bolla. Quando si vede
+// lo decide il codice nativo, che sa se l'app è davanti.
+export function setBollaVoluta(voluta) {
+    try {
+        modulo?.setBollaVoluta?.(Boolean(voluta));
+    } catch (error) {
+        console.warn('Bolla voluta:', error);
+    }
+}
+
 export function setOverlayState(stato) {
     try {
         modulo?.setState(stato);

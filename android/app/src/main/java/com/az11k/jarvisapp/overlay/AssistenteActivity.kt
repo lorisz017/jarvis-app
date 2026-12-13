@@ -78,6 +78,9 @@ class AssistenteActivity : Activity() {
         // in primo piano solo se parte mentre l'app lo è. Fatto qui, tutto il
         // resto può succedere dietro, senza mostrare l'app.
         val puoBolla = Settings.canDrawOverlays(this)
+        // Chiamato dall'assistente si risponde dalla bolla: il cerchio è
+        // voluto anche se nelle impostazioni era spento.
+        if (puoBolla) JarvisOverlayService.bollaVoluta = true
         // Android crea il servizio un istante dopo averlo chiesto: chiedergli
         // subito se è acceso direbbe di no. Conta l'esito della richiesta.
         var bollaPronta = JarvisOverlayService.isRunning()

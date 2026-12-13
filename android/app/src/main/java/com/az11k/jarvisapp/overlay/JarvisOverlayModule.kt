@@ -80,6 +80,12 @@ class JarvisOverlayModule(private val contesto: ReactApplicationContext) :
 
     @ReactMethod
     fun hide() {
+        // Partita dall'assistente, l'app nasce con la bolla magari spenta
+        // nelle impostazioni, e JavaScript all'avvio la spegnerebbe —
+        // fermando proprio il servizio che tiene il microfono. Finché la
+        // richiesta dell'assistente non è stata raccolta, non si spegne.
+        if (AssistenteActivity.richiestaPendente) return
+        JarvisOverlayService.bollaVoluta = false
         try {
             contesto.stopService(Intent(contesto, JarvisOverlayService::class.java))
         } catch (e: Exception) {
@@ -94,7 +100,16 @@ class JarvisOverlayModule(private val contesto: ReactApplicationContext) :
 
     @ReactMethod
     fun setVisible(visible: Boolean) {
-        JarvisOverlayService.applyVisibility(visible)
+        // Il valore di JavaScript non decide più: l'app davanti o dietro la
+        // sa il codice nativo (vedi JarvisOverlayService.aggiornaVisibilita).
+        JarvisOverlayService.aggiornaVisibilita()
+    }
+
+    /** Se il cerchio è voluto: l'interruttore della bolla nelle impostazioni. */
+    @ReactMethod
+    fun setBollaVoluta(voluta: Boolean) {
+        JarvisOverlayService.bollaVoluta = voluta
+        JarvisOverlayService.aggiornaVisibilita()
     }
 
     /**

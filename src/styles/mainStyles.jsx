@@ -670,22 +670,21 @@ export const styles = StyleSheet.create({
         includeFontPadding: false,
     },
     // Pannello impostazioni a schede
-    // Più vetro che pannello, chiesto da lui: sotto c'è l'app velata, e il
-    // bordo chiaro in alto fa da riflesso.
+    // Tornato pannello: provato più trasparente, si leggeva male. E senza
+    // elevation: su un fondo che non è del tutto pieno, Android ne disegna
+    // l'ombra come un rettangolo netto attorno al pannello.
     settingsSheet: {
         width: '92%',
         maxHeight: '85%',
-        backgroundColor: 'rgba(10, 22, 34, 0.66)',
+        backgroundColor: PANEL,
         borderWidth: 1,
-        borderColor: 'rgba(200, 244, 255, 0.18)',
-        borderTopColor: 'rgba(255, 255, 255, 0.32)',
+        borderColor: 'rgba(0, 217, 255, 0.35)',
         borderRadius: 22,
         padding: 18,
         shadowColor: CYAN,
         shadowOffset: {width: 0, height: 0},
         shadowOpacity: 0.7,
         shadowRadius: 20,
-        elevation: 15,
     },
     settingsTabRow: {
         flexDirection: 'row',

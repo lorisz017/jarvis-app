@@ -36,7 +36,15 @@ import {setNativeAlarm, setNativeTimer, getWeatherByCity, createCalendarEvent} f
 import {openApp, startNavigation} from '../services/appLauncher';
 import {callContact, sendWhatsAppToContact} from '../services/contactsService';
 import {loadState, saveState, DEFAULT_STATE} from '../services/storageService';
-import {LiveSession, isLiveSupported, flushLiveAudio, azioniInCorso, annotaDiagnosi, statisticheLive} from '../services/liveService';
+import {
+    LiveSession,
+    isLiveSupported,
+    flushLiveAudio,
+    azioniInCorso,
+    annotaDiagnosi,
+    statisticheLive,
+    chiudiSessioneOrfana,
+} from '../services/liveService';
 import {caricaChiavi, mancaIlNecessario} from '../services/chiaviService';
 import {
     isSchermoSupportato,
@@ -68,6 +76,7 @@ import {
     requestOverlayPermission,
     setOverlayState,
     setSchermoSempreAcceso,
+    setBollaVoluta,
     setOverlayVisible,
     showOverlay,
 } from '../services/overlayService';
@@ -394,6 +403,20 @@ export default function Home() {
             schermateNate: statisticheLive().schermateNate + 1,
             schermataNataAlle: Date.now(),
         });
+
+        // Una conversazione di una schermata precedente è orfana: qui non la
+        // conosce nessuno, e il suo microfono resterebbe acceso con la
+        // scritta "tocchi per parlare". Era il microfono che si accendeva da
+        // solo aprendo l'app.
+        chiudiSessioneOrfana();
+
+        // E questa schermata, andandosene, chiude la sua: nessun'altra
+        // saprebbe di doverlo fare.
+        return () => {
+            sessioneLiveRef.current?.stop();
+            sessioneLiveRef.current = null;
+            fermaSchermo();
+        };
     }, []);
 
     // === Un'apertura vera dell'app ===
@@ -792,6 +815,7 @@ export default function Home() {
     useEffect(() => {
         if (!isStateLoaded) return;
 
+        setBollaVoluta(isOverlayEnabled);
         if (!isOverlayEnabled) {
             hideOverlay();
             return;
@@ -940,8 +964,11 @@ export default function Home() {
         fermaLive();
         stopJarvisVoice();
 
-        // Torna alla schermata iniziale del telefono, come il tasto Home.
-        BackHandler.exitApp();
+        // Torna alla schermata iniziale del telefono, come il tasto Home: si
+        // manda dietro, non si chiude. Chiuderla vorrebbe dire, per Android,
+        // toglierla dalle recenti — e da lì si ferma tutto, bolla compresa,
+        // mentre la bolla deve restare come il modo per risvegliarlo.
+        mandaAppDietro();
     };
 
     // L'azione risponde **subito**: la conversazione aspetta l'esito di ogni
