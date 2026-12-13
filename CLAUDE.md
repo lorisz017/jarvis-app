@@ -802,6 +802,11 @@ conversazione perde.
   registrato in `index.js`). Kotlin nuovo: verificato solo dalla build sul
   pubblico. In Info la riga "Ultima azione … Timer con l'app dietro: …"
   dice se torna. Vedi anche la trappola sotto.
+  **DETTO DA LUI:** se sul telefono si conferma risolto, si **cancella la
+  release `v3.5.0`** (release e tag) e se ne pubblica un'altra al suo
+  posto, lanciata da `funzionante` spostato sul commit della build che
+  conferma. Stessa versione 3.5.0 / `versionCode 9` salvo che chieda di
+  alzarla: Android installa sopra lo stesso `versionCode` senza problemi.
 - **(Fatto il 13 dicembre)** Il piano che aveva dettato: quando conferma la build
   di questo giro (bolla di vetro, assistente da spenta, riepilogo alla
   riapertura, barra in fondo), si sposta `funzionante` sul commit **da cui è
