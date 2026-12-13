@@ -1,4 +1,4 @@
-# Stato delle funzioni — J.A.R.V.I.S. 3.2.5
+# Stato delle funzioni — J.A.R.V.I.S. 3.5.0
 
 Legenda:
 
@@ -7,11 +7,13 @@ Legenda:
 - ❌ **Non funziona** — provata e non funzionante
 - ⏳ **Non testabile** — bloccata da qualcosa di esterno (chiave mancante)
 
-Ultimo aggiornamento: **versione 3.2.5**, che aggiunge alla 3.2.0 il tablet e la rotazione, la pastiglia BOLLA e la diagnosi della chiave rifiutata. La 3.2.0 era una versione di riparazioni. Tutto il lavoro è stato sui telefoni che non sono quello di sviluppo, dove è uscito il difetto più difficile del progetto — la conversazione che si apriva due volte — insieme all'audio muto all'avvio e alla voce che si accavallava. Il racconto completo è in fondo, vicoli ciechi compresi.
+Ultimo aggiornamento: **versione 3.5.0**, 13 dicembre, pubblicata in una release. Alla 3.2.5 aggiunge: **lo schermo del telefono** che J.A.R.V.I.S. può guardare anche da dentro le altre app, l'**assistente digitale** sul tasto di accensione, l'**interfaccia in inglese**, la **bolla e la barra in fondo di vetro**, lo schermo che resta acceso mentre ascolta e la **chiusura dalle recenti che ferma tutto**. Confermata sul telefono in ogni parte. Dopo la release è uscito un difetto dalla bolla — una domanda che cerca sul web restava senza risposta — e la correzione è nella build #41, da provare: vedi "Cosa resta aperto".
+
+La versione precedente era la **3.2.5**, che aggiungeva alla 3.2.0 il tablet e la rotazione, la pastiglia BOLLA e la diagnosi della chiave rifiutata. La 3.2.0 era una versione di riparazioni. Tutto il lavoro è stato sui telefoni che non sono quello di sviluppo, dove è uscito il difetto più difficile del progetto — la conversazione che si apriva due volte — insieme all'audio muto all'avvio e alla voce che si accavallava. Il racconto completo è in fondo, vicoli ciechi compresi.
 
 **Confermato su tre telefoni**: diciassette sveglie a mezz'ora fra le 9 e le 17, poi ogni quarto d'ora, poi ogni dieci minuti, sempre tutte; una sola conversazione; l'audio che si sente al primo tentativo; l'interruzione parlandogli sopra; lo scorrimento dei riquadri e la tastiera che lascia vedere il campo.
 
-La 3.0.0 era la prima **pubblicata in una release**: si scarica e si installa, senza compilare niente e senza chiavi dentro. La 3.2.5 è quella pubblicata adesso.
+La 3.0.0 era la prima **pubblicata in una release**: si scarica e si installa, senza compilare niente e senza chiavi dentro. La 3.5.0 è quella pubblicata adesso.
 
 L'ultima versione provata sul telefono e funzionante è sul ramo `funzionante`.
 
@@ -46,14 +48,16 @@ L'ultima versione provata sul telefono e funzionante è sul ramo `funzionante`.
 | Memoria personale — i ricordi | Automatica, parlando | ✅ si annota da solo, resta dopo la chiusura dell'app, e alla domanda successiva la sa |
 | Memoria personale — la nota | Impostazioni → Memoria | ✅ si salva da sola poco dopo l'ultimo tasto, e comunque prima che il pannello si chiuda |
 | La vista (fotocamera dentro la conversazione) | Tasto 📷 in alto | ✅ **funziona**: legge le scritte, capisce il contesto e lo racconta con naturalezza. Un fotogramma al secondo entra nella conversazione accanto alla voce, quindi "questo cos'è" non ha bisogno di spiegazioni |
-| Lo schermo (condivisione dello schermo) | Tondo 📱 in alto, a sinistra del 📷 | ✅ **confermato nella 3.3.5**: vede, legge, segue i cambi di app anche fuori dall'app, con la bolla che si accende da sola. **Su richiesta** (predefinita): 2 fotogrammi all'inizio di ogni domanda. **Continua** (Impostazioni → SCHERMO CONDIVISO): uno ogni secondo e mezzo circa, e sa dire cosa si è fatto prima. SMETTI funziona. "Schermo intero" o "una sola app": tutte e due vanno bene. Il tasto nella notifica non si vede durante una registrazione: limite di Android. **Dopo la 3.3.5**: la nota di SMETTI non viene più detta a voce, e toccare la bolla non ferma più la condivisione |
+| Lo schermo (condivisione dello schermo) | Tondo 📱 in alto, a sinistra del 📷 | ✅ **confermato nella 3.3.5**: vede, legge, segue i cambi di app anche fuori dall'app, con la bolla che si accende da sola. **Su richiesta** (predefinita): 2 fotogrammi all'inizio di ogni domanda. **Continua** (Impostazioni → SCHERMO CONDIVISO): uno ogni secondo e mezzo circa, e sa dire cosa si è fatto prima. SMETTI funziona. "Schermo intero" o "una sola app": tutte e due vanno bene. Il tasto nella notifica non si vede durante una registrazione: limite di Android. Dalla 3.5.0 SMETTI smette **in silenzio**, e toccare la bolla la zittisce senza fermare la condivisione: confermati tutti e due. Senza condivisione accesa, a "cosa vedi?" risponde che non vede niente invece di inventare |
 | Lingua dell'interfaccia | Impostazioni → LINGUA | ✅ **confermata nella 3.3.5**: il cambio, che resti dopo la chiusura, le notifiche e la linguetta in inglese, il ritorno all'italiano. La conversazione non cambia: il modello parla la lingua in cui gli si parla. La modalità a comandi resta italiana |
 | Schermo sempre acceso | Automatico, mentre la conversazione ascolta | ✅ confermato dentro l'app (#37). In pausa riparte il normale spegnimento |
-| Assistente digitale | Pressione lunga sul tasto di accensione, dopo averlo scelto in App predefinite → Assistente digitale | ✅ **confermato con l'app viva** (build #37): compare nella lista, il tasto apre la bolla in ascolto senza mostrare l'app, non si chiude se già in ascolto. **Da spenta**, nella #37 l'app compariva un istante: ora nasce dietro senza farsi vedere — da provare |
+| Assistente digitale | Pressione lunga sul tasto di accensione, dopo averlo scelto in App predefinite → Assistente digitale | ✅ **confermato in tutte e due le strade.** Con l'app viva (#37): compare nella lista, il tasto apre la bolla in ascolto senza mostrare l'app, e non la chiude se è già in ascolto. **Ad app chiusa del tutto** (#40): alla prima pressione e anche dopo un riavvio, con un lampo dell'app — React Native disegna la schermata solo se l'attività è stata davanti almeno un istante, quindi è il prezzo |
 | Conversazione continua (modalità normale) | Si apre da sola all'avvio | ✅ **funziona**. Si attiva, si parla e resta aperta. Le azioni partono in un istante, più rapide che dal giro normale, e la voce è quella del modello stesso |
 | Scelta della voce naturale | Impostazioni → Voce naturale | ⏳ quattro voci italiane Edge: Diego, Giuseppe, Isabella, Elsa. Riguarda solo la modalità a comandi |
 | Volume pari fra le voci | Automatico | ✅ confermato: le voci più basse arrivano al livello delle altre |
-| Bolla flottante sopra le altre app | Impostazioni → Bolla flottante | ✅ un tocco apre la conversazione continua invece del vecchio giro a registrazione |
+| Bolla flottante sopra le altre app | Impostazioni → Bolla flottante | ✅ un tocco apre la conversazione continua invece del vecchio giro a registrazione. Dalla 3.5.0 è disegnata come un reattore di vetro, con la linguetta "Rimuovi" dello stesso vetro: confermate (#38) |
+| Domande che passano dalla rete, dalla bolla | Fuori dall'app, chiedendo una ricerca o il meteo | ⚠️ **corretto nella #41, da provare.** Nella 3.5.0 restavano senza risposta finché non si rientrava nell'app: React Native ferma i timer di JavaScript con l'app dietro, e la risposta di ogni richiesta di rete passa da un timer. Vedi "Cosa resta aperto" |
+| Chiusura dalle recenti | Togliendo l'app dalle app recenti | ✅ ferma tutto all'istante — conversazione, microfono, bolla e condivisione (#39) |
 | Ripiego sulla voce di sistema | Automatico | ✅ entra solo se Deepgram non è disponibile |
 | Bolla dalla schermata principale | Pastiglia "BOLLA" in fondo | ✅ ha preso il posto di VOCE. Si accende e si spegne con un tocco, ed è piena quando è accesa |
 | Spegnere la voce | Pulsante 🔊 in alto a destra | ✅ |
@@ -77,9 +81,9 @@ L'ultima versione provata sul telefono e funzionante è sul ramo `funzionante`.
 
 | Funzione | Come si usa | Stato |
 |---|---|---|
-| Riepilogo all'apertura | Automatico all'avvio | ✅ |
+| Riepilogo all'apertura | Automatico all'avvio | ✅ anche a ogni riapertura vera dell'app, non solo al primo avvio del processo (#39). Con "Aprila all'avvio" spenta aspetta che la conversazione si apra, perché è il modello a dirlo |
 | Meteo | "Che tempo fa a Milano?" | ✅ |
-| Ricerca sul web | "Chi ha vinto...", "Prezzo di..." | ✅ via DuckDuckGo, leggendo le pagine. È una vera azione anche dentro la conversazione |
+| Ricerca sul web | "Chi ha vinto...", "Prezzo di..." | ✅ via DuckDuckGo, leggendo le pagine. È una vera azione anche dentro la conversazione. Dalla bolla: vedi sopra, corretta nella #41 |
 
 ## Tempo e promemoria
 
@@ -118,7 +122,7 @@ L'ultima versione provata sul telefono e funzionante è sul ramo `funzionante`.
 |---|---|---|
 | Radar animato | Schermata principale | ✅ |
 | Orologio e data | In alto a sinistra | ✅ |
-| Monitor batteria | Sotto l'intestazione | ✅ |
+| Monitor batteria | Sotto l'intestazione | ✅ dalla 3.5.0 si aggiorna dal vivo, mentre carica o scende |
 | Pannello impostazioni | Pulsante ⋮ | ✅ |
 | Cambio città del riepilogo | Impostazioni | ✅ |
 | Riepilogo all'avvio on/off | Impostazioni | ✅ |
@@ -135,6 +139,8 @@ L'ultima versione provata sul telefono e funzionante è sul ramo `funzionante`.
 | Pulisci chat | Pill "PULISCI" | ✅ la conferma si toglie toccando **fuori** dal riquadro, senza centrare nessun tasto |
 | Tablet e rotazione | Automatico | ✅ confermato su uno Xiaomi Pad 8: colonna, radar e riquadri crescono con lo schermo, e la rotazione funziona. Sul telefono in verticale le misure sono **identiche a prima**, e confermato anche quello. In orizzontale sul tablet si scorre ancora: le due colonne sono il passo dopo |
 | Animazioni in vetro | Pannelli, leva, tasti, interruttori | ✅ il vetro vive solo durante il movimento: da fermo tutto è identico a prima |
+| Barra in fondo di vetro | Le pastiglie in fondo | ✅ una capsula sola con sfocatura vera (#38). Le impostazioni invece sono tornate pannello pieno: trasparenti si leggevano male |
+| Intestazione, radar e icone | Schermata principale | ✅ titolo che non va più a capo, radar senza angoli squadrati, i quattro tondi in alto allineati (#38) |
 
 ## Compilazione
 
@@ -142,7 +148,7 @@ L'ultima versione provata sul telefono e funzionante è sul ramo `funzionante`.
 |---|---|
 | EAS / Expo | ✅ 15 build al mese sul piano gratuito |
 | GitHub Actions | ✅ collaudato: APK identico per contenuto e dimensione, senza limiti di quota |
-| Release pubblica | ✅ la 3.0.0 è online: APK senza nessuna chiave dentro, verificato file alla mano, da scaricare e installare senza compilare niente |
+| Release pubblica | ✅ la 3.5.0 è online (prima 3.0.0, 3.2.0, 3.2.5): APK senza nessuna chiave dentro, verificato file alla mano, da scaricare e installare senza compilare niente |
 
 ---
 
@@ -267,6 +273,8 @@ Resta una cosa per costruzione: il prompt di sistema si manda all'apertura della
 **Parola di attivazione "Jarvis"** — ascolto continuo senza toccare lo schermo. Rimandata: è l'unica funzione non verificabile senza un dispositivo e rischia di destabilizzare il resto. Ha anche perso urgenza, perché la conversazione ormai si apre da sola all'avvio e resta aperta.
 
 **Report in PDF, salvataggio file e riordino cartelle** — discussi e fattibili, appoggiati sugli strumenti.
+
+**Le due colonne sul tablet in orizzontale** — radar e comandi da una parte, registro e risposta dall'altra. Il primo passo sul tablet è confermato; questo è l'unico che sposta nodi della disposizione, quindi va fatto da solo.
 
 **Allegati che non siano immagini** — un documento, un PDF. La strada è la stessa dell'immagine (`inlineData` dentro un turno), quindi il lavoro è breve; non è mai stato chiesto.
 

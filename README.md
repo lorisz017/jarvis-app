@@ -14,9 +14,9 @@
 
 J.A.R.V.I.S. is a personal voice assistant for Android, inspired by Tony Stark's AI in Iron Man. You open it and talk — it listens and answers in its own voice, while you speak. But more importantly, it *acts*: it sets real alarms in your clock app, creates real calendar events, calls people from your address book, starts navigation, and opens your apps.
 
-It can also **see**. Point the camera at something and ask about it, or attach a photo and keep asking — the picture stays in the conversation, so the follow-up questions still find it there.
+It can also **see**. Point the camera at something and ask about it, or attach a photo and keep asking — the picture stays in the conversation, so the follow-up questions still find it there. And it can see **the phone's own screen**, even while you are inside another app: open a chess game, ask for the next move, and it looks at the board on screen and answers through the floating bubble.
 
-It speaks and understands **Italian**, and it runs entirely on free API tiers.
+It was built in **Italian**, and the interface can also be switched to **English**; the conversation itself follows whatever language you speak to it in. It runs entirely on free API tiers.
 
 ## Why it exists
 
@@ -34,7 +34,22 @@ It runs on **Gemini's Live API**, over a connection held open for as long as the
 
 Down the same connection goes **what the camera sees**: a frame a second, beside the audio, so "what is this?" needs no explanation of what *this* refers to. And a picture from your library can be attached to what you type — that one enters as a real turn, so it stays in the thread and later questions still find it.
 
+The same road carries **the phone's screen**. The 📱 button starts Android's own screen sharing — the same system prompt a screen recorder shows, asked again every time — and from then on it can see whatever is on screen, in this app or any other. By default it looks **only when you speak to it**: two frames at the start of each question, so it costs almost nothing while you are silent. A setting turns on **continuous** viewing instead, roughly a frame every second and a half, for when it should follow what you are doing. SMETTI stops it quietly, and with no sharing on it says it cannot see anything rather than describing a screen it has never been shown.
+
 Say goodbye — "go to sleep", "see you later", "goodnight" — and it answers, finishes the sentence, and puts the phone back on its home screen.
+
+### What it runs on
+
+| Part | Model or service |
+|---|---|
+| The conversation, its voice, its sight | **Gemini 3.1 Flash Live** (`gemini-3.1-flash-live-preview`), voice *Charon* |
+| Web search | **DuckDuckGo**, pages read by the app and summarised by the model already in the conversation |
+| Weather | **Open-Meteo** |
+| Command mode: transcription | **Whisper large-v3-turbo**, on Groq |
+| Command mode: reasoning | **Gemini Flash** (`gemini-flash-latest`), with **GPT-OSS 120B** on Groq as a fallback |
+| Command mode: voice | **Microsoft Edge** neural voices, then **Deepgram Aura-2**, then the phone's own voice |
+
+Only the first row needs a key, and it is the Gemini one. The Live model is a preview, which is the main reason the command mode is still here.
 
 ### The command mode, behind a switch
 
@@ -46,7 +61,11 @@ One number explains a lot of this project's history: Groq's free tier allows 800
 
 ### Outside the app
 
-You do not have to be in the app at all: with the floating bubble on, leaving it puts a circle over whatever is on screen. A tap opens the continuous conversation right there, a long press brings the app back, and dragging it onto the tab at the bottom removes it. The ring turns green while it listens and amber while it thinks, because from out there the colour is all you have to go on.
+You do not have to be in the app at all: with the floating bubble on, leaving it puts a circle over whatever is on screen. A tap opens the continuous conversation right there, a long press brings the app back, and dragging it onto the tab at the bottom removes it. The ring turns green while it listens and amber while it thinks, because from out there the colour is all you have to go on. The bubble is drawn as a small reactor in glass, and so is the removal tab.
+
+It can also be the phone's **digital assistant**: choose it under Default apps → Digital assistant, and holding the power button opens the bubble already listening — without showing the app if it is running, with a brief flash of it if it was closed.
+
+While it listens the screen stays on, the way it does during a video. Swiping the app away from the recent apps stops everything at once: conversation, microphone, bubble and screen sharing.
 
 With the bubble off, leaving the app closes the conversation instead: a microphone that stays open behind other apps is not a feature.
 
@@ -132,7 +151,7 @@ It must be private. The keys end up inside that APK, and a public repository's a
 
 ### First run
 
-The app will ask for microphone, camera, notification, calendar and contacts permissions. Grant the ones you want to use — anything you deny simply disables the matching feature. The camera is only asked for the first time you open the eye.
+The app will ask for microphone, camera, notification, calendar and contacts permissions. Grant the ones you want to use — anything you deny simply disables the matching feature. The camera is only asked for the first time you open the eye, and screen sharing asks every time you start it — that is Android's rule, not the app's.
 
 Then say *"my city is Bologna"*, or set it in the settings panel, so the opening briefing gives you the right weather.
 
@@ -195,9 +214,9 @@ Mark-LIII, mentioned above, is licensed CC BY-NC, which does not mix with MIT. N
 
 J.A.R.V.I.S. è un assistente vocale personale per Android, ispirato all'intelligenza artificiale di Tony Stark in Iron Man. Si apre e si parla: lui ascolta e risponde con la propria voce, mentre si parla. Ma soprattutto *agisce*: mette sveglie vere nell'app Orologio, crea eventi veri nel calendario, chiama le persone in rubrica, avvia la navigazione e apre le app.
 
-E **vede**. Si inquadra qualcosa con la fotocamera e gli si chiede cos'è, oppure si allega una foto e si continua a fargli domande — l'immagine resta nella conversazione, quindi le domande successive la ritrovano.
+E **vede**. Si inquadra qualcosa con la fotocamera e gli si chiede cos'è, oppure si allega una foto e si continua a fargli domande — l'immagine resta nella conversazione, quindi le domande successive la ritrovano. E vede anche **lo schermo del telefono**, pure mentre si è dentro un'altra app: si apre una partita a scacchi, gli si chiede la mossa, e lui guarda la scacchiera sullo schermo e risponde dalla bolla.
 
-Parla e capisce **italiano**, e funziona interamente con quote gratuite.
+È nato in **italiano**, e l'interfaccia si può passare anche in **inglese**; la conversazione invece segue la lingua in cui gli si parla. Funziona interamente con quote gratuite.
 
 ## Perché esiste
 
@@ -215,7 +234,22 @@ Passa dall'**API Live di Gemini**, su una connessione che resta aperta per tutta
 
 Dalla stessa connessione passa **quello che vede la fotocamera**: un fotogramma al secondo, accanto alla voce, così "questo cos'è?" non ha bisogno di spiegare a cosa si riferisca *questo*. E a quello che si scrive si può agganciare un'immagine dalla galleria — quella entra come turno vero, quindi resta nel filo del discorso e le domande dopo la ritrovano.
 
+Dalla stessa strada passa **lo schermo del telefono**. Il tasto 📱 avvia la condivisione dello schermo di Android — la stessa finestra di sistema delle app di registrazione, che lo chiede ogni volta — e da lì vede quello che c'è sullo schermo, in questa app o in qualunque altra. Di base guarda **solo quando gli si parla**: due fotogrammi all'inizio di ogni domanda, così mentre si sta zitti non costa quasi niente. Un'impostazione accende invece la **vista continua**, un fotogramma ogni secondo e mezzo circa, per quando deve seguire quello che si fa. SMETTI la ferma in silenzio, e senza condivisione accesa dice di non vedere niente invece di descrivere uno schermo che non gli è mai stato mostrato.
+
 Ci si congeda — "vai a dormire", "ci sentiamo dopo", "buonanotte" — e lui risponde, finisce la frase, e riporta il telefono alla schermata iniziale.
+
+### Su cosa gira
+
+| Parte | Modello o servizio |
+|---|---|
+| La conversazione, la sua voce, la vista | **Gemini 3.1 Flash Live** (`gemini-3.1-flash-live-preview`), voce *Charon* |
+| Ricerca sul web | **DuckDuckGo**, pagine lette dall'app e riassunte dal modello già nella conversazione |
+| Meteo | **Open-Meteo** |
+| Modalità a comandi: trascrizione | **Whisper large-v3-turbo**, su Groq |
+| Modalità a comandi: ragionamento | **Gemini Flash** (`gemini-flash-latest`), con **GPT-OSS 120B** su Groq come riserva |
+| Modalità a comandi: voce | Voci neurali di **Microsoft Edge**, poi **Deepgram Aura-2**, poi la voce del telefono |
+
+Solo la prima riga chiede una chiave, ed è quella di Gemini. Il modello Live è in anteprima, ed è il motivo principale per cui la modalità a comandi è ancora qui.
 
 ### La modalità a comandi, dietro un interruttore
 
@@ -227,7 +261,11 @@ Un numero solo spiega buona parte della storia di questo progetto: il piano grat
 
 ### Fuori dall'app
 
-E non serve nemmeno essere dentro l'app: con la bolla flottante accesa, uscendo resta un cerchio sopra qualunque cosa ci sia sullo schermo. Un tocco apre lì la conversazione continua, una pressione lunga riapre l'app, e trascinandola sulla linguetta in basso si toglie. L'anello diventa verde mentre ascolta e ambra mentre pensa, perché da lì fuori il colore è l'unica cosa su cui regolarsi.
+E non serve nemmeno essere dentro l'app: con la bolla flottante accesa, uscendo resta un cerchio sopra qualunque cosa ci sia sullo schermo. Un tocco apre lì la conversazione continua, una pressione lunga riapre l'app, e trascinandola sulla linguetta in basso si toglie. L'anello diventa verde mentre ascolta e ambra mentre pensa, perché da lì fuori il colore è l'unica cosa su cui regolarsi. La bolla è disegnata come un piccolo reattore di vetro, e così la linguetta per toglierla.
+
+Può essere anche l'**assistente digitale** del telefono: lo si sceglie in App predefinite → Assistente digitale, e tenendo premuto il tasto di accensione si apre la bolla già in ascolto — senza mostrare l'app se è già viva, con un lampo dell'app se era chiusa.
+
+Mentre ascolta lo schermo resta acceso, come durante un video. Togliendo l'app dalle app recenti si ferma tutto in un colpo: conversazione, microfono, bolla e condivisione dello schermo.
 
 Con la bolla spenta, invece, uscire chiude la conversazione: un microfono che resta aperto dietro le altre app non è una funzione.
 
@@ -312,7 +350,7 @@ Privato è obbligatorio: le chiavi finiscono dentro quell'APK, e gli artifact di
 
 ### Primo avvio
 
-L'app chiederà i permessi per microfono, fotocamera, notifiche, calendario e rubrica. Vanno concessi quelli che interessano: quelli negati disattivano semplicemente la funzione corrispondente. Quello della fotocamera viene chiesto solo la prima volta che si apre la vista.
+L'app chiederà i permessi per microfono, fotocamera, notifiche, calendario e rubrica. Vanno concessi quelli che interessano: quelli negati disattivano semplicemente la funzione corrispondente. Quello della fotocamera viene chiesto solo la prima volta che si apre la vista, e la condivisione dello schermo lo chiede ogni volta che la si avvia — è una regola di Android, non dell'app.
 
 Poi basta dire *"la mia città è Bologna"*, o impostarla dal pannello, perché il riepilogo d'apertura dia il meteo giusto.
 
