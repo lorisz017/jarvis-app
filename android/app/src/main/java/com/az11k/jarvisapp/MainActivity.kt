@@ -21,6 +21,14 @@ class MainActivity : ReactActivity() {
     setTheme(R.style.AppTheme);
     super.onCreate(null)
     segnaAssistente(intent)
+    // Aperta dall'assistente da spenta: il servizio della bolla è già acceso,
+    // quindi l'app può caricarsi dietro, senza farsi vedere. Non conta come
+    // un'apertura: lui non l'ha aperta, l'ha chiamata.
+    if (vaDietro(intent)) {
+      moveTaskToBack(true)
+    } else {
+      AssistenteActivity.aperture += 1
+    }
   }
 
   // Aperta dall'assistente digitale: JavaScript lo chiede appena è pronto,
@@ -29,7 +37,11 @@ class MainActivity : ReactActivity() {
     super.onNewIntent(intent)
     setIntent(intent)
     segnaAssistente(intent)
+    if (vaDietro(intent)) moveTaskToBack(true)
   }
+
+  private fun vaDietro(intent: Intent?): Boolean =
+    intent?.getBooleanExtra(AssistenteActivity.EXTRA_DIETRO, false) == true
 
   private fun segnaAssistente(intent: Intent?) {
     if (intent?.getBooleanExtra(AssistenteActivity.EXTRA_ASSISTENTE, false) == true) {

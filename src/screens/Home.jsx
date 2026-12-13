@@ -63,6 +63,7 @@ import {
     assistenteAccolto,
     prendiRichiestaAssistente,
     mandaAppDietro,
+    aperture,
     onOverlayTap,
     requestOverlayPermission,
     setOverlayState,
@@ -395,6 +396,37 @@ export default function Home() {
         });
     }, []);
 
+    // === Un'apertura vera dell'app ===
+    // Chiudendo dalle recenti con la bolla accesa il processo resta vivo, e
+    // questa schermata con lui: rientrando, per JavaScript non è successo
+    // niente, e il riepilogo — una volta per avvio — non ripartiva. Il codice
+    // nativo conta quando l'app viene davvero aperta da capo; se il conto è
+    // salito, si rifà quello che si fa all'apertura: conversazione e
+    // riepilogo, se sono accesi.
+    const [giroApertura, setGiroApertura] = useState(0);
+    const apertureVisteRef = useRef(null);
+    useEffect(() => {
+        if (!isStateLoaded) return;
+        const controlla = async () => {
+            const conto = await aperture();
+            if (apertureVisteRef.current === null) {
+                apertureVisteRef.current = conto;
+                return;
+            }
+            if (conto <= apertureVisteRef.current) return;
+            apertureVisteRef.current = conto;
+            briefingDoneRef.current = false;
+            avvioLiveFattoRef.current = false;
+            annotaDiagnosi({schermateNate: conto, schermataNataAlle: Date.now()});
+            setGiroApertura((g) => g + 1);
+        };
+        controlla();
+        const iscrizione = AppState.addEventListener('change', (stato) => {
+            if (stato === 'active') controlla();
+        });
+        return () => iscrizione.remove();
+    }, [isStateLoaded]);
+
     useEffect(() => {
         if (!isStateLoaded || briefingDoneRef.current) return;
 
@@ -449,7 +481,7 @@ export default function Home() {
                 console.warn('Briefing di apertura:', error);
             }
         })();
-    }, [isStateLoaded, modalita, statoLive]);
+    }, [isStateLoaded, modalita, statoLive, giroApertura]);
 
     const openCamera = async () => {
         try {
@@ -632,6 +664,13 @@ export default function Home() {
     const rispondiAllAssistente = async (daSpenta) => {
         if (serveLaChiave) return;
 
+        // Chiamato dall'assistente si risponde dalla bolla, anche se era
+        // spenta: il servizio l'ha già acceso il codice nativo, e qui si
+        // allinea l'interruttore perché il cerchio compaia fuori dall'app.
+        if (!daSpenta && !isOverlayEnabled && isOverlaySupported() && (await hasOverlayPermission())) {
+            setIsOverlayEnabled(true);
+        }
+
         if (daSpenta) {
             // Chi tiene premuto il tasto vuole chiedere qualcosa: il riepilogo
             // d'apertura, col meteo e gli impegni, qui sarebbe di troppo.
@@ -726,8 +765,11 @@ export default function Home() {
         if (!apriConversazioneAllAvvio || modalita !== 'conversazione') return;
 
         avvioLiveFattoRef.current = true;
+        // toggleLive è un interruttore: a conversazione già aperta — la bolla
+        // l'ha tenuta viva mentre l'app era chiusa — la chiuderebbe.
+        if (sessioneLiveRef.current || avvioInCorsoRef.current) return;
         toggleLive();
-    }, [isStateLoaded, apriConversazioneAllAvvio, modalita, serveLaChiave]);
+    }, [isStateLoaded, apriConversazioneAllAvvio, modalita, serveLaChiave, giroApertura]);
 
     // Trascinata sulla linguetta "Rimuovi": l'interruttore si spegne da solo,
     // altrimenti le impostazioni direbbero che la bolla è accesa mentre non
@@ -756,7 +798,10 @@ export default function Home() {
         }
 
         showOverlay();
-        setOverlayVisible(false);
+        // Il cerchio si vede solo fuori dall'app. Si guarda com'è adesso, non
+        // solo ai cambi: accesa dall'assistente, l'app è già dietro, e un
+        // cambio da aspettare non arriverebbe mai.
+        setOverlayVisible(AppState.currentState !== 'active');
 
         // Il cerchio compare solo quando si esce: dentro c'è già il radar, due
         // cerchi sovrapposti non servono a nessuno.

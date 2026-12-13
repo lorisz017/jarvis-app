@@ -137,6 +137,16 @@ export async function prendiRichiestaAssistente() {
     }
 }
 
+/** Quante volte l'app è stata aperta davvero, non solo tornata davanti. */
+export async function aperture() {
+    if (!modulo?.aperture) return 0;
+    try {
+        return Number(await modulo.aperture()) || 0;
+    } catch (error) {
+        return 0;
+    }
+}
+
 /** Rimette l'app dietro, con bolla e conversazione accese. */
 export function mandaAppDietro() {
     try {

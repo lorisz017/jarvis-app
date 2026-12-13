@@ -2,10 +2,12 @@ package com.az11k.jarvisapp.overlay
 
 import android.app.Activity
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.Settings
 import com.az11k.jarvisapp.MainActivity
 
 /**
@@ -17,17 +19,18 @@ import com.az11k.jarvisapp.MainActivity
  * è lei che parte. È **trasparente e senza niente dentro**: lui non deve
  * vedere l'app, deve sentire J.A.R.V.I.S. e trovare la bolla.
  *
- * Due strade, a seconda di com'è l'app in quel momento:
+ * Prima di tutto accende il servizio della bolla, finché questa finestra è
+ * davanti: è l'unico momento in cui Android concede il microfono a un
+ * servizio in primo piano. Poi, a seconda di com'è l'app:
  *
- * - **Già viva con la bolla**: il servizio c'è e JavaScript ascolta. Gli si
- *   dice "assistente", lui apre la conversazione come farebbe un tocco sulla
- *   bolla, e risponde che ha capito. Questa finestra si chiude e si resta
- *   dove si era, senza che l'app si veda mai.
- * - **Spenta, o senza bolla**: JavaScript non c'è, o non risponde entro un
- *   attimo. Allora si apre l'app con la richiesta dentro: lei accende la
- *   bolla e la conversazione — cose che Android concede solo a un'app in
- *   primo piano — e appena è in ascolto si rimette dietro da sola. Si vede
- *   per un istante, ed è il prezzo di partire da spenta.
+ * - **JavaScript vivo**: gli si dice "assistente", lui apre la conversazione
+ *   e accende la bolla, e risponde che ha capito. Questa finestra si chiude
+ *   e si resta dove si era, senza che l'app si veda mai.
+ * - **App spenta**, o JavaScript che non risponde entro un attimo: si apre
+ *   `MainActivity` con la richiesta dentro, e lei si rimette **subito
+ *   dietro** — il servizio c'è già, il microfono è già concesso, e il resto
+ *   può caricarsi senza farsi vedere. Solo senza il permesso della bolla
+ *   l'app si apre davanti, perché lì deve spiegare cosa manca.
  */
 class AssistenteActivity : Activity() {
 
@@ -42,6 +45,22 @@ class AssistenteActivity : Activity() {
 
         const val EXTRA_ASSISTENTE = "assistente"
 
+        /**
+         * Aperta dall'assistente per far partire l'app **senza mostrarla**:
+         * `MainActivity` nasce e si rimette subito dietro.
+         */
+        const val EXTRA_DIETRO = "dietro"
+
+        /**
+         * Quante volte l'app è stata aperta davvero — `MainActivity` creata
+         * da capo — escluse le nascite invisibili per l'assistente. Chiudere
+         * dalle recenti con la bolla accesa non ferma il processo, e
+         * JavaScript non se ne accorge: questo numero sì, e a ogni apertura
+         * nuova riparte il riepilogo.
+         */
+        @Volatile
+        var aperture = 0
+
         // Quanto aspettare la risposta di JavaScript prima di aprire l'app.
         // Abbastanza per un'app viva, poco abbastanza da non sembrare che il
         // tasto non abbia fatto niente.
@@ -54,9 +73,32 @@ class AssistenteActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // Il servizio della bolla si accende **adesso**, da qui: questa
+        // finestra è davanti, e Android concede il microfono a un servizio
+        // in primo piano solo se parte mentre l'app lo è. Fatto qui, tutto il
+        // resto può succedere dietro, senza mostrare l'app.
+        val puoBolla = Settings.canDrawOverlays(this)
+        // Android crea il servizio un istante dopo averlo chiesto: chiedergli
+        // subito se è acceso direbbe di no. Conta l'esito della richiesta.
+        var bollaPronta = JarvisOverlayService.isRunning()
+        if (puoBolla && !bollaPronta) {
+            try {
+                val servizio = Intent(this, JarvisOverlayService::class.java)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    startForegroundService(servizio)
+                } else {
+                    startService(servizio)
+                }
+                bollaPronta = true
+            } catch (e: Exception) {
+                // Se non parte, si ripiega sull'app visibile, che lo accende.
+            }
+        }
+
         val ascoltatore = JarvisOverlayService.listener
-        if (!JarvisOverlayService.isRunning() || ascoltatore == null) {
-            apriApp()
+        val dietro = puoBolla && bollaPronta
+        if (ascoltatore == null) {
+            apriApp(dietro)
             return
         }
 
@@ -70,7 +112,7 @@ class AssistenteActivity : Activity() {
                     return
                 }
                 if (SystemClock.uptimeMillis() >= scadenza) {
-                    apriApp()
+                    apriApp(dietro)
                     return
                 }
                 principale.postDelayed(this, OGNI)
@@ -83,12 +125,20 @@ class AssistenteActivity : Activity() {
         super.onDestroy()
     }
 
-    private fun apriApp() {
+    /**
+     * dietro: l'app nasce e si rimette subito dietro, perché il servizio
+     * della bolla è già acceso e il microfono è già concesso. Senza il
+     * permesso della bolla invece si apre davanti, com'era: lì l'app spiega
+     * cosa manca.
+     */
+    private fun apriApp(dietro: Boolean) {
         richiestaPendente = true
         try {
             val intent = Intent(this, MainActivity::class.java)
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            if (dietro) intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
             intent.putExtra(EXTRA_ASSISTENTE, true)
+            intent.putExtra(EXTRA_DIETRO, dietro)
             startActivity(intent)
         } catch (e: Exception) {
             richiestaPendente = false

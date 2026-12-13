@@ -378,6 +378,27 @@ Ognuna di queste è costata almeno una build, alcune parecchie:
 
 ### Come si muove l'interfaccia
 
+**Aggiornato a dicembre, per sua richiesta:** il vetro ora resta anche a
+riposo in tre posti — la **barra in fondo** (una capsula sola, con
+sfocatura vera), il **pannello delle impostazioni** (più vetro che
+pannello), la **bolla e la linguetta "Rimuovi"**. Tutto il resto segue
+ancora la regola di prima, qui sotto. Due cose scoperte facendolo:
+
+- **`expo-blur` su Android non sfoca niente** se non gli si chiede
+  `experimentalBlurMethod="dimezisBlurView"`: disegna solo un velo. Il
+  "vetro" dei pannelli finora era un colore. La sfocatura vera funziona
+  dentro la stessa finestra (la barra); dentro una `Modal`, che è un'altra
+  finestra, non è detto — per questo le impostazioni restano col velo e
+  il vetro lo fanno trasparenza e bordo chiaro in alto.
+- **Sopra le altre app il vetro si disegna**, non si calcola: un'app non
+  può leggere quello che disegnano le altre. Bolla e linguetta sono vetro
+  fatto di luce — riflesso in alto, bordo che si accende verso la luce,
+  centro che lascia intravedere. La ricerca su GitHub ("liquid glass")
+  porta a librerie vere — `Kyant0/AndroidLiquidGlass` (solo Compose),
+  `QWEA0/Liquid-Glass-Android` (View, AGSL da Android 13) — ma rifrangono
+  quello che sta **nella stessa finestra**: per le finestre sopra le altre
+  app non servono, e dentro l'app vorrebbero un modulo nativo apposta.
+
 Una regola sola, e tiene insieme tutto il resto: **il vetro vive solo durante
 il movimento.** A riposo ogni cosa è identica a com'era — stessi colori,
 stesse misure, nessun velo residuo — perché è da ferma che si legge, e un
@@ -723,6 +744,20 @@ conversazione perde.
   quale: "Schermata aperta N volte" che non sale dopo la chiusura dalle
   recenti = processo vivo; che sale col riepilogo fermo = errore, scritto lì.
   **Prima si legge quella, poi si corregge.**
+- **Dopo la #37 (dicembre)**: confermati l'assistente digitale con l'app
+  viva (punti 1-5), lo schermo acceso dentro l'app, SMETTI muto, la bolla
+  che non ferma la condivisione. La riga del riepilogo ha detto "schermata
+  aperta 1 volta" dopo la chiusura dalle recenti: **processo vivo**, quindi
+  ora il nativo conta le aperture vere di `MainActivity` e a ogni apertura
+  nuova ripartono conversazione e riepilogo (con la guardia: se la
+  conversazione è già aperta non la si "riapre", che vorrebbe dire
+  chiuderla). L'assistente da spenta **non mostra più l'app**: accende il
+  servizio della bolla mentre la sua finestra trasparente è davanti, poi
+  `MainActivity` nasce e si rimette subito dietro (`moveTaskToBack` in
+  `onCreate`). Bolla e linguetta ridisegnate in vetro (anteprima in
+  `anteprima-bolla.png`). Il modello inventava una schermata di YouTube
+  senza nessuna condivisione accesa: ora il prompt dice che senza immagini
+  non vede niente.
 - **L'assistente digitale** (chiesto da lui: "come gli altri assistenti,
   tenendo premuto il tasto di accensione", e deve accendersi **la bolla**,
   non l'app). Scritto, non ancora in una build. Un'attività trasparente,

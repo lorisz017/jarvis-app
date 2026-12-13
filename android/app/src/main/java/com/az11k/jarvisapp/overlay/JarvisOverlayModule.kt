@@ -16,7 +16,20 @@ import com.facebook.react.modules.core.DeviceEventManagerModule
 class JarvisOverlayModule(private val contesto: ReactApplicationContext) :
     ReactContextBaseJavaModule(contesto), OverlayListener {
 
+    // Chi ascolta la bolla e l'assistente c'è da quando c'è JavaScript, non
+    // solo da quando la bolla è stata accesa una volta: l'assistente deve
+    // poter trovare l'app viva anche a bolla spenta.
+    init {
+        JarvisOverlayService.listener = this
+    }
+
     override fun getName(): String = "JarvisOverlay"
+
+    /** Quante volte l'app è stata aperta davvero (vedi AssistenteActivity). */
+    @ReactMethod
+    fun aperture(promise: Promise) {
+        promise.resolve(AssistenteActivity.aperture.toDouble())
+    }
 
     @ReactMethod
     fun hasPermission(promise: Promise) {
