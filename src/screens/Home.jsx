@@ -75,6 +75,7 @@ import {buildBriefing} from '../services/briefingService';
 import {buildSystemMessage} from '../utils/constants';
 import {styles} from '../styles/mainStyles';
 import * as ImagePicker from 'expo-image-picker';
+import {BlurView} from 'expo-blur';
 
 export default function Home() {
     const lingua = useLingua();
@@ -1423,7 +1424,7 @@ export default function Home() {
             {/* Impostazioni e toggle voce, fissi in alto a destra */}
             {modalita === 'conversazione' ? (
                 <TastoLiquido style={styles.eyeButton} onPress={apriChiudiVista}>
-                    <Text style={styles.settingsButtonText}>
+                    <Text style={styles.tondoIcona}>
                         {vistaAperta && sorgenteVista === 'fotocamera' ? '🚫' : '📷'}
                     </Text>
                 </TastoLiquido>
@@ -1433,18 +1434,18 @@ export default function Home() {
                 si passava dall'occhio, ed erano due passi per una cosa sola. */}
             {modalita === 'conversazione' && isSchermoSupportato() ? (
                 <TastoLiquido style={styles.schermoButton} onPress={apriChiudiSchermo}>
-                    <Text style={styles.settingsButtonText}>
+                    <Text style={styles.tondoIcona}>
                         {vistaAperta && sorgenteVista === 'schermo' ? '🚫' : '📱'}
                     </Text>
                 </TastoLiquido>
             ) : null}
 
             <TastoLiquido style={styles.settingsButton} onPress={() => setIsSettingsVisible(true)}>
-                <Text style={styles.settingsButtonText}>⋮</Text>
+                <Text style={styles.tondoIcona}>⋮</Text>
             </TastoLiquido>
 
             <TastoLiquido style={styles.voiceToggleButton} onPress={toggleVoice}>
-                <Text style={styles.voiceToggleButtonText}>{isVoiceEnabled ? '🔊' : '🔇'}</Text>
+                <Text style={styles.tondoIcona}>{isVoiceEnabled ? '🔊' : '🔇'}</Text>
             </TastoLiquido>
 
             <ScrollView
@@ -1581,6 +1582,18 @@ export default function Home() {
                     </View>
 
                     <View style={[styles.actionRow, {maxWidth: misure.colonna}]}>
+                        {/* Il vetro sta dietro le tre voci senza avvolgerle:
+                            è un fratello assoluto, non un contenitore, così
+                            le pastiglie restano figlie dirette della riga e
+                            il loro flex: 1 continua a valere. */}
+                        <BlurView
+                            intensity={28}
+                            tint="dark"
+                            experimentalBlurMethod="dimezisBlurView"
+                            pointerEvents="none"
+                            style={styles.dockVetro}
+                        />
+                        <View pointerEvents="none" style={styles.dockRiflesso}/>
                         {/* Al posto di VOCE, che sceglieva la voce del telefono:
                             in conversazione non parla mai, quindi la pastiglia
                             apriva un elenco che non cambiava niente. La bolla

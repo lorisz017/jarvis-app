@@ -40,7 +40,9 @@ export const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'flex-start',
-        paddingRight: 108, // lascia spazio ai due pulsanti ancorati in alto a destra
+        // Niente margine a destra: i tondi stanno sopra l'intestazione, non
+        // accanto. Il margine di prima schiacciava il titolo contro
+        // l'orologio, e "J.A.R.V.I.S." andava a capo a metà.
         marginBottom: 18,
     },
     headerTitleBlock: {
@@ -455,11 +457,14 @@ export const styles = StyleSheet.create({
         borderColor: CYAN,
         alignItems: 'center',
         justifyContent: 'center',
+        // Niente elevation: su Android l'ombra di un tondo semitrasparente
+        // si vede attraverso il colore, ed è un ottagono scuro e spostato —
+        // il "quadrato storto" in mezzo al radar. Il bagliore lo fa il
+        // bordo, che è già ciano.
         shadowColor: CYAN,
         shadowOffset: {width: 0, height: 0},
         shadowOpacity: 0.9,
         shadowRadius: 16,
-        elevation: 10,
     },
     radarCoreText: {
         color: CYAN,
@@ -650,13 +655,30 @@ export const styles = StyleSheet.create({
         fontWeight: 'bold',
         lineHeight: 22,
     },
+    // L'icona dentro i quattro tondi in alto. Le emoji hanno ciascuna la sua
+    // altezza e il suo spazio sopra: con una riga alta quanto il tondo,
+    // centrata e senza il margine del carattere, stanno tutte nel mezzo.
+    tondoIcona: {
+        width: 44,
+        height: 44,
+        lineHeight: 44,
+        fontSize: 20,
+        color: CYAN,
+        fontWeight: 'bold',
+        textAlign: 'center',
+        textAlignVertical: 'center',
+        includeFontPadding: false,
+    },
     // Pannello impostazioni a schede
+    // Più vetro che pannello, chiesto da lui: sotto c'è l'app velata, e il
+    // bordo chiaro in alto fa da riflesso.
     settingsSheet: {
         width: '92%',
         maxHeight: '85%',
-        backgroundColor: PANEL,
+        backgroundColor: 'rgba(10, 22, 34, 0.66)',
         borderWidth: 1,
-        borderColor: 'rgba(0, 217, 255, 0.35)',
+        borderColor: 'rgba(200, 244, 255, 0.18)',
+        borderTopColor: 'rgba(255, 255, 255, 0.32)',
         borderRadius: 22,
         padding: 18,
         shadowColor: CYAN,
@@ -911,28 +933,53 @@ export const styles = StyleSheet.create({
     },
     // Riga di pulsanti compatti in fondo, al posto dei vecchi bottoni
     // rettangolari impilati a tutta larghezza
+    // La barra in fondo: una capsula sola di vetro, con dentro le tre voci
+    // — icona sopra, scritta sotto — e quella accesa evidenziata da una
+    // capsula più piccola. Sotto il colore c'è una sfocatura vera.
     actionRow: {
         flexDirection: 'row',
         width: '100%',
         maxWidth: 380,
-        gap: 10,
+        gap: 6,
         marginTop: 16,
+        padding: 6,
+        borderRadius: 999,
+        overflow: 'hidden',
+        backgroundColor: 'rgba(16, 26, 36, 0.55)',
+        borderWidth: 1,
+        borderColor: 'rgba(200, 244, 255, 0.14)',
+    },
+    dockVetro: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+    },
+    // La luce sul bordo alto: è quella che fa sembrare vetro un colore.
+    dockRiflesso: {
+        position: 'absolute',
+        top: 0,
+        left: 28,
+        right: 28,
+        height: 1,
+        backgroundColor: 'rgba(255, 255, 255, 0.22)',
     },
     pillButton: {
         flex: 1,
-        paddingVertical: 12,
-        borderRadius: 24,
+        paddingVertical: 9,
+        borderRadius: 999,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: 'rgba(0, 217, 255, 0.10)',
+        backgroundColor: 'transparent',
         borderWidth: 1,
-        borderColor: 'rgba(0, 217, 255, 0.30)',
+        borderColor: 'transparent',
     },
     // Una pastiglia che è un interruttore acceso: stessa forma, solo più
     // piena, così si capisce a colpo d'occhio senza leggere niente.
     pillButtonAttiva: {
-        backgroundColor: 'rgba(0, 217, 255, 0.24)',
-        borderColor: CYAN,
+        backgroundColor: 'rgba(0, 217, 255, 0.16)',
+        borderColor: 'rgba(0, 217, 255, 0.55)',
     },
     // La casella della memoria: alta abbastanza da scriverci qualche riga
     // senza sentirsi in un campo di ricerca.
@@ -1039,12 +1086,15 @@ export const styles = StyleSheet.create({
         backgroundColor: 'rgba(0, 255, 157, 0.12)',
     },
     pillButtonDanger: {
-        backgroundColor: 'rgba(255, 45, 85, 0.10)',
-        borderColor: 'rgba(255, 45, 85, 0.30)',
+        backgroundColor: 'transparent',
+        borderColor: 'transparent',
     },
     pillButtonIcon: {
-        fontSize: 15,
+        fontSize: 18,
+        lineHeight: 22,
         marginBottom: 3,
+        textAlign: 'center',
+        includeFontPadding: false,
     },
     pillButtonText: {
         color: CYAN,

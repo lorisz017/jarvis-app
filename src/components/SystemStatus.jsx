@@ -29,11 +29,27 @@ export default function SystemStatus() {
         };
 
         read();
+
+        // In tempo reale: Android avvisa quando il livello cambia o quando si
+        // attacca e stacca il caricatore. La lettura ogni minuto resta come
+        // riserva, per i telefoni che gli avvisi li mandano a fatica.
+        const iscrizioni = [];
+        try {
+            iscrizioni.push(Battery.addBatteryLevelListener(({batteryLevel}) => {
+                if (!cancelled && batteryLevel >= 0) setLevel(Math.round(batteryLevel * 100));
+            }));
+            iscrizioni.push(Battery.addBatteryStateListener(({batteryState}) => {
+                if (!cancelled) setIsCharging(batteryState === Battery.BatteryState.CHARGING);
+            }));
+        } catch (error) {
+            console.warn('Avvisi batteria:', error);
+        }
         const interval = setInterval(read, 60000);
 
         return () => {
             cancelled = true;
             clearInterval(interval);
+            iscrizioni.forEach((iscrizione) => iscrizione?.remove?.());
         };
     }, []);
 
