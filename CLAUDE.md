@@ -824,6 +824,15 @@ conversazione perde.
   si limiti ad aprirsi, e se la musica fa interrompere la conversazione da
   sola (il microfono la sente). Se succede, il passo dopo è chiedere il
   focus audio "abbassa gli altri" mentre J.A.R.V.I.S. parla.
+- **`funzionante` = `15cb5cb`**, la **3.6.5 / `versionCode 10`** (15
+  dicembre): è `097723b` — la build privata #42, confermata in tutti e 12 i
+  punti ("sono tutti ad hoc") — più il solo commit che alza la versione nei
+  quattro posti. Confermati: ricerche e congedo dalla bolla, timer attivi
+  con l'app dietro, un saluto solo, Spotify (canzone, artista, solo
+  ricerca, pausa/riprendi/avanti/indietro, dalla bolla) e la musica che non
+  disturba la conversazione. **Release `v3.6.5`** lanciata da
+  `funzionante`; la `v3.5.0` va tolta (release e tag) come chiesto da lui,
+  dopo che la 3.6.5 è online. La prossima release vuole `versionCode 11`.
 - **(Fatto il 13 dicembre)** Il piano che aveva dettato: quando conferma la build
   di questo giro (bolla di vetro, assistente da spenta, riepilogo alla
   riapertura, barra in fondo), si sposta `funzionante` sul commit **da cui è

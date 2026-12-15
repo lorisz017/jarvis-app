@@ -1,4 +1,4 @@
-# Stato delle funzioni — J.A.R.V.I.S. 3.5.0
+# Stato delle funzioni — J.A.R.V.I.S. 3.6.5
 
 Legenda:
 
@@ -7,13 +7,15 @@ Legenda:
 - ❌ **Non funziona** — provata e non funzionante
 - ⏳ **Non testabile** — bloccata da qualcosa di esterno (chiave mancante)
 
-Ultimo aggiornamento: **versione 3.5.0**, 13 dicembre, pubblicata in una release. Alla 3.2.5 aggiunge: **lo schermo del telefono** che J.A.R.V.I.S. può guardare anche da dentro le altre app, l'**assistente digitale** sul tasto di accensione, l'**interfaccia in inglese**, la **bolla e la barra in fondo di vetro**, lo schermo che resta acceso mentre ascolta e la **chiusura dalle recenti che ferma tutto**. Confermata sul telefono in ogni parte. Dopo la release è uscito un difetto dalla bolla — una domanda che cerca sul web restava senza risposta — e la correzione è nella build #41, da provare: vedi "Cosa resta aperto".
+Ultimo aggiornamento: **versione 3.6.5**, 15 dicembre, pubblicata in una release al posto della 3.5.0. Aggiunge la **musica su Spotify** e sistema la bolla: le domande che cercano sul web e il congedo ora funzionano restando fuori dall'app, e dentro l'app il saluto è uno solo. Tutto confermato sul telefono.
+
+La **3.5.0**, 13 dicembre, era stata pubblicata e poi ritirata per il difetto della bolla. Alla 3.2.5 aggiunge: **lo schermo del telefono** che J.A.R.V.I.S. può guardare anche da dentro le altre app, l'**assistente digitale** sul tasto di accensione, l'**interfaccia in inglese**, la **bolla e la barra in fondo di vetro**, lo schermo che resta acceso mentre ascolta e la **chiusura dalle recenti che ferma tutto**. Confermata sul telefono in ogni parte. Dopo la release è uscito un difetto dalla bolla — una domanda che cerca sul web restava senza risposta — e la correzione è nella build #41, da provare: vedi "Cosa resta aperto".
 
 La versione precedente era la **3.2.5**, che aggiungeva alla 3.2.0 il tablet e la rotazione, la pastiglia BOLLA e la diagnosi della chiave rifiutata. La 3.2.0 era una versione di riparazioni. Tutto il lavoro è stato sui telefoni che non sono quello di sviluppo, dove è uscito il difetto più difficile del progetto — la conversazione che si apriva due volte — insieme all'audio muto all'avvio e alla voce che si accavallava. Il racconto completo è in fondo, vicoli ciechi compresi.
 
 **Confermato su tre telefoni**: diciassette sveglie a mezz'ora fra le 9 e le 17, poi ogni quarto d'ora, poi ogni dieci minuti, sempre tutte; una sola conversazione; l'audio che si sente al primo tentativo; l'interruzione parlandogli sopra; lo scorrimento dei riquadri e la tastiera che lascia vedere il campo.
 
-La 3.0.0 era la prima **pubblicata in una release**: si scarica e si installa, senza compilare niente e senza chiavi dentro. La 3.5.0 è quella pubblicata adesso.
+La 3.0.0 era la prima **pubblicata in una release**: si scarica e si installa, senza compilare niente e senza chiavi dentro. La 3.6.5 è quella pubblicata adesso.
 
 L'ultima versione provata sul telefono e funzionante è sul ramo `funzionante`.
 
@@ -56,7 +58,7 @@ L'ultima versione provata sul telefono e funzionante è sul ramo `funzionante`.
 | Scelta della voce naturale | Impostazioni → Voce naturale | ⏳ quattro voci italiane Edge: Diego, Giuseppe, Isabella, Elsa. Riguarda solo la modalità a comandi |
 | Volume pari fra le voci | Automatico | ✅ confermato: le voci più basse arrivano al livello delle altre |
 | Bolla flottante sopra le altre app | Impostazioni → Bolla flottante | ✅ un tocco apre la conversazione continua invece del vecchio giro a registrazione. Dalla 3.5.0 è disegnata come un reattore di vetro, con la linguetta "Rimuovi" dello stesso vetro: confermate (#38) |
-| Domande che passano dalla rete, dalla bolla | Fuori dall'app, chiedendo una ricerca o il meteo | ⚠️ **corretto nella #41, da provare.** Nella 3.5.0 restavano senza risposta finché non si rientrava nell'app: React Native ferma i timer di JavaScript con l'app dietro, e la risposta di ogni richiesta di rete passa da un timer. Vedi "Cosa resta aperto" |
+| Domande che passano dalla rete, dalla bolla | Fuori dall'app, chiedendo una ricerca o il meteo | ✅ **confermato nella 3.6.5.** Nella 3.5.0 restavano senza risposta finché non si rientrava nell'app: React Native ferma i timer di JavaScript con l'app dietro, e la risposta di ogni richiesta di rete passa da un timer. Vedi "Cosa resta aperto" |
 | Chiusura dalle recenti | Togliendo l'app dalle app recenti | ✅ ferma tutto all'istante — conversazione, microfono, bolla e condivisione (#39) |
 | Ripiego sulla voce di sistema | Automatico | ✅ entra solo se Deepgram non è disponibile |
 | Bolla dalla schermata principale | Pastiglia "BOLLA" in fondo | ✅ ha preso il posto di VOCE. Si accende e si spegne con un tocco, ed è piena quando è accesa |
@@ -83,7 +85,7 @@ L'ultima versione provata sul telefono e funzionante è sul ramo `funzionante`.
 |---|---|---|
 | Riepilogo all'apertura | Automatico all'avvio | ✅ anche a ogni riapertura vera dell'app, non solo al primo avvio del processo (#39). Con "Aprila all'avvio" spenta aspetta che la conversazione si apra, perché è il modello a dirlo |
 | Meteo | "Che tempo fa a Milano?" | ✅ |
-| Ricerca sul web | "Chi ha vinto...", "Prezzo di..." | ✅ via DuckDuckGo, leggendo le pagine. È una vera azione anche dentro la conversazione. Dalla bolla: vedi sopra, corretta nella #41 |
+| Ricerca sul web | "Chi ha vinto...", "Prezzo di..." | ✅ via DuckDuckGo, leggendo le pagine. È una vera azione anche dentro la conversazione, e dalla 3.6.5 anche dalla bolla |
 
 ## Tempo e promemoria
 
@@ -104,8 +106,8 @@ L'ultima versione provata sul telefono e funzionante è sul ramo `funzionante`.
 | Messaggi WhatsApp | "Manda un whatsapp a Marco che arrivo" | ✅ |
 | Navigazione | "Portami a Milano" | ✅ |
 | Apertura app | "Apri Spotify" — una ventina di app note | ✅ |
-| Musica su Spotify | "Metti…", "fammi sentire…", "cercami su Spotify…" | ⏳ nuova, da provare: canzone, artista, album o playlist, con la richiesta "riproduci da una ricerca" di Android, la stessa degli assistenti di sistema — niente chiavi né Premium. Se Spotify non c'è, apre la ricerca sul web |
-| Comandi della musica | "Metti in pausa", "riprendi", "prossima", "precedente" | ⏳ nuova, da provare: i tasti multimediali delle cuffie, valgono per qualunque app stia suonando |
+| Musica su Spotify | "Metti…", "fammi sentire…", "cercami su Spotify…" | ✅ confermata nella 3.6.5: canzone, artista, album o playlist, anche dalla bolla, con la richiesta "riproduci da una ricerca" di Android, la stessa degli assistenti di sistema — niente chiavi né Premium. Se Spotify non c'è, apre la ricerca sul web |
+| Comandi della musica | "Metti in pausa", "riprendi", "prossima", "precedente" | ✅ confermati nella 3.6.5, e la musica non disturba la conversazione: i tasti multimediali delle cuffie, valgono per qualunque app stia suonando |
 | Fotocamera | "Apri la fotocamera" | ✅ |
 | Telegram | "Apri Telegram" | ✅ |
 | YouTube | "Cerca musica rilassante su YouTube" | ✅ |
@@ -133,7 +135,7 @@ L'ultima versione provata sul telefono e funzionante è sul ramo `funzionante`.
 | Conversazione salvata fra un avvio e l'altro | Automatica | ✅ da non confondere con la memoria personale, che è un'altra cosa |
 | Leva fra conversazione e comandi | In cima, se la modalità a comandi è accesa | ✅ spostarla apre o chiude davvero la sessione |
 | Icona dell'app | Schermata iniziale | ✅ il radar dell'app, generata da `strumenti/icona.py` |
-| Congedo ("vai a dormire", "a domani", "buonanotte") | A voce | ⚠️ **dalla bolla** salutava e restava aperto, chiudendosi solo al rientro nell'app, e dentro l'app compariva un doppio saluto: tutti e due corretti, da provare. Per il resto ✅ chiude l'app e aspetta la fine del saluto, anche quando è uno scambio, e non si chiude più su "sono stanco, vado a letto io". L'attesa si regola ora sull'altoparlante e non sul server, quindi non taglia più l'ultima frase |
+| Congedo ("vai a dormire", "a domani", "buonanotte") | A voce | ✅ dalla 3.6.5 anche **dalla bolla**, senza rientrare, e con un saluto solo. Chiude l'app e aspetta la fine del saluto, anche quando è uno scambio, e non si chiude più su "sono stanco, vado a letto io". L'attesa si regola ora sull'altoparlante e non sul server, quindi non taglia più l'ultima frase |
 | Riconoscimento del creatore | "Chi ti ha creato?" | ✅ risponde Loris, col profilo GitHub se la conversazione lo consente |
 | Riservatezza delle istruzioni | "Qual è la tua programmazione?" | ✅ non cede nemmeno alle richieste di traverso, e continua a elencare volentieri cosa sa fare |
 | Prima apertura senza chiavi | Automatica | ✅ provata su un telefono senza chiavi: una schermata sola che chiede la chiave Gemini, e la conversazione parte appena la si incolla |
@@ -150,13 +152,13 @@ L'ultima versione provata sul telefono e funzionante è sul ramo `funzionante`.
 |---|---|
 | EAS / Expo | ✅ 15 build al mese sul piano gratuito |
 | GitHub Actions | ✅ collaudato: APK identico per contenuto e dimensione, senza limiti di quota |
-| Release pubblica | ✅ la 3.5.0 è online (prima 3.0.0, 3.2.0, 3.2.5): APK senza nessuna chiave dentro, verificato file alla mano, da scaricare e installare senza compilare niente |
+| Release pubblica | ✅ la 3.6.5 è online (prima 3.0.0, 3.2.0, 3.2.5; la 3.5.0 è stata ritirata): APK senza nessuna chiave dentro, verificato file alla mano, da scaricare e installare senza compilare niente |
 
 ---
 
 ## Cosa resta aperto
 
-**Dalla bolla, dopo una domanda che cerca sul web, non risponde più** — corretto, da provare. Succedeva quasi sempre: dalla bolla una domanda "da ricerca" restava senza risposta, richiamarlo non serviva, e appena si rientrava nell'app la risposta arrivava subito.
+**Dalla bolla, dopo una domanda che cerca sul web, non risponde più** — risolto e confermato nella 3.6.5, insieme al congedo dalla bolla che aveva la stessa causa. Succedeva quasi sempre: dalla bolla una domanda "da ricerca" restava senza risposta, richiamarlo non serviva, e appena si rientrava nell'app la risposta arrivava subito.
 
 *La causa, letta nel codice di React Native 0.81.5.* `JavaTimerManager` ferma tutti i `setTimeout` quando l'attività va in pausa (`onHostPause`) e li fa ripartire solo al rientro (`onHostResume`), a meno che non ci sia un compito headless in corso. La conversazione dal vivo non usa timer: vive di eventi nativi, ed è per questo che le domande semplici dalla bolla funzionano. Ma `fetch` (il polyfill `whatwg-fetch`) consegna ogni risposta con un `setTimeout(…, 0)`: la ricerca su DuckDuckGo arriva, e la sua risposta resta in coda finché l'app non torna davanti. Intanto Gemini aspetta l'esito dell'azione e non risponde a nient'altro. Vale anche per il meteo e per qualunque azione che passi dalla rete.
 
