@@ -183,8 +183,9 @@ export const TOOLS = [
                 'presto" parlano di lui e non chiudono niente. Serve che si rivolga ' +
                 'a te — "puoi andare anche tu", "vai pure", "buonanotte Jarvis". ' +
                 'Nel dubbio non chiudere: chiudere per sbaglio interrompe tutto, non ' +
-                'chiudere costa una frase. Non dire e non scrivere mai il nome di ' +
-                'questo strumento: si usa, non si annuncia.',
+                'chiudere costa una frase. Il saluto si dice **una volta sola**: ' +
+                'o prima di chiamare lo strumento o dopo, mai tutte e due. Non dire e ' +
+                'non scrivere mai il nome di questo strumento: si usa, non si annuncia.',
             parameters: {type: 'object', properties: {}},
         },
     },
@@ -202,6 +203,63 @@ export const TOOLS = [
             name: 'open_telegram',
             description: 'Apre Telegram.',
             parameters: {type: 'object', properties: {}},
+        },
+    },
+    {
+        type: 'function',
+        function: {
+            name: 'play_music',
+            description:
+                'Mette musica su Spotify: una canzone, un artista, un album o una playlist. ' +
+                'Da usare per "metti…", "fammi sentire…", "voglio ascoltare…", "suona…", ' +
+                '"metti qualcosa di…". Se l\'utente chiede solo di **cercare** senza ' +
+                'ascoltare ("cercami su Spotify…"), search_only vale true e Spotify si apre ' +
+                'sui risultati. Quando la musica parte, conferma con poche parole e non ' +
+                'aggiungere altro: sopra la musica non si chiacchiera.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    query: {
+                        type: 'string',
+                        description: 'Cosa cercare: il titolo, il nome dell\'artista, dell\'album o della playlist, o un genere',
+                    },
+                    kind: {
+                        type: 'string',
+                        enum: ['song', 'artist', 'album', 'playlist', 'any'],
+                        description: 'Che cos\'è: una canzone, un artista, un album, una playlist; "any" se non è chiaro o è un genere',
+                    },
+                    artist: {
+                        type: 'string',
+                        description: 'L\'artista della canzone o dell\'album, se detto',
+                    },
+                    search_only: {
+                        type: 'boolean',
+                        description: 'true se vuole solo vedere i risultati, senza far partire niente',
+                    },
+                },
+                required: ['query'],
+            },
+        },
+    },
+    {
+        type: 'function',
+        function: {
+            name: 'control_music',
+            description:
+                'Comanda la musica che sta suonando, su Spotify o qualunque altra app: ' +
+                'pausa ("ferma la musica", "metti in pausa"), riprendi, brano successivo, ' +
+                'brano precedente.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    action: {
+                        type: 'string',
+                        enum: ['pause', 'play', 'next', 'previous'],
+                        description: 'pause, play (riprendi), next (successivo), previous (precedente)',
+                    },
+                },
+                required: ['action'],
+            },
         },
     },
     {
@@ -376,13 +434,28 @@ export async function executeTool(name, args, ctx) {
             // L'esito torna al modello, che può ancora dire la sua ultima
             // frase: la chiusura vera arriva dopo, quando ha finito di parlare.
             await ctx.goToSleep();
-            return 'Vado a riposare, signore. A presto.';
+            // Non è una frase da dire: prima qui c'era un saluto, e il modello,
+            // che aveva già salutato, salutava una seconda volta leggendolo.
+            return 'Congedo avviato: la conversazione si chiude appena finisci di parlare. ' +
+                'Se hai già salutato non dire altro; se non l\'hai ancora fatto, una frase breve.';
         case 'open_camera':
             await ctx.openCamera();
             return 'Apro la fotocamera.';
         case 'open_telegram':
             await ctx.openTelegram();
             return 'Apro Telegram.';
+        case 'play_music': {
+            const strada = await ctx.playMusic(args.query, args.kind, args.artist, args.search_only);
+            if (strada === 'riproduzione') return `Ho chiesto a Spotify di far partire "${args.query}".`;
+            if (strada === 'ricerca') return `Ho aperto Spotify sui risultati per "${args.query}".`;
+            if (strada === 'web') return `Spotify non è installato: ho aperto la ricerca di "${args.query}" sul web.`;
+            return 'Non ho trovato né Spotify né un browser con cui aprirlo.';
+        }
+        case 'control_music': {
+            await ctx.controlMusic(args.action);
+            const detto = {pause: 'musica in pausa', play: 'musica ripresa', next: 'brano successivo', previous: 'brano precedente'};
+            return `Fatto: ${detto[args.action] || args.action}.`;
+        }
         case 'open_youtube':
             await ctx.openYoutube(args.query);
             return args.query ? `Apro YouTube per la ricerca: ${args.query}.` : 'Apro YouTube.';

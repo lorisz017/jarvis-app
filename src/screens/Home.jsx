@@ -78,6 +78,7 @@ import {
     setOverlayState,
     setSchermoSempreAcceso,
     setTimerSvegli,
+    attesa,
     setBollaVoluta,
     setOverlayVisible,
     showOverlay,
@@ -946,6 +947,9 @@ export default function Home() {
     // si aspetta che abbia finito di parlare — non un tempo fisso, che sarebbe
     // un tiro a indovinare, ma la fine vera, con un limite oltre il quale non
     // si aspetta comunque.
+    // Le attese passano da `attesa`, non da `setTimeout`: dalla bolla l'app
+    // è dietro, React Native ferma i timer, e il congedo restava sospeso —
+    // salutava e restava lì, e si chiudeva solo rientrando nell'app.
     const congedo = async () => {
         const sessione = sessioneLiveRef.current;
         // Il tetto è generoso perché un congedo può essere uno scambio, non
@@ -957,7 +961,7 @@ export default function Home() {
         // troverebbe che non ha ancora iniziato, chiudendo l'app in silenzio.
         const inizio = Date.now() + 3500;
         while (sessione && !sessione.staParlando && Date.now() < inizio) {
-            await new Promise((r) => setTimeout(r, 120));
+            await attesa(120);
         }
 
         // Poi si aspetta il **silenzio**, non la prima pausa. Un congedo non è
@@ -975,15 +979,15 @@ export default function Home() {
             } else if (Date.now() - ultimaVoce > QUIETE) {
                 break;
             }
-            await new Promise((r) => setTimeout(r, 150));
+            await attesa(150);
         }
 
         // Un soffio dopo l'ultima sillaba: uscire nell'istante esatto in cui
         // tace taglia la coda della parola.
-        await new Promise((r) => setTimeout(r, 400));
+        await attesa(400);
         // Anche a voce spenta o in modalità a comandi, un momento perché
         // l'ultima frase si veda a schermo prima che sparisca tutto.
-        if (!sessione) await new Promise((r) => setTimeout(r, 1200));
+        if (!sessione) await attesa(1200);
 
         // Andare a dormire vuol dire smettere di ascoltare: la conversazione
         // si chiude anche se la bolla è accesa, e la bolla resta lì come il

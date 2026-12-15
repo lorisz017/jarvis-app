@@ -86,6 +86,29 @@ export function setSchermoSempreAcceso(acceso) {
     }
 }
 
+// Un'attesa che funziona anche con l'app dietro: la risolve Android, non un
+// timer di JavaScript, che React Native ferma appena si esce dall'app.
+export function attesa(ms) {
+    const conTimer = () => new Promise((r) => setTimeout(r, ms));
+    if (!modulo?.aspetta) return conTimer();
+    return modulo.aspetta(ms).catch(conTimer);
+}
+
+// Spotify: fa partire una canzone, un artista, un album o una playlist, o
+// apre soltanto la ricerca. Restituisce la strada che ha funzionato:
+// "riproduzione", "ricerca", "web" (Spotify non installato).
+export async function riproduciMusica(cosa, tipo = 'any', artista = '', soloCerca = false) {
+    if (!modulo?.riproduciMusica) throw new Error('disponibile solo su Android');
+    return modulo.riproduciMusica(String(cosa), String(tipo || 'any'), String(artista || ''), Boolean(soloCerca));
+}
+
+// Pausa, riprendi, avanti, indietro, su qualunque app stia suonando.
+export async function tastoMusica(azione) {
+    if (!modulo?.tastoMusica) throw new Error('disponibile solo su Android');
+    const ok = await modulo.tastoMusica(String(azione));
+    if (!ok) throw new Error(`comando "${azione}" sconosciuto`);
+}
+
 // I timer di JavaScript vivi anche con l'app dietro, finché la conversazione
 // è aperta. Senza, React Native li ferma all'uscita dall'app, e con loro ogni
 // `fetch`: dalla bolla una ricerca restava appesa fino al rientro.

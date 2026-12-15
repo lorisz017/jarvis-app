@@ -267,6 +267,38 @@ class JarvisOverlayModule(private val contesto: ReactApplicationContext) :
         }
     }
 
+    /**
+     * Un'attesa che non passa dai timer di JavaScript. Con l'app dietro
+     * React Native li ferma, e il congedo dalla bolla — che aspetta la fine
+     * del saluto prima di chiudere — restava fermo lì finché non si rientrava
+     * nell'app, e solo allora si chiudeva. La promessa la risolve Android.
+     */
+    @ReactMethod
+    fun aspetta(millisecondi: Double, promise: Promise) {
+        android.os.Handler(android.os.Looper.getMainLooper())
+            .postDelayed({ promise.resolve(null) }, millisecondi.toLong().coerceAtLeast(0))
+    }
+
+    /** Musica su Spotify (vedi Musica.kt): dice quale strada ha funzionato. */
+    @ReactMethod
+    fun riproduciMusica(cosa: String, tipo: String, artista: String, soloCerca: Boolean, promise: Promise) {
+        try {
+            promise.resolve(Musica.riproduci(contesto, cosa, tipo, artista, soloCerca))
+        } catch (e: Exception) {
+            promise.reject("musica", e.message ?: e.javaClass.simpleName)
+        }
+    }
+
+    /** Pausa, riprendi, avanti, indietro: i tasti multimediali delle cuffie. */
+    @ReactMethod
+    fun tastoMusica(azione: String, promise: Promise) {
+        try {
+            promise.resolve(Musica.tasto(contesto, azione))
+        } catch (e: Exception) {
+            promise.reject("musica", e.message ?: e.javaClass.simpleName)
+        }
+    }
+
     /** Per la riga di diagnosi: "attivi", "spenti", o l'errore. */
     @ReactMethod
     fun statoTimerSvegli(promise: Promise) {

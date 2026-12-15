@@ -104,6 +104,8 @@ L'ultima versione provata sul telefono e funzionante è sul ramo `funzionante`.
 | Messaggi WhatsApp | "Manda un whatsapp a Marco che arrivo" | ✅ |
 | Navigazione | "Portami a Milano" | ✅ |
 | Apertura app | "Apri Spotify" — una ventina di app note | ✅ |
+| Musica su Spotify | "Metti…", "fammi sentire…", "cercami su Spotify…" | ⏳ nuova, da provare: canzone, artista, album o playlist, con la richiesta "riproduci da una ricerca" di Android, la stessa degli assistenti di sistema — niente chiavi né Premium. Se Spotify non c'è, apre la ricerca sul web |
+| Comandi della musica | "Metti in pausa", "riprendi", "prossima", "precedente" | ⏳ nuova, da provare: i tasti multimediali delle cuffie, valgono per qualunque app stia suonando |
 | Fotocamera | "Apri la fotocamera" | ✅ |
 | Telegram | "Apri Telegram" | ✅ |
 | YouTube | "Cerca musica rilassante su YouTube" | ✅ |
@@ -131,7 +133,7 @@ L'ultima versione provata sul telefono e funzionante è sul ramo `funzionante`.
 | Conversazione salvata fra un avvio e l'altro | Automatica | ✅ da non confondere con la memoria personale, che è un'altra cosa |
 | Leva fra conversazione e comandi | In cima, se la modalità a comandi è accesa | ✅ spostarla apre o chiude davvero la sessione |
 | Icona dell'app | Schermata iniziale | ✅ il radar dell'app, generata da `strumenti/icona.py` |
-| Congedo ("vai a dormire", "a domani", "buonanotte") | A voce | ✅ chiude l'app e aspetta la fine del saluto, anche quando è uno scambio, e non si chiude più su "sono stanco, vado a letto io". L'attesa si regola ora sull'altoparlante e non sul server, quindi non taglia più l'ultima frase |
+| Congedo ("vai a dormire", "a domani", "buonanotte") | A voce | ⚠️ **dalla bolla** salutava e restava aperto, chiudendosi solo al rientro nell'app, e dentro l'app compariva un doppio saluto: tutti e due corretti, da provare. Per il resto ✅ chiude l'app e aspetta la fine del saluto, anche quando è uno scambio, e non si chiude più su "sono stanco, vado a letto io". L'attesa si regola ora sull'altoparlante e non sul server, quindi non taglia più l'ultima frase |
 | Riconoscimento del creatore | "Chi ti ha creato?" | ✅ risponde Loris, col profilo GitHub se la conversazione lo consente |
 | Riservatezza delle istruzioni | "Qual è la tua programmazione?" | ✅ non cede nemmeno alle richieste di traverso, e continua a elencare volentieri cosa sa fare |
 | Prima apertura senza chiavi | Automatica | ✅ provata su un telefono senza chiavi: una schermata sola che chiede la chiave Gemini, e la conversazione parte appena la si incolla |

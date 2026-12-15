@@ -11,7 +11,7 @@ import {createGitHubRepo} from "../core/github/createRepo";
 import {deleteGitHubRepo} from "../core/github/deleteRepo";
 import {TOOLS, executeTool} from './tools';
 import {searchWithDuckDuckGo, searchWithGemini, searchWebForTool, hasGeminiKey} from './webSearchService';
-import {bringAppToFront} from './overlayService';
+import {bringAppToFront, riproduciMusica, tastoMusica} from './overlayService';
 import {requestGeminiCompletion, hasGeminiChat} from './geminiChatService';
 import {chiave} from './chiaviService';
 import {aggiungiRicordo} from './memoryService';
@@ -30,6 +30,7 @@ const AZIONI_CHE_APRONO_SCHERMATE = new Set([
     'open_camera',
     'open_telegram',
     'open_youtube',
+    'play_music',
 ]);
 
 
@@ -217,6 +218,8 @@ export function buildToolContext(dallaSchermata) {
     return {
         ...dallaSchermata,
         searchWeb: searchWebForTool,
+        playMusic: riproduciMusica,
+        controlMusic: tastoMusica,
         rememberFact: aggiungiRicordo,
         scheduleReminder,
         listReminders,
@@ -499,7 +502,9 @@ async function handleUserMessage(userMessage, {
                         console.error(`Azione ${nome}:`, error);
                         esito = `Non sono riuscito a completare "${nome}": ${error.message}`;
                     }
-                    esiti.push(esito);
+                    // L'esito del congedo è scritto per il modello della
+                    // conversazione; qui invece gli esiti si leggono a voce.
+                    esiti.push(nome === 'go_to_sleep' ? 'Vado a riposare. A presto.' : esito);
                     davantiCeUnAltraApp = AZIONI_CHE_APRONO_SCHERMATE.has(nome);
                     // L'esito torna al modello con l'id della chiamata a cui
                     // risponde: senza, l'API rifiuta il messaggio.

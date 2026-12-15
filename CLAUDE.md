@@ -245,7 +245,7 @@ Quella riga adesso dice quattro cose, e ognuna si è guadagnata il posto:
 | `src/components/Avviso.jsx` | L'avviso che si toglie toccando fuori |
 | `src/components/ResponseBox.jsx` | L'ultima risposta: scorre, si seleziona, si copia col doppio tocco |
 | `src/components/ActivityLog.jsx` | Il registro: segue la conversazione, si ferma se si risale |
-| `src/services/tools.jsx` | Le 21 azioni: schema per il modello ed esecuzione |
+| `src/services/tools.jsx` | Le 23 azioni: schema per il modello ed esecuzione |
 | `src/services/ttsService.jsx` | La catena della voce e il pareggiamento del volume |
 | `src/services/edgeTtsService.jsx` | La voce di Edge |
 | `src/services/webSearchService.jsx` | Ricerca via DuckDuckGo, con lettura delle pagine |
@@ -807,6 +807,23 @@ conversazione perde.
   posto, lanciata da `funzionante` spostato sul commit della build che
   conferma. Stessa versione 3.5.0 / `versionCode 9` salvo che chieda di
   alzarla: Android installa sopra lo stesso `versionCode` senza problemi.
+- **15 dicembre, su `main`, non ancora in una build**: (1) **il congedo
+  dalla bolla** salutava e restava lì, e si chiudeva solo rientrando
+  nell'app — le sue attese erano `setTimeout`, fermi con l'app dietro; ora
+  passano da `attesa()`, una promessa risolta dal nativo (`aspetta` in
+  `JarvisOverlayModule.kt`), che non dipende dai timer. (2) **Due saluti
+  dentro l'app**: l'esito di `go_to_sleep` era una frase di commiato, finiva
+  nel registro come risposta e il modello lo ripeteva; ora l'esito è
+  un'istruzione per il modello e non si scrive nel registro (la modalità a
+  comandi continua a dire "Vado a riposare"). (3) **Spotify**, chiesto da
+  lui: `play_music` usa `MEDIA_PLAY_FROM_SEARCH` verso `com.spotify.music`
+  — la richiesta degli assistenti di sistema, niente chiavi né Premium —
+  con ripiego su `spotify:search:` e poi sul web; `control_music` manda i
+  tasti multimediali (pausa, riprendi, avanti, indietro). In `Musica.kt`.
+  **Da verificare sul telefono** che Spotify faccia partire il brano e non
+  si limiti ad aprirsi, e se la musica fa interrompere la conversazione da
+  sola (il microfono la sente). Se succede, il passo dopo è chiedere il
+  focus audio "abbassa gli altri" mentre J.A.R.V.I.S. parla.
 - **(Fatto il 13 dicembre)** Il piano che aveva dettato: quando conferma la build
   di questo giro (bolla di vetro, assistente da spenta, riepilogo alla
   riapertura, barra in fondo), si sposta `funzionante` sul commit **da cui è

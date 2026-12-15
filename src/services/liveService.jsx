@@ -62,6 +62,9 @@ const VOCE = 'Charon';
 // Con 0,06 un parlato pacato non sarebbe bastato a interrompere, e non
 // interrompere è il difetto peggiore dei due.
 const SOGLIA_VOCE = 0.04;
+
+// Azioni il cui esito è per il modello, non per chi guarda il registro.
+const AZIONI_SENZA_RIGA = new Set(['go_to_sleep']);
 const PEZZI_CONSECUTIVI = 2;
 
 // Quanti byte al secondo escono dall'altoparlante: 24 kHz a 16 bit.
@@ -635,7 +638,9 @@ export class LiveSession {
                 }
                 conteggi.ultimaAzioneDurata = Math.max(1, Date.now() - inizio);
 
-                this.onTesto({chi: 'azione', testo: esito});
+                // Il congedo non si scrive nel registro: il saluto lo dice il
+                // modello, e l'esito accanto sembrava una seconda risposta.
+                if (!AZIONI_SENZA_RIGA.has(chiamata.name)) this.onTesto({chi: 'azione', testo: esito});
                 risposte.push({
                     id: chiamata.id,
                     name: chiamata.name,
