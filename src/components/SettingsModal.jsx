@@ -12,7 +12,7 @@ import {statoChiavi, setChiave} from '../services/chiaviService';
 import {statisticheLive, diagnosticaAudio} from '../services/liveService';
 import {statoTimerSvegli} from '../services/overlayService';
 
-const APP_VERSION = '3.5.0';
+const APP_VERSION = '3.6.5';
 const GITHUB_PROFILE = 'https://github.com/lorisz017';
 const GITHUB_REPO = 'https://github.com/lorisz017/jarvis-app';
 const INSPIRATION_REPO = 'https://github.com/FatihMakes/Mark-LIII';
