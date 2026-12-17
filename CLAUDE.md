@@ -836,6 +836,18 @@ conversazione perde.
   release non è permesso** (HTTP 403 "not permitted for this session
   type"): gli è stato detto come farlo dal browser. La prossima release
   vuole `versionCode 11`.
+- **DA FARE, chiesto da lui il 17 dicembre ("tieni conto che questo è da
+  fare")**: il **calendario completo**. Oggi sa solo aggiungere
+  (`create_calendar_event`) e legge gli impegni di oggi solo per il
+  riepilogo. Servono tre azioni, tutte JavaScript con `expo-calendar`
+  (`getEventsAsync`, `updateEventAsync`, `deleteEventAsync`; i permessi
+  `READ_CALENDAR`/`WRITE_CALENDAR` ci sono già): **guardare** un giorno o un
+  intervallo ("cosa ho domani?"), **spostare/modificare** cercando l'evento
+  per nome e giorno, **eliminare** dicendo prima quale evento ha trovato e
+  aspettando il sì (se ce n'è più d'uno, chiede quale). Casi da gestire:
+  calendari di sola lettura (festività, condivisi) → dirlo; eventi
+  ricorrenti → chiedere se solo quello o tutta la serie; gli eventi di
+  Google si cancellano anche su Google.
 - **(Fatto il 13 dicembre)** Il piano che aveva dettato: quando conferma la build
   di questo giro (bolla di vetro, assistente da spenta, riepilogo alla
   riapertura, barra in fondo), si sposta `funzionante` sul commit **da cui è
