@@ -867,6 +867,20 @@ conversazione perde.
   smette di ascoltare e toglie la bolla come il trascinamento su Rimuovi;
   dentro l'app spegne solo l'interruttore e la conversazione continua.
   "Vai a dormire" resta com'era: smette di ascoltare e lascia la bolla.
+- **`funzionante` = `55321b4`**, la build privata #43 (17 dicembre, ancora
+  3.6.5 / `versionCode 10`). Confermati: "chiudi la bolla" da fuori e da
+  dentro (da dentro spegne la bolla, e a lui va bene così), "vai a dormire",
+  notifica adesso e a un minuto preciso, elenco e annullamento, guardare il
+  calendario, la conferma e la domanda "solo questa volta o tutta la serie",
+  il rifiuto di spostare una serie, la ripresa della conversazione e il
+  giro normale invariato, il resto della 3.6.5. **Da provare**: la notifica
+  ripetuta, spostare e cancellare un evento **non** ripetuto.
+  **Aperto**: un evento ripetuto cancellato risultava sparito per l'app
+  (non lo elencava più) ma restava in Google Calendar e nel calendario
+  Xiaomi. Non si è corretto niente: dopo la #43, su `main`, una riga in Info
+  dice in che calendario e account stava, come è stato cancellato (solo
+  questa volta / tutta la serie) e se dopo era sparito dal telefono — per
+  capire se si ferma nell'app o nella sincronizzazione dell'account.
 - **(Era da fare, ora fatto)** Il **calendario completo**. Oggi sa solo aggiungere
   (`create_calendar_event`) e legge gli impegni di oggi solo per il
   riepilogo. Servono tre azioni, tutte JavaScript con `expo-calendar`

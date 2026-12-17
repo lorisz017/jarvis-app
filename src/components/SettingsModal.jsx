@@ -11,6 +11,7 @@ import {statoMemoria} from '../services/memoryService';
 import {statoChiavi, setChiave} from '../services/chiaviService';
 import {statisticheLive, diagnosticaAudio} from '../services/liveService';
 import {statoTimerSvegli} from '../services/overlayService';
+import {statoCalendario} from '../services/deviceActions';
 
 const APP_VERSION = '3.6.5';
 const GITHUB_PROFILE = 'https://github.com/lorisz017';
@@ -146,6 +147,23 @@ function ripreseInInfo(voce) {
     return scegli(
         `Connessione ripresa dopo una caduta: ${voce.riprese || 0} volte${ora ? `, l'ultima alle ${ora}` : ''}; non riuscita: ${voce.ripreseFallite || 0}.`,
         `Connection resumed after a drop: ${voce.riprese || 0} times${ora ? `, the last at ${ora}` : ''}; failed: ${voce.ripreseFallite || 0}.`
+    );
+}
+
+// L'ultima cancellazione dal calendario: dove stava l'evento, come è stato
+// cancellato, e se dopo era sparito dal calendario del telefono.
+function calendarioInInfo() {
+    const c = statoCalendario();
+    if (!c) return scegli('Nessun evento cancellato da quando l\'app è aperta.', 'No event deleted since the app opened.');
+    const ora = new Date(c.alle).toLocaleTimeString(localeData(), {hour: '2-digit', minute: '2-digit'});
+    const esito = c.rimasto === null
+        ? scegli('verifica non riuscita', 'check failed')
+        : c.rimasto
+            ? scegli('ancora presente nel telefono', 'still on the phone')
+            : scegli('sparito dal telefono', 'gone from the phone');
+    return scegli(
+        `Ultima cancellazione alle ${ora}: "${c.titolo}" dal calendario "${c.calendario}" (account ${c.account}${c.sincronizzato === false ? ', non sincronizzato' : ''}), ${c.modo}, ${esito}.`,
+        `Last deletion at ${ora}: "${c.titolo}" from calendar "${c.calendario}" (account ${c.account}${c.sincronizzato === false ? ', not synced' : ''}), ${c.modo}, ${esito}.`
     );
 }
 
@@ -652,6 +670,7 @@ export default function SettingsModal({
                                             riepilogoInInfo(voce),
                                             azioneInInfo(voce),
                                             ripreseInInfo(voce),
+                                            calendarioInInfo(),
                                             voce.ultimaChiusura
                                                 ? scegli(
                                                     `Chiusure non volute: ${voce.chiusureNonVolute}. L'ultima: ${voce.ultimaChiusura}`,

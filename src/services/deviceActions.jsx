@@ -330,6 +330,24 @@ async function unEventoSolo(titolo, parola) {
 
 const ripetuto = (e) => Boolean(e.recurrenceRule || e.originalId);
 
+// L'ultima cancellazione, per Impostazioni → Info. Al primo collaudo un
+// evento ripetuto risultava cancellato per l'app ma restava in Google
+// Calendar e nel calendario Xiaomi: questa riga dice in che calendario e
+// di che account stava, come è stato cancellato, e se dopo era davvero
+// sparito dal calendario del telefono — cioè se si è fermato qui o dopo,
+// nella sincronizzazione dell'account.
+let ultimaCancellazione = null;
+export const statoCalendario = () => ultimaCancellazione;
+
+async function ancoraLi(evento) {
+    const giornoEvento = new Date(evento.startDate);
+    giornoEvento.setHours(0, 0, 0, 0);
+    const fine = new Date(giornoEvento);
+    fine.setDate(fine.getDate() + 1);
+    const dopo = await eventiFra(giornoEvento, fine);
+    return dopo.some((e) => e.id === evento.id && e.startDate === evento.startDate);
+}
+
 /**
  * Elimina un evento. Senza `confermato` non cancella niente: dice cosa ha
  * trovato, perché il modello chieda il sì. Gli eventi che si ripetono
@@ -347,16 +365,42 @@ export async function eliminaEvento(titolo, parola, {confermato = false, tuttaLa
             'Chiedi all\'utente di confermare la cancellazione, e solo se dice sì richiama con confirmed: true.';
     }
 
+    let modo;
     if (ripetuto(evento) && tuttaLaSerie) {
         // Tutta la serie: l'evento da cui nascono le ripetizioni.
+        modo = 'tutta la serie';
         await Calendar.deleteEventAsync(evento.originalId || evento.id);
     } else if (evento.recurrenceRule) {
         // Una volta sola di una serie: Android la segna come annullata.
+        modo = 'solo questa volta';
         await Calendar.deleteEventAsync(evento.id, {instanceStartDate: new Date(evento.startDate)});
     } else {
+        modo = 'evento singolo';
         await Calendar.deleteEventAsync(evento.id);
     }
-    return `Cancellato ${descrivi(evento)}${ripetuto(evento) && tuttaLaSerie ? ', con tutta la serie' : ''}.`;
+
+    let rimasto = null;
+    try {
+        rimasto = await ancoraLi(evento);
+    } catch (error) {
+        // La verifica è un di più: se non riesce, la cancellazione resta fatta.
+    }
+    const fonte = evento.calendario?.source || {};
+    ultimaCancellazione = {
+        titolo: evento.title || '',
+        calendario: evento.calendario?.title || '',
+        account: fonte.isLocalAccount ? 'solo sul telefono' : (fonte.type || 'sconosciuto'),
+        sincronizzato: evento.calendario?.isSynced,
+        modo,
+        rimasto,
+        alle: Date.now(),
+    };
+
+    if (rimasto) {
+        return `Ho chiesto di cancellare ${descrivi(evento)}, ma risulta ancora nel calendario del telefono: dillo all'utente, senza dire che è fatto.`;
+    }
+    return `Cancellato ${descrivi(evento)}${ripetuto(evento) && tuttaLaSerie ? ', con tutta la serie' : ''}.` +
+        (fonte.isLocalAccount ? '' : ' Negli altri dispositivi sparisce quando il calendario dell\'account si sincronizza.');
 }
 
 /**

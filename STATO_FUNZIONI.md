@@ -59,7 +59,7 @@ L'ultima versione provata sul telefono e funzionante è sul ramo `funzionante`.
 | Volume pari fra le voci | Automatico | ✅ confermato: le voci più basse arrivano al livello delle altre |
 | Bolla flottante sopra le altre app | Impostazioni → Bolla flottante | ✅ un tocco apre la conversazione continua invece del vecchio giro a registrazione. Dalla 3.5.0 è disegnata come un reattore di vetro, con la linguetta "Rimuovi" dello stesso vetro: confermate (#38) |
 | Domande che passano dalla rete, dalla bolla | Fuori dall'app, chiedendo una ricerca o il meteo | ✅ **confermato nella 3.6.5.** Nella 3.5.0 restavano senza risposta finché non si rientrava nell'app: React Native ferma i timer di JavaScript con l'app dietro, e la risposta di ogni richiesta di rete passa da un timer. Vedi "Cosa resta aperto" |
-| "Chiudi la bolla" | A voce | ⏳ nuova, da provare: fuori dall'app saluta, smette di ascoltare e toglie la bolla; dentro l'app spegne solo la bolla. "Vai a dormire" invece la lascia |
+| "Chiudi la bolla" | A voce | ✅ confermato: fuori dall'app saluta, smette di ascoltare e toglie la bolla; dentro l'app spegne solo la bolla. "Vai a dormire" invece la lascia |
 | Chiusura dalle recenti | Togliendo l'app dalle app recenti | ✅ ferma tutto all'istante — conversazione, microfono, bolla e condivisione (#39) |
 | Ripiego sulla voce di sistema | Automatico | ✅ entra solo se Deepgram non è disponibile |
 | Bolla dalla schermata principale | Pastiglia "BOLLA" in fondo | ✅ ha preso il posto di VOCE. Si accende e si spegne con un tocco, ed è piena quando è accesa |
@@ -95,13 +95,13 @@ L'ultima versione provata sul telefono e funzionante è sul ramo `funzionante`.
 | Sveglia | "Svegliami alle 7 e 30" | ✅ all'ora richiesta |
 | Timer | "Timer di 10 minuti" | ✅ |
 | Promemoria | "Ricordami tra 20 minuti di..." | ✅ |
-| Notifiche a un orario e ripetute | "Domani alle 16:50 mandami una notifica…", "ogni mattina alle 8…", "dal lunedì al venerdì…", "mandamene una adesso" | ⏳ nuova, da provare: il testo lo scrive lui nel suo stile formale. Arrivano al minuto grazie alle sveglie esatte di Android |
+| Notifiche a un orario e ripetute | "Domani alle 16:50 mandami una notifica…", "ogni mattina alle 8…", "dal lunedì al venerdì…", "mandamene una adesso" | ✅ adesso e a un minuto preciso confermati; ⏳ la ripetuta da provare: il testo lo scrive lui nel suo stile formale. Arrivano al minuto grazie alle sveglie esatte di Android |
 | Elenco promemoria | "Che promemoria ho?" | ✅ |
 | Annullare i promemoria | "Cancella i promemoria", "annulla la notifica della palestra" | ✅ tutti; ⏳ per parola, nuova |
 | Evento in calendario | "Appuntamento domani alle 15 dal dentista" | ✅ |
-| Guardare il calendario | "Cosa ho domani?", "ho impegni questa settimana?" | ⏳ nuova, da provare. Prima non poteva guardarlo: rischiava di inventare |
+| Guardare il calendario | "Cosa ho domani?", "ho impegni questa settimana?" | ✅ confermato |
 | Spostare o rinominare un evento | "Sposta il dentista alle 17" | ⏳ nuova, da provare: dice cosa ha trovato e aspetta il sì. Gli eventi che si ripetono si rinominano ma non si spostano da qui |
-| Cancellare un evento | "Cancella il dentista di domani" | ⏳ nuova, da provare: con conferma; per una serie chiede se solo quella volta o tutta. I calendari di sola lettura (festività) non si toccano |
+| Cancellare un evento | "Cancella il dentista di domani" | ⚠️ chiede conferma e, per una serie, se solo quella volta o tutta (confermato). Al primo collaudo un evento ripetuto è sparito per l'app ma è **rimasto in Google Calendar e nel calendario Xiaomi**: causa da capire, Info ora dice dove stava e se è sparito dal telefono. L'evento singolo è ancora da provare |
 
 ## Telefono e app
 
