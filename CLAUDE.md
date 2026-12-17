@@ -67,6 +67,13 @@ Due debiti d'origine, entrambi nei crediti e da tenere così:
   si combina con MIT) sta in fondo, sotto Licenza, non accanto al
   ringraziamento.
 
+  **Al 17 dicembre** il suo profilo ha 8 repository, tutti assistenti in
+  Python; il più avanzato è **`Mark-LVIII`** (aggiornato il 5 dicembre,
+  2.650 stelle), e l'indirizzo `Mark-LIII` dei crediti porta alla stessa
+  pagina: è lo stesso repository, rinominato man mano che cresceva. Usa lo
+  stesso modello Live nostro (`gemini-3.1-flash-live-preview`). Licenza
+  sempre CC BY-NC: **le idee si leggono, il codice non si copia**.
+
 È anche la migliore documentazione che abbiamo: quando qualcosa non funziona
 qui e lì funziona, **conviene leggere come lo fa lui**. È già successo due
 volte, e tutte e due le volte ha risolto.
