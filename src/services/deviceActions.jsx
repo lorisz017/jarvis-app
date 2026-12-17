@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import * as Calendar from 'expo-calendar';
 import * as IntentLauncher from 'expo-intent-launcher';
+import {attesa} from './overlayService';
 
 // ============================================================
 // SVEGLIA E TIMER NATIVI
@@ -393,8 +394,20 @@ export async function eliminaEvento(titolo, parola, {confermato = false, tuttaLa
         sincronizzato: evento.calendario?.isSynced,
         modo,
         rimasto,
+        // Dopo un minuto e mezzo si riguarda: se è ricomparso, il telefono
+        // l'aveva tolto ma la sincronizzazione di Google l'ha rimesso.
+        ricomparso: null,
         alle: Date.now(),
     };
+    const questa = ultimaCancellazione;
+    if (rimasto === false) {
+        attesa(90000)
+            .then(() => ancoraLi(evento))
+            .then((di_nuovo) => {
+                if (ultimaCancellazione === questa) questa.ricomparso = di_nuovo;
+            })
+            .catch(() => {});
+    }
 
     if (rimasto) {
         return `Ho chiesto di cancellare ${descrivi(evento)}, ma risulta ancora nel calendario del telefono: dillo all'utente, senza dire che è fatto.`;

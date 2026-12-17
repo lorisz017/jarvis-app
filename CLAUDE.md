@@ -881,6 +881,13 @@ conversazione perde.
   dice in che calendario e account stava, come è stato cancellato (solo
   questa volta / tutta la serie) e se dopo era sparito dal telefono — per
   capire se si ferma nell'app o nella sincronizzazione dell'account.
+  Lui ha poi detto: era **tutta la serie**, e l'evento sta nel suo
+  **account Google**. Per l'app era sparito, quindi la cancellazione nel
+  telefono c'è stata: il sospetto è la sincronizzazione (Google che la
+  rifiuta e la rimette, per esempio se non è lui l'organizzatore, o che non
+  è ancora passata). La riga ora riguarda l'evento dopo un minuto e mezzo:
+  "ricomparso" = la sincronizzazione l'ha rimesso; "ancora sparito" con
+  Google che lo mostra = la cancellazione non è mai arrivata a Google.
 - **(Era da fare, ora fatto)** Il **calendario completo**. Oggi sa solo aggiungere
   (`create_calendar_event`) e legge gli impegni di oggi solo per il
   riepilogo. Servono tre azioni, tutte JavaScript con `expo-calendar`

@@ -160,7 +160,11 @@ function calendarioInInfo() {
         ? scegli('verifica non riuscita', 'check failed')
         : c.rimasto
             ? scegli('ancora presente nel telefono', 'still on the phone')
-            : scegli('sparito dal telefono', 'gone from the phone');
+            : c.ricomparso === true
+                ? scegli('sparito dal telefono ma ricomparso dopo un minuto e mezzo', 'gone from the phone but back after a minute and a half')
+                : c.ricomparso === false
+                    ? scegli('sparito dal telefono, e ancora sparito dopo un minuto e mezzo', 'gone from the phone, and still gone after a minute and a half')
+                    : scegli('sparito dal telefono (ricontrollo dopo un minuto e mezzo)', 'gone from the phone (rechecking after a minute and a half)');
     return scegli(
         `Ultima cancellazione alle ${ora}: "${c.titolo}" dal calendario "${c.calendario}" (account ${c.account}${c.sincronizzato === false ? ', non sincronizzato' : ''}), ${c.modo}, ${esito}.`,
         `Last deletion at ${ora}: "${c.titolo}" from calendar "${c.calendario}" (account ${c.account}${c.sincronizzato === false ? ', not synced' : ''}), ${c.modo}, ${esito}.`
