@@ -252,7 +252,7 @@ Quella riga adesso dice quattro cose, e ognuna si è guadagnata il posto:
 | `src/components/Avviso.jsx` | L'avviso che si toglie toccando fuori |
 | `src/components/ResponseBox.jsx` | L'ultima risposta: scorre, si seleziona, si copia col doppio tocco |
 | `src/components/ActivityLog.jsx` | Il registro: segue la conversazione, si ferma se si risale |
-| `src/services/tools.jsx` | Le 26 azioni: schema per il modello ed esecuzione |
+| `src/services/tools.jsx` | Le 27 azioni: schema per il modello ed esecuzione |
 | `src/services/ttsService.jsx` | La catena della voce e il pareggiamento del volume |
 | `src/services/edgeTtsService.jsx` | La voce di Edge |
 | `src/services/webSearchService.jsx` | Ricerca via DuckDuckGo, con lettura delle pagine |
@@ -862,7 +862,11 @@ conversazione perde.
   lo scrive il modello nel suo stile ("Signore, …"); `cancel_reminders`
   annulla per parola. `USE_EXACT_ALARM` nel manifest perché arrivino al
   minuto. Il prompt ora contiene **giorno e ora di adesso**. Calendario e
-  notifiche provati con Node (22 controlli).
+  notifiche provati con Node (22 controlli). (4) **"Chiudi la bolla"**,
+  chiesto mentre la verifica girava: `close_bubble`. Fuori dall'app saluta,
+  smette di ascoltare e toglie la bolla come il trascinamento su Rimuovi;
+  dentro l'app spegne solo l'interruttore e la conversazione continua.
+  "Vai a dormire" resta com'era: smette di ascoltare e lascia la bolla.
 - **(Era da fare, ora fatto)** Il **calendario completo**. Oggi sa solo aggiungere
   (`create_calendar_event`) e legge gli impegni di oggi solo per il
   riepilogo. Servono tre azioni, tutte JavaScript con `expo-calendar`

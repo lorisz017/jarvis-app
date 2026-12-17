@@ -143,6 +143,13 @@ export default function Home() {
     const [isSettingsVisible, setIsSettingsVisible] = useState(false);
     const [isStateLoaded, setIsStateLoaded] = useState(false);
     const [isOverlayEnabled, setIsOverlayEnabled] = useState(false);
+    // Le azioni della conversazione si costruiscono quando si apre: per
+    // sapere se la bolla è accesa *adesso* serve un riferimento, non lo stato
+    // di quel momento.
+    const bollaAccesaRef = useRef(false);
+    useEffect(() => {
+        bollaAccesaRef.current = isOverlayEnabled;
+    }, [isOverlayEnabled]);
     // 'spenta' | 'connessione' | 'attiva'
     const [statoLive, setStatoLive] = useState('spenta');
     // 'comandi' | 'conversazione'. La conversazione è la modalità normale:
@@ -950,7 +957,7 @@ export default function Home() {
     // Le attese passano da `attesa`, non da `setTimeout`: dalla bolla l'app
     // è dietro, React Native ferma i timer, e il congedo restava sospeso —
     // salutava e restava lì, e si chiudeva solo rientrando nell'app.
-    const congedo = async () => {
+    const congedo = async ({togliBolla = false} = {}) => {
         const sessione = sessioneLiveRef.current;
         // Il tetto è generoso perché un congedo può essere uno scambio, non
         // una frase: serve solo a non restare appesi se qualcosa si inceppa.
@@ -995,11 +1002,33 @@ export default function Home() {
         fermaLive();
         stopJarvisVoice();
 
+        // "Chiudi la bolla" da fuori: come trascinarla su Rimuovi. Si è già
+        // fuori dall'app, quindi non c'è niente da mandare dietro.
+        if (togliBolla) {
+            setIsOverlayEnabled(false);
+            return;
+        }
+
         // Torna alla schermata iniziale del telefono, come il tasto Home: si
         // manda dietro, non si chiude. Chiuderla vorrebbe dire, per Android,
         // toglierla dalle recenti — e da lì si ferma tutto, bolla compresa,
         // mentre la bolla deve restare come il modo per risvegliarlo.
         mandaAppDietro();
+    };
+
+    // "Chiudi la bolla". Fuori dall'app vuol dire smettere di ascoltare e
+    // togliere il cerchio, come trascinarlo su Rimuovi — dopo il saluto,
+    // come il congedo. Dentro l'app la conversazione è qui e non ha bisogno
+    // della bolla: si spegne solo l'interruttore. L'esito dice al modello
+    // dov'era, così risponde giusto.
+    const chiudiBolla = () => {
+        if (!bollaAccesaRef.current) return 'La bolla era già spenta.';
+        if (AppState.currentState !== 'active') {
+            congedo({togliBolla: true});
+            return 'Eri nella bolla, fuori dall\'app: saluta con una frase breve, poi la bolla si toglie e smetti di ascoltare.';
+        }
+        setIsOverlayEnabled(false);
+        return 'Bolla spenta. Sei dentro l\'app, quindi la conversazione resta aperta qui.';
     };
 
     // L'azione risponde **subito**: la conversazione aspetta l'esito di ogni
@@ -1139,6 +1168,7 @@ export default function Home() {
 
     const contestoAzioni = () => buildToolContext({
         goToSleep: vaiADormire,
+        closeBubble: chiudiBolla,
         openCamera,
         openTelegram,
         openYoutube,

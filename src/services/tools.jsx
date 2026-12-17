@@ -294,6 +294,18 @@ export const TOOLS = [
     {
         type: 'function',
         function: {
+            name: 'close_bubble',
+            description:
+                'Toglie la bolla flottante: "chiudi la bolla", "togli la bolla", "spegni la ' +
+                'bolla". Diverso dal congedo ("vai a dormire"), che smette di ascoltare ma ' +
+                'lascia la bolla lì per risvegliarti. Fuori dall\'app smetti anche di ' +
+                'ascoltare; dentro l\'app la conversazione continua senza bolla.',
+            parameters: {type: 'object', properties: {}},
+        },
+    },
+    {
+        type: 'function',
+        function: {
             name: 'play_music',
             description:
                 'Mette musica su Spotify: una canzone, un artista, un album o una playlist. ' +
@@ -542,6 +554,9 @@ export async function executeTool(name, args, ctx) {
         case 'open_telegram':
             await ctx.openTelegram();
             return 'Apro Telegram.';
+        case 'close_bubble':
+            if (!ctx.closeBubble) return 'La bolla si toglie dalla conversazione continua, non da qui.';
+            return ctx.closeBubble();
         case 'play_music': {
             const strada = await ctx.playMusic(args.query, args.kind, args.artist, args.search_only);
             if (strada === 'riproduzione') return `Ho chiesto a Spotify di far partire "${args.query}".`;
