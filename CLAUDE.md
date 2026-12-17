@@ -659,6 +659,12 @@ Conversazione salvata, preferenze e permessi concessi restano come sono.
   e l'ha scelto lui: va rispettato, non reinventato ogni volta.
 - **Gli orari si scrivono nel suo fuso**, che è due ore avanti rispetto a UTC.
   GitHub mostra tutto in UTC: va tradotto prima di scriverlo.
+- **Aggiornarlo mentre si lavora**, detto da lui il 17 dicembre ("aggiorna
+  mentre lavoro, ricordatelo, non fare tutto da te"): un messaggio breve a
+  ogni passo che conta — cosa ho capito, cosa sto per scrivere, cosa è
+  finito, cosa sta girando — invece di sparire e tornare a lavoro fatto.
+  Vale anche per le decisioni: se una richiesta si può fare in due modi,
+  glielo si dice prima di sceglierne uno.
 - **Niente attese a tempo fisso** per aspettare una build: sono tiri a
   indovinare, e se la build finisce prima si resta fermi per niente. Si
   controlla lo stato quando lui scrive.
