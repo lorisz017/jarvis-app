@@ -86,6 +86,17 @@ export function setSchermoSempreAcceso(acceso) {
     }
 }
 
+// Chiude tutto, come togliere l'app dalle recenti: bolla, schermo condiviso,
+// conversazione e processo. Le notifiche programmate restano: le tiene
+// Android.
+export function chiudiTuttoLApp() {
+    try {
+        modulo?.chiudiTutto?.();
+    } catch (error) {
+        console.warn('Chiusura totale:', error);
+    }
+}
+
 // Un'attesa che funziona anche con l'app dietro: la risolve Android, non un
 // timer di JavaScript, che React Native ferma appena si esce dall'app.
 export function attesa(ms) {

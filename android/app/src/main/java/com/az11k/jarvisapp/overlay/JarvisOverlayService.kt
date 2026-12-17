@@ -46,7 +46,13 @@ class JarvisOverlayService : Service() {
             val bolla = servizio.bolla ?: return
             // invalidate() vuole il thread dell'interfaccia, e questa chiamata
             // arriva da JavaScript: si passa dalla coda della vista.
-            bolla.post { bolla.setBubbleState(state) }
+            bolla.post {
+                bolla.setBubbleState(state)
+                // La notifica dice la verità: "in ascolto" solo mentre
+                // ascolta. Dopo "vai a dormire" la bolla resta, e con lei
+                // questa notifica, che Android esige finché il servizio c'è.
+                servizio.aggiornaNotifica(state != OverlayBubbleView.STATE_IDLE)
+            }
         }
 
         fun isRunning(): Boolean = instance != null
@@ -163,6 +169,42 @@ class JarvisOverlayService : Service() {
         super.onDestroy()
     }
 
+    // Se la notifica dice "in ascolto" o "in attesa". Parte da "in attesa":
+    // la bolla accesa non vuol dire che stia ascoltando.
+    private var inAscolto = false
+
+    private fun costruisciNotifica(ascolta: Boolean): Notification {
+        val apri = Intent(this, MainActivity::class.java)
+        apri.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        val tocco = PendingIntent.getActivity(
+            this, 0, apri,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        return NotificationCompat.Builder(this, CHANNEL_ID)
+            .setContentTitle("J.A.R.V.I.S.")
+            .setContentText(
+                if (ascolta) Lingua.scegli("In ascolto anche fuori dall'app", "Listening outside the app too")
+                else Lingua.scegli("In attesa: tocchi la bolla per parlare", "Standing by: tap the bubble to talk")
+            )
+            .setSmallIcon(R.drawable.ic_jarvis_notification)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setOngoing(true)
+            .setContentIntent(tocco)
+            .build()
+    }
+
+    /** Cambia solo il testo della notifica, se è cambiato lo stato. */
+    fun aggiornaNotifica(ascolta: Boolean) {
+        if (ascolta == inAscolto) return
+        inAscolto = ascolta
+        try {
+            val gestore = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+            gestore.notify(NOTIFICATION_ID, costruisciNotifica(ascolta))
+        } catch (e: Exception) {
+            // Resta il testo di prima: non è un motivo per far cadere niente.
+        }
+    }
+
     /** Restituisce false se Android non ha accettato il servizio. */
     private fun vaiInPrimoPiano(): Boolean {
         val gestore = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
@@ -177,21 +219,7 @@ class JarvisOverlayService : Service() {
             gestore.createNotificationChannel(canale)
         }
 
-        val apri = Intent(this, MainActivity::class.java)
-        apri.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        val tocco = PendingIntent.getActivity(
-            this, 0, apri,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val notifica: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("J.A.R.V.I.S.")
-            .setContentText(Lingua.scegli("In ascolto anche fuori dall'app", "Listening outside the app too"))
-            .setSmallIcon(R.drawable.ic_jarvis_notification)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .setOngoing(true)
-            .setContentIntent(tocco)
-            .build()
+        val notifica = costruisciNotifica(inAscolto)
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             return try {

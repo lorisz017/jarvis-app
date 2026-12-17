@@ -888,6 +888,14 @@ conversazione perde.
   è ancora passata). La riga ora riguarda l'evento dopo un minuto e mezzo:
   "ricomparso" = la sincronizzazione l'ha rimesso; "ancora sparito" con
   Google che lo mostra = la cancellazione non è mai arrivata a Google.
+- **Dopo la #43, chiesto da lui**: chiudendo la bolla mentre guardava lo
+  schermo restavano la notifica dello schermo condiviso e quella della
+  bolla, vuota. Ora **"chiudi la bolla" da fuori chiude tutto** come la
+  chiusura dalle recenti (`chiudiTutto` → `ChiusuraTotale`), dopo aver
+  spento l'interruttore e aspettato che si salvi; le notifiche programmate
+  restano perché le tiene Android. **"Vai a dormire" ferma anche lo schermo
+  condiviso**, e la notifica della bolla dice "In attesa: tocchi la bolla
+  per parlare" invece di "In ascolto" quando non ascolta.
 - **(Era da fare, ora fatto)** Il **calendario completo**. Oggi sa solo aggiungere
   (`create_calendar_event`) e legge gli impegni di oggi solo per il
   riepilogo. Servono tre azioni, tutte JavaScript con `expo-calendar`

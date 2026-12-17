@@ -279,6 +279,18 @@ class JarvisOverlayModule(private val contesto: ReactApplicationContext) :
             .postDelayed({ promise.resolve(null) }, millisecondi.toLong().coerceAtLeast(0))
     }
 
+    /**
+     * "Chiudi la bolla" da fuori: come chiudere l'app dalle recenti. Si
+     * fermano bolla e schermo condiviso, con le loro notifiche, e poi il
+     * processo. Le notifiche programmate restano: le tiene Android, non l'app,
+     * e alla loro ora la risvegliano da sole.
+     */
+    @ReactMethod
+    fun chiudiTutto() {
+        JarvisOverlayService.bollaVoluta = false
+        ChiusuraTotale.esegui(contesto)
+    }
+
     /** Musica su Spotify (vedi Musica.kt): dice quale strada ha funzionato. */
     @ReactMethod
     fun riproduciMusica(cosa: String, tipo: String, artista: String, soloCerca: Boolean, promise: Promise) {

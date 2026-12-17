@@ -79,6 +79,7 @@ import {
     setSchermoSempreAcceso,
     setTimerSvegli,
     attesa,
+    chiudiTuttoLApp,
     setBollaVoluta,
     setOverlayVisible,
     showOverlay,
@@ -1001,11 +1002,18 @@ export default function Home() {
         // modo per risvegliarlo.
         fermaLive();
         stopJarvisVoice();
+        // Dormire vuol dire anche smettere di guardare: lo schermo condiviso
+        // senza nessuno che ascolta è solo una notifica che resta lì.
+        fermaSchermo();
 
-        // "Chiudi la bolla" da fuori: come trascinarla su Rimuovi. Si è già
-        // fuori dall'app, quindi non c'è niente da mandare dietro.
+        // "Chiudi la bolla" da fuori: si chiude **tutto**, come togliendo
+        // l'app dalle recenti — bolla, schermo, servizi e processo, con le
+        // loro notifiche. Prima si spegne l'interruttore e gli si dà il tempo
+        // di salvarsi, se no alla prossima apertura la bolla tornerebbe.
         if (togliBolla) {
             setIsOverlayEnabled(false);
+            await attesa(1500);
+            chiudiTuttoLApp();
             return;
         }
 
@@ -1025,7 +1033,7 @@ export default function Home() {
         if (!bollaAccesaRef.current) return 'La bolla era già spenta.';
         if (AppState.currentState !== 'active') {
             congedo({togliBolla: true});
-            return 'Eri nella bolla, fuori dall\'app: saluta con una frase breve, poi la bolla si toglie e smetti di ascoltare.';
+            return 'Eri nella bolla, fuori dall\'app: saluta con una frase breve, poi l\'app si chiude del tutto, bolla compresa.';
         }
         setIsOverlayEnabled(false);
         return 'Bolla spenta. Sei dentro l\'app, quindi la conversazione resta aperta qui.';
