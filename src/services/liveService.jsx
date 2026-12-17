@@ -4,6 +4,7 @@ import {decodeUtf8} from '../utils/utf8';
 import {buildSystemMessage} from '../utils/constants';
 import {base64ToBytes} from '../utils/base64';
 import {chiave} from './chiaviService';
+import {attesa} from './overlayService';
 
 // Conversazione a voce con Gemini, in tempo reale.
 //
@@ -41,6 +42,27 @@ const MIME_FOTOGRAMMA = 'image/jpeg';
 // conversazione moriva appena si cominciava a parlare.
 
 const VOCE = 'Charon';
+
+// === La ripresa, solo se la connessione cade ===
+//
+// Google manda durante la conversazione un codice per riprenderla
+// (`sessionResumptionUpdate`). Se la connessione cade — una rete del lavoro
+// che chiude le connessioni lunghe, il passaggio dal Wi-Fi al 4G, il server
+// che avvisa con `goAway` e chiude — se ne apre un'altra col codice, e il
+// modello si ricorda di cosa si parlava. Da fuori non si vede niente.
+//
+// **Finché non cade, non cambia niente.** Il solo cambio sul giro normale è
+// chiedere il codice all'apertura, con `sessionResumption` vuoto: Mark-LVIII,
+// sullo stesso modello, lo descrive come "esattamente il comportamento di
+// prima". E se il server rifiutasse il campo, la conversazione si riapre
+// subito senza, e da lì in poi non lo si chiede più.
+//
+// Si riprende solo una conversazione che era **già attiva** e che **non** è
+// stata chiusa da lui: una che non parte (chiave sbagliata, niente rete) si
+// comporta come sempre. Tre tentativi al massimo, a 1, 2 e 4 secondi; poi
+// si arrende e dice il motivo, come prima.
+const TENTATIVI_RIPRESA = 3;
+let ripresaAccettata = true;
 
 // === Interruzione immediata ===
 //
@@ -127,6 +149,12 @@ const conteggi = {
     ultimaAzioneFuori: false,
     ultimaAzioneInizio: 0,
     ultimaAzioneDurata: 0,
+    // Le riprese dopo una caduta: quante sono riuscite, quante no, l'ultima
+    // quando, e se il server avesse rifiutato di darne la possibilità.
+    riprese: 0,
+    ripreseFallite: 0,
+    ultimaRipresaAlle: 0,
+    ripresaRifiutata: false,
 };
 
 export function statisticheLive() {
@@ -282,6 +310,12 @@ export class LiveSession {
         // si sente: l'audio arriva e viene scartato invece che suonato, e
         // resta la trascrizione a schermo.
         this.muta = false;
+        // La ripresa: il codice più recente per riprendere la conversazione,
+        // e se ne è in corso una (con quanti tentativi già fatti).
+        this.codiceRipresa = null;
+        this.inRipresa = false;
+        this.tentativiRipresa = 0;
+        this.erroreSospeso = '';
     }
 
     /**
@@ -446,70 +480,140 @@ export class LiveSession {
         this.formaChiave = /^AIza[0-9A-Za-z_-]+$/.test(chiaveGemini);
         this.apertaAlle = Date.now();
 
-        this.socket = new WebSocket(`${LIVE_URL}?key=${chiaveGemini}`);
+        this._apriConnessione(chiaveGemini);
+        return true;
+    }
+
+    _apriConnessione(chiaveGemini = chiave('gemini')) {
+        const socket = new WebSocket(`${LIVE_URL}?key=${chiaveGemini}`);
+        this.socket = socket;
         // Meglio i byte grezzi che un Blob: da un ArrayBuffer si decodifica
         // l'UTF-8 per conto proprio, che è l'unico modo per non perdere le
         // accentate per strada.
         try {
-            this.socket.binaryType = 'arraybuffer';
+            socket.binaryType = 'arraybuffer';
         } catch (error) {
             // Non tutte le implementazioni lo lasciano scegliere: si legge
             // comunque, passando dal Blob.
         }
 
-        this.socket.onopen = () => this._mandaConfigurazione();
-        this.socket.onmessage = (evento) => this._riceviMessaggio(evento);
-        this.socket.onerror = (evento) => {
-            this.onErrore(new Error(evento?.message || 'Connessione interrotta'));
+        // Ogni richiamata guarda se la sua connessione è stata sostituita da
+        // una ripresa: quella caduta può ancora dire qualcosa, e non deve.
+        // Dopo uno stop (connessione azzerata) tutto va come prima.
+        const superata = () => Boolean(this.socket) && socket !== this.socket;
+        socket.onopen = () => {
+            if (!superata()) this._mandaConfigurazione();
         };
-
-        this.socket.onclose = (evento) => {
-            const eraPronta = this.pronta;
-            this.pronta = false;
-            this.fineVoce = 0;
-            this._fermaMicrofono();
-            // Come sopra: l'altoparlante non è suo se nel frattempo ne è nata
-            // un'altra.
-            if (sessioneCorrente === this) {
-                sessioneCorrente = null;
-                audio?.stopPlayback();
-            }
-
-            // Quando il server rifiuta qualcosa non manda un errore: chiude e
-            // basta, e il motivo sta tutto nel codice di chiusura e nella
-            // riga che lo accompagna. Senza leggerli, una sessione che muore
-            // dopo un secondo è indistinguibile da una che non parte affatto
-            // — che è esattamente com'era al collaudo.
-            if (!this.chiusaVolutamente) {
-                const codice = evento?.code ?? 'ignoto';
-                const motivo = (evento?.reason || '').trim();
-                // Da quanto era aperta: una che muore subito e una che muore
-                // dopo dieci minuti hanno cause diverse, e il messaggio da
-                // solo non le distingue.
-                const durata = this.apertaAlle
-                    ? Math.round((Date.now() - this.apertaAlle) / 1000)
-                    : 0;
-                const testo =
-                    `Sessione chiusa dal server (codice ${codice})` +
-                    (motivo ? `: ${motivo}` : eraPronta
-                        ? ', senza motivo indicato, dopo che era già attiva'
-                        : ', senza motivo indicato, prima di diventare attiva') +
-                    `. Era aperta da ${durata} secondi, con una chiave Gemini di ` +
-                    `${this.lunghezzaChiave} caratteri` +
-                    (this.lunghezzaChiave
-                        ? (this.formaChiave
-                            ? ' dalla forma giusta.'
-                            : ', ma dalla forma insolita: forse incollata male.')
-                        : ': vuota, quindi il rifiuto è colpa dell\'app e non di Google.');
-                conteggi.ultimaChiusura = testo;
-                conteggi.chiusureNonVolute += 1;
-                this.onErrore(new Error(testo));
-            }
-
-            this.onStato('chiusa', {volontaria: this.chiusaVolutamente});
+        socket.onmessage = (evento) => {
+            if (!superata()) this._riceviMessaggio(evento);
         };
+        socket.onerror = (evento) => {
+            if (superata()) return;
+            const testo = evento?.message || 'Connessione interrotta';
+            // Una conversazione attiva che perde la connessione può essere
+            // ripresa: l'errore si tiene da parte e lo si dice solo se la
+            // ripresa non riesce. Una che sta ancora partendo fa come sempre.
+            if (this.pronta || this.inRipresa) {
+                this.erroreSospeso = testo;
+                return;
+            }
+            this.onErrore(new Error(testo));
+        };
+        socket.onclose = (evento) => {
+            if (superata()) return;
+            this._chiusa(evento);
+        };
+    }
 
-        return true;
+    /** La connessione si è chiusa: si riprende, se si può, o si chiude come sempre. */
+    _chiusa(evento) {
+        const eraPronta = this.pronta;
+        this.pronta = false;
+        const motivo = (evento?.reason || '').trim();
+
+        // Il server non accetta la richiesta del codice di ripresa: si riapre
+        // subito senza, come prima che esistesse, e non la si chiede più.
+        if (!eraPronta && !this.inRipresa && !this.chiusaVolutamente &&
+            ripresaAccettata && /resum/i.test(motivo)) {
+            ripresaAccettata = false;
+            conteggi.ripresaRifiutata = true;
+            this._apriConnessione();
+            return;
+        }
+
+        // Un codice che il server non riconosce più: si riprova senza,
+        // cioè con una conversazione nuova, piuttosto che restare muti.
+        if (this.inRipresa && !eraPronta && /resum|handle|invalid_argument|not_found/i.test(motivo)) {
+            this.codiceRipresa = null;
+        }
+
+        const siRiprende =
+            ripresaAccettata &&
+            !this.chiusaVolutamente &&
+            sessioneCorrente === this &&
+            (eraPronta || this.inRipresa) &&
+            this.tentativiRipresa < TENTATIVI_RIPRESA;
+
+        if (siRiprende) {
+            // Microfono e altoparlante restano accesi: nel buco di un paio di
+            // secondi quello che entra non va da nessuna parte, e alla ripresa
+            // si ricomincia da dove si era.
+            this.inRipresa = true;
+            this.tentativiRipresa += 1;
+            const ritardo = 1000 * 2 ** (this.tentativiRipresa - 1);
+            attesa(ritardo).then(() => {
+                if (this.chiusaVolutamente || sessioneCorrente !== this) return;
+                this._apriConnessione();
+            });
+            return;
+        }
+
+        if (this.inRipresa) conteggi.ripreseFallite += 1;
+        this.inRipresa = false;
+        this.fineVoce = 0;
+        this._fermaMicrofono();
+        // Come sopra: l'altoparlante non è suo se nel frattempo ne è nata
+        // un'altra.
+        if (sessioneCorrente === this) {
+            sessioneCorrente = null;
+            audio?.stopPlayback();
+        }
+
+        // Quando il server rifiuta qualcosa non manda un errore: chiude e
+        // basta, e il motivo sta tutto nel codice di chiusura e nella
+        // riga che lo accompagna. Senza leggerli, una sessione che muore
+        // dopo un secondo è indistinguibile da una che non parte affatto
+        // — che è esattamente com'era al collaudo.
+        if (!this.chiusaVolutamente) {
+            const codice = evento?.code ?? 'ignoto';
+            // Da quanto era aperta: una che muore subito e una che muore
+            // dopo dieci minuti hanno cause diverse, e il messaggio da
+            // solo non le distingue.
+            const durata = this.apertaAlle
+                ? Math.round((Date.now() - this.apertaAlle) / 1000)
+                : 0;
+            const testo =
+                `Sessione chiusa dal server (codice ${codice})` +
+                (motivo ? `: ${motivo}` : eraPronta
+                    ? ', senza motivo indicato, dopo che era già attiva'
+                    : ', senza motivo indicato, prima di diventare attiva') +
+                (this.tentativiRipresa
+                    ? `, dopo ${this.tentativiRipresa} tentativi di riprenderla` +
+                      (this.erroreSospeso ? ` (${this.erroreSospeso})` : '')
+                    : '') +
+                `. Era aperta da ${durata} secondi, con una chiave Gemini di ` +
+                `${this.lunghezzaChiave} caratteri` +
+                (this.lunghezzaChiave
+                    ? (this.formaChiave
+                        ? ' dalla forma giusta.'
+                        : ', ma dalla forma insolita: forse incollata male.')
+                    : ': vuota, quindi il rifiuto è colpa dell\'app e non di Google.');
+            conteggi.ultimaChiusura = testo;
+            conteggi.chiusureNonVolute += 1;
+            this.onErrore(new Error(testo));
+        }
+
+        this.onStato('chiusa', {volontaria: this.chiusaVolutamente});
     }
 
     _mandaConfigurazione() {
@@ -538,6 +642,12 @@ export class LiveSession {
                 // escono man mano, ed è quello che permette di lasciarlo
                 // guardare lo schermo mentre si usa il telefono.
                 contextWindowCompression: {slidingWindow: {}},
+                // Il codice per riprenderla se la connessione cade. Senza
+                // codice è solo la richiesta di riceverne uno; con il codice,
+                // dopo una caduta, riprende la conversazione da dov'era.
+                ...(ripresaAccettata
+                    ? {sessionResumption: this.codiceRipresa ? {handle: this.codiceRipresa} : {}}
+                    : {}),
             },
         });
     }
@@ -571,10 +681,32 @@ export class LiveSession {
 
         if (messaggio.setupComplete) {
             this.pronta = true;
+            if (this.inRipresa) {
+                // Ripresa: per chi guarda non è successo niente, quindi
+                // niente stato nuovo. Microfono e altoparlante sono rimasti
+                // accesi per tutto il tempo.
+                this.inRipresa = false;
+                this.tentativiRipresa = 0;
+                this.erroreSospeso = '';
+                conteggi.riprese += 1;
+                conteggi.ultimaRipresaAlle = Date.now();
+                return;
+            }
             this.onStato('attiva');
             this._avviaMicrofono();
             return;
         }
+
+        // Il codice per riprendere, tenuto solo quando il server dice che è
+        // buono: a metà di un turno non lo è.
+        const aggiornamento = messaggio.sessionResumptionUpdate;
+        if (aggiornamento?.resumable && aggiornamento.newHandle) {
+            this.codiceRipresa = aggiornamento.newHandle;
+        }
+
+        // Il server avvisa che fra poco chiuderà. Non serve fare niente
+        // adesso: la chiusura che segue verrà ripresa come una caduta.
+        if (messaggio.goAway) return;
 
         const contenuto = messaggio.serverContent;
 

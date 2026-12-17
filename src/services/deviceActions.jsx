@@ -181,7 +181,11 @@ export const getTodayEvents = async () => {
 
 export const createCalendarEvent = async (dayWord, hour, minute, title) => {
     const calendarId = await getDefaultCalendarId();
-    const eventDate = resolveDayWord(dayWord);
+    // Le parole di sempre vanno come sempre; in più, le date esatte e
+    // "dopodomani", che col calendario completo il modello usa.
+    const eventDate = /^\d{4}-\d{1,2}-\d{1,2}$|^dopodomani$/i.test(String(dayWord).trim())
+        ? risolviGiorno(dayWord)
+        : resolveDayWord(dayWord);
     eventDate.setHours(hour, minute, 0, 0);
 
     const endDate = new Date(eventDate);
@@ -197,3 +201,204 @@ export const createCalendarEvent = async (dayWord, hour, minute, title) => {
     return eventDate.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })
         + ' alle ' + eventDate.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
 };
+
+// ============================================================
+// CALENDARIO COMPLETO — guardare, spostare, eliminare.
+//
+// Gli eventi si cercano per titolo e giorno, mai per un codice: il modello
+// non vede i codici, e un codice letto a voce non serve a nessuno. Quando la
+// ricerca trova più di un evento, o quando l'azione è distruttiva, l'esito
+// torna al modello come una domanda da fare all'utente: solo con la sua
+// conferma (`confirmed`) l'azione si fa davvero.
+// ============================================================
+
+const GIORNI_EN = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+
+/**
+ * Da una parola o una data al giorno vero. Accetta "oggi", "domani",
+ * "dopodomani", un giorno della settimana (in italiano o in inglese: il
+ * prossimo, oppure oggi se `ancheOggi`) e le date "AAAA-MM-GG".
+ */
+export function risolviGiorno(parola, {ancheOggi = false} = {}) {
+    const testo = String(parola || 'oggi').toLowerCase().trim();
+    const oggi = new Date();
+    oggi.setHours(0, 0, 0, 0);
+
+    const data = testo.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (data) return new Date(Number(data[1]), Number(data[2]) - 1, Number(data[3]));
+
+    const piu = (n) => {
+        const d = new Date(oggi);
+        d.setDate(d.getDate() + n);
+        return d;
+    };
+    if (testo === 'oggi' || testo === 'today') return piu(0);
+    if (testo === 'domani' || testo === 'tomorrow') return piu(1);
+    if (testo === 'dopodomani') return piu(2);
+
+    let indice = WEEKDAYS.indexOf(testo);
+    if (indice === -1) indice = WEEKDAYS.indexOf(testo.replace(/i$/, 'ì'));
+    if (indice === -1) indice = GIORNI_EN.indexOf(testo);
+    if (indice === -1) throw new Error(`non ho capito il giorno "${parola}"`);
+
+    let scarto = indice - oggi.getDay();
+    if (scarto < 0 || (scarto === 0 && !ancheOggi)) scarto += 7;
+    return piu(scarto);
+}
+
+const ora = (d) => new Date(d).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'});
+const giorno = (d) => new Date(d).toLocaleDateString('it-IT', {weekday: 'long', day: 'numeric', month: 'long'});
+
+async function calendariLeggibili() {
+    const {status} = await Calendar.requestCalendarPermissionsAsync();
+    if (status !== 'granted') throw new Error('permesso del calendario negato');
+    return Calendar.getCalendarsAsync(Calendar.EntityTypes.EVENT);
+}
+
+async function eventiFra(inizio, fine) {
+    const calendari = await calendariLeggibili();
+    if (!calendari.length) return [];
+    const perId = Object.fromEntries(calendari.map((c) => [c.id, c]));
+    const eventi = await Calendar.getEventsAsync(calendari.map((c) => c.id), inizio, fine);
+    return eventi
+        .map((e) => ({...e, calendario: perId[e.calendarId]}))
+        .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+}
+
+function descrivi(e) {
+    const quando = e.allDay ? `${giorno(e.startDate)}, tutto il giorno` : `${giorno(e.startDate)} alle ${ora(e.startDate)}`;
+    return `"${e.title || 'senza titolo'}" ${quando}`;
+}
+
+/** Gli eventi di un giorno, o di più giorni da quello in poi. */
+export async function elencaEventi(parola = 'oggi', giorni = 1) {
+    const inizio = risolviGiorno(parola, {ancheOggi: true});
+    const fine = new Date(inizio);
+    fine.setDate(fine.getDate() + Math.max(1, Math.min(31, Number(giorni) || 1)));
+    const eventi = await eventiFra(inizio, fine);
+    if (!eventi.length) {
+        return giorni > 1
+            ? `Nessun impegno da ${giorno(inizio)} per ${giorni} giorni.`
+            : `Nessun impegno ${giorno(inizio)}.`;
+    }
+    return eventi.map(descrivi).join('; ') + '.';
+}
+
+// Gli eventi di quel giorno il cui titolo somiglia a quello cercato. Senza
+// titolo, tutti quelli del giorno: serve a dire cosa c'è quando non trova.
+async function cercaEventi(titolo, parola) {
+    const inizio = risolviGiorno(parola, {ancheOggi: true});
+    const fine = new Date(inizio);
+    fine.setDate(fine.getDate() + 1);
+    const delGiorno = await eventiFra(inizio, fine);
+    const cercato = String(titolo || '').toLowerCase().trim();
+    const trovati = cercato
+        ? delGiorno.filter((e) => {
+            const t = String(e.title || '').toLowerCase();
+            return t.includes(cercato) || cercato.includes(t) ||
+                cercato.split(/\s+/).filter((p) => p.length > 2).some((p) => t.includes(p));
+        })
+        : delGiorno;
+    return {inizio, delGiorno, trovati};
+}
+
+// Il primo passo è sempre lo stesso: trovare l'evento giusto, uno solo, in
+// un calendario che si può modificare. Restituisce l'evento, o la frase che
+// spiega al modello cosa chiedere all'utente.
+async function unEventoSolo(titolo, parola) {
+    const {inizio, delGiorno, trovati} = await cercaEventi(titolo, parola);
+    if (!trovati.length) {
+        return {
+            frase: delGiorno.length
+                ? `Non ho trovato "${titolo}" ${giorno(inizio)}. Quel giorno ci sono: ${delGiorno.map(descrivi).join('; ')}. Chiedi all'utente quale intende.`
+                : `Non ci sono impegni ${giorno(inizio)}: chiedi all'utente se intendeva un altro giorno.`,
+        };
+    }
+    if (trovati.length > 1) {
+        return {
+            frase: `Ho trovato più eventi: ${trovati.map(descrivi).join('; ')}. Chiedi all'utente quale intende, poi richiama con il titolo esatto.`,
+        };
+    }
+    const evento = trovati[0];
+    if (evento.calendario && evento.calendario.allowsModifications === false) {
+        return {
+            frase: `${descrivi(evento)} sta nel calendario "${evento.calendario.title}", che è di sola lettura: non si può modificare né cancellare da qui. Dillo all'utente.`,
+        };
+    }
+    return {evento};
+}
+
+const ripetuto = (e) => Boolean(e.recurrenceRule || e.originalId);
+
+/**
+ * Elimina un evento. Senza `confermato` non cancella niente: dice cosa ha
+ * trovato, perché il modello chieda il sì. Gli eventi che si ripetono
+ * vogliono anche sapere se solo questa volta o tutta la serie.
+ */
+export async function eliminaEvento(titolo, parola, {confermato = false, tuttaLaSerie} = {}) {
+    const {evento, frase} = await unEventoSolo(titolo, parola);
+    if (!evento) return frase;
+
+    if (ripetuto(evento) && tuttaLaSerie === undefined) {
+        return `${descrivi(evento)} si ripete. Chiedi all'utente se cancellare solo questa volta o tutta la serie, poi richiama con all_series.`;
+    }
+    if (!confermato) {
+        return `Ho trovato ${descrivi(evento)}${ripetuto(evento) ? (tuttaLaSerie ? ', tutta la serie' : ', solo questa volta') : ''}. ` +
+            'Chiedi all\'utente di confermare la cancellazione, e solo se dice sì richiama con confirmed: true.';
+    }
+
+    if (ripetuto(evento) && tuttaLaSerie) {
+        // Tutta la serie: l'evento da cui nascono le ripetizioni.
+        await Calendar.deleteEventAsync(evento.originalId || evento.id);
+    } else if (evento.recurrenceRule) {
+        // Una volta sola di una serie: Android la segna come annullata.
+        await Calendar.deleteEventAsync(evento.id, {instanceStartDate: new Date(evento.startDate)});
+    } else {
+        await Calendar.deleteEventAsync(evento.id);
+    }
+    return `Cancellato ${descrivi(evento)}${ripetuto(evento) && tuttaLaSerie ? ', con tutta la serie' : ''}.`;
+}
+
+/**
+ * Sposta o rinomina un evento. Anche qui la conferma: dice cosa cambierà,
+ * e lo cambia solo col sì. Un evento che si ripete si cambia tutto insieme,
+ * perché Android non permette di cambiarne una volta sola da qui.
+ */
+export async function modificaEvento(titolo, parola, nuovo = {}, {confermato = false} = {}) {
+    const {evento, frase} = await unEventoSolo(titolo, parola);
+    if (!evento) return frase;
+
+    const inizioVecchio = new Date(evento.startDate);
+    const durata = new Date(evento.endDate) - inizioVecchio;
+    const inizio = nuovo.giorno ? risolviGiorno(nuovo.giorno, {ancheOggi: true}) : new Date(inizioVecchio);
+    if (nuovo.giorno && nuovo.ora === undefined) {
+        inizio.setHours(inizioVecchio.getHours(), inizioVecchio.getMinutes(), 0, 0);
+    }
+    if (nuovo.ora !== undefined) inizio.setHours(Number(nuovo.ora), Number(nuovo.minuto ?? 0), 0, 0);
+    const titoloNuovo = String(nuovo.titolo || '').trim();
+    const cambiaQuando = inizio.getTime() !== inizioVecchio.getTime();
+
+    if (!cambiaQuando && !titoloNuovo) return 'Non mi è stato detto cosa cambiare: chiedilo all\'utente.';
+    // Spostare una serie da qui sposterebbe anche il suo inizio, e con lui
+    // tutte le volte passate: meglio dirlo che farlo male.
+    if (cambiaQuando && ripetuto(evento)) {
+        return `${descrivi(evento)} si ripete: da qui posso cambiarne il titolo, ma per spostarlo ` +
+            'serve l\'app Calendario. Dillo all\'utente.';
+    }
+
+    const dopo = `"${titoloNuovo || evento.title}" ${giorno(inizio)} alle ${ora(inizio)}`;
+    if (!confermato) {
+        return `Ho trovato ${descrivi(evento)}. Diventerebbe ${dopo}` +
+            (ripetuto(evento) ? ', e il nuovo titolo vale per tutta la serie' : '') +
+            '. Chiedi all\'utente di confermare, e solo se dice sì richiama con confirmed: true.';
+    }
+
+    const dettagli = {};
+    if (titoloNuovo) dettagli.title = titoloNuovo;
+    if (cambiaQuando) {
+        dettagli.startDate = inizio;
+        dettagli.endDate = new Date(inizio.getTime() + (durata > 0 ? durata : 3600000));
+    }
+    await Calendar.updateEventAsync(evento.originalId || evento.id, dettagli);
+    return `Fatto: ora è ${dopo}.`;
+}

@@ -133,6 +133,22 @@ function azioneInInfo(voce) {
     return `${scegli('Ultima azione', 'Last action')}: ${voce.ultimaAzione}, ${dove}, ${come}. ${timerFrase}`;
 }
 
+// Le riprese dopo una caduta della connessione. Zero, se la rete regge, è
+// il numero normale: dice solo che non è mai servita.
+function ripreseInInfo(voce) {
+    if (voce.ripresaRifiutata) {
+        return scegli('Ripresa dopo una caduta: il server non la accetta, quindi è spenta.',
+            'Resuming after a drop: the server does not accept it, so it is off.');
+    }
+    const ora = voce.ultimaRipresaAlle
+        ? new Date(voce.ultimaRipresaAlle).toLocaleTimeString(localeData(), {hour: '2-digit', minute: '2-digit'})
+        : '';
+    return scegli(
+        `Connessione ripresa dopo una caduta: ${voce.riprese || 0} volte${ora ? `, l'ultima alle ${ora}` : ''}; non riuscita: ${voce.ripreseFallite || 0}.`,
+        `Connection resumed after a drop: ${voce.riprese || 0} times${ora ? `, the last at ${ora}` : ''}; failed: ${voce.ripreseFallite || 0}.`
+    );
+}
+
 function ToggleRow({label, value, onToggle}) {
     useLingua();
     // Nell'istante in cui l'interruttore cambia, la pastiglia si gonfia appena
@@ -635,6 +651,7 @@ export default function SettingsModal({
                                             ),
                                             riepilogoInInfo(voce),
                                             azioneInInfo(voce),
+                                            ripreseInInfo(voce),
                                             voce.ultimaChiusura
                                                 ? scegli(
                                                     `Chiusure non volute: ${voce.chiusureNonVolute}. L'ultima: ${voce.ultimaChiusura}`,

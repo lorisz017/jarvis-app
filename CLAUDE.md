@@ -252,7 +252,7 @@ Quella riga adesso dice quattro cose, e ognuna si è guadagnata il posto:
 | `src/components/Avviso.jsx` | L'avviso che si toglie toccando fuori |
 | `src/components/ResponseBox.jsx` | L'ultima risposta: scorre, si seleziona, si copia col doppio tocco |
 | `src/components/ActivityLog.jsx` | Il registro: segue la conversazione, si ferma se si risale |
-| `src/services/tools.jsx` | Le 23 azioni: schema per il modello ed esecuzione |
+| `src/services/tools.jsx` | Le 26 azioni: schema per il modello ed esecuzione |
 | `src/services/ttsService.jsx` | La catena della voce e il pareggiamento del volume |
 | `src/services/edgeTtsService.jsx` | La voce di Edge |
 | `src/services/webSearchService.jsx` | Ricerca via DuckDuckGo, con lettura delle pagine |
@@ -843,8 +843,27 @@ conversazione perde.
   release non è permesso** (HTTP 403 "not permitted for this session
   type"): gli è stato detto come farlo dal browser. La prossima release
   vuole `versionCode 11`.
-- **DA FARE, chiesto da lui il 17 dicembre ("tieni conto che questo è da
-  fare")**: il **calendario completo**. Oggi sa solo aggiungere
+- **17 dicembre, scritto, in una build da provare** — tre cose chieste da lui:
+  (1) **la ripresa della conversazione se la connessione cade**, con la
+  raccomandazione esplicita "non deve cambiare niente… solo se cade". Il
+  setup chiede `sessionResumption: {}` (Mark-LVIII, stesso modello: "è
+  esattamente il comportamento di prima"); il codice buono si tiene da
+  `sessionResumptionUpdate` solo se `resumable`; si riprende **solo** una
+  conversazione già attiva, non chiusa da lui, massimo 3 tentativi a 1/2/4
+  secondi, senza cambiare stato né spegnere microfono e altoparlante; se il
+  server rifiutasse il campo, si riapre subito senza e non lo si chiede più.
+  Un avvio che fallisce fa esattamente come prima. Provato con Node su una
+  connessione finta (18 controlli). Info: "Connessione ripresa dopo una
+  caduta: N volte". (2) **Il calendario completo** — guardare, spostare,
+  rinominare, cancellare, con conferma; le serie si cancellano una volta o
+  tutta la serie, ma non si spostano da qui. (3) **Le notifiche libere**:
+  `set_reminder` ora accetta adesso / fra N secondi / giorno e ora, e
+  ripetizione ogni giorno, ogni settimana, dal lunedì al venerdì; il testo
+  lo scrive il modello nel suo stile ("Signore, …"); `cancel_reminders`
+  annulla per parola. `USE_EXACT_ALARM` nel manifest perché arrivino al
+  minuto. Il prompt ora contiene **giorno e ora di adesso**. Calendario e
+  notifiche provati con Node (22 controlli).
+- **(Era da fare, ora fatto)** Il **calendario completo**. Oggi sa solo aggiungere
   (`create_calendar_event`) e legge gli impegni di oggi solo per il
   riepilogo. Servono tre azioni, tutte JavaScript con `expo-calendar`
   (`getEventsAsync`, `updateEventAsync`, `deleteEventAsync`; i permessi

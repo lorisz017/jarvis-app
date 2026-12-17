@@ -94,14 +94,31 @@ export const TOOLS = [
         type: 'function',
         function: {
             name: 'set_reminder',
-            description: 'Crea un promemoria che avvisa con una notifica dopo un certo tempo. Diverso dalla sveglia, che scatta a un orario fisso.',
+            description:
+                'Manda una notifica sul telefono: adesso, fra un po\', a un giorno e un\'ora, ' +
+                'oppure ripetuta (ogni giorno, ogni settimana, dal lunedì al venerdì). Per ' +
+                '"mandami una notifica…", "ricordami…", "avvisami alle…", "ogni mattina alle 8…". ' +
+                'Diversa dalla sveglia, che suona. Il testo lo scrivi tu, **nel tuo stile ' +
+                'formale di sempre**, rivolto a lui come "Signore" e completo di quello che deve ' +
+                'ricordare: "Signore, alle 17 ha la riunione con il commercialista." Per un orario ' +
+                'preciso usa day, hour e minute; per "fra N minuti" usa seconds; per "adesso" ' +
+                'seconds 0.',
             parameters: {
                 type: 'object',
                 properties: {
-                    text: {type: 'string', description: 'Cosa ricordare'},
-                    seconds: {type: 'integer', description: 'Fra quanti secondi avvisare'},
+                    text: {type: 'string', description: 'Il testo della notifica, scritto da te in modo formale'},
+                    title: {type: 'string', description: 'Un titolo breve, facoltativo'},
+                    seconds: {type: 'integer', description: 'Fra quanti secondi mandarla (0 = adesso). Solo se non si usano day e hour'},
+                    day: {type: 'string', description: 'Giorno: "oggi", "domani", "dopodomani", un giorno della settimana come "lunedì", oppure una data "AAAA-MM-GG"'},
+                    hour: {type: 'integer', description: 'Ora, da 0 a 23'},
+                    minute: {type: 'integer', description: 'Minuti, da 0 a 59'},
+                    repeat: {
+                        type: 'string',
+                        enum: ['none', 'daily', 'weekly', 'weekdays'],
+                        description: 'none (una volta), daily (ogni giorno), weekly (ogni settimana nel giorno indicato), weekdays (dal lunedì al venerdì)',
+                    },
                 },
-                required: ['text', 'seconds'],
+                required: ['text'],
             },
         },
     },
@@ -109,7 +126,7 @@ export const TOOLS = [
         type: 'function',
         function: {
             name: 'list_reminders',
-            description: 'Elenca i promemoria ancora in attesa.',
+            description: 'Elenca le notifiche e i promemoria ancora in attesa, con quando arriveranno e se si ripetono.',
             parameters: {type: 'object', properties: {}},
         },
     },
@@ -117,8 +134,13 @@ export const TOOLS = [
         type: 'function',
         function: {
             name: 'cancel_reminders',
-            description: 'Annulla tutti i promemoria in attesa.',
-            parameters: {type: 'object', properties: {}},
+            description:
+                'Annulla le notifiche e i promemoria in attesa: quelli che contengono una parola ' +
+                '("annulla la notifica della palestra" → which: "palestra"), oppure tutti se which manca.',
+            parameters: {
+                type: 'object',
+                properties: {which: {type: 'string', description: 'Una parola del testo da annullare; vuoto per annullarle tutte'}},
+            },
         },
     },
     {
@@ -143,13 +165,77 @@ export const TOOLS = [
                 properties: {
                     day: {
                         type: 'string',
-                        description: 'Giorno: "oggi", "domani", oppure un giorno della settimana come "lunedì"',
+                        description: 'Giorno: "oggi", "domani", "dopodomani", un giorno della settimana come "lunedì", oppure una data "AAAA-MM-GG"',
                     },
                     hour: {type: 'integer', description: 'Ora di inizio, da 0 a 23'},
                     minute: {type: 'integer', description: 'Minuti di inizio, da 0 a 59'},
                     title: {type: 'string', description: 'Titolo dell\'evento'},
                 },
                 required: ['day', 'hour', 'minute', 'title'],
+            },
+        },
+    },
+    {
+        type: 'function',
+        function: {
+            name: 'list_calendar_events',
+            description:
+                'Guarda il calendario del telefono: gli impegni di un giorno, o di più giorni da ' +
+                'quello in poi ("cosa ho domani?", "ho impegni questa settimana?"). Usalo sempre ' +
+                'invece di indovinare: senza, non sai cosa c\'è in calendario.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    day: {type: 'string', description: 'Giorno: "oggi", "domani", "dopodomani", un giorno della settimana come "lunedì", oppure una data "AAAA-MM-GG"'},
+                    days: {type: 'integer', description: 'Quanti giorni guardare da quello in poi, predefinito 1, massimo 31'},
+                },
+                required: ['day'],
+            },
+        },
+    },
+    {
+        type: 'function',
+        function: {
+            name: 'update_calendar_event',
+            description:
+                'Sposta o rinomina un evento del calendario, cercandolo per titolo e giorno. ' +
+                'La prima volta chiamalo senza confirmed: ti dice cosa ha trovato e cosa ' +
+                'cambierebbe. Chiedi conferma all\'utente e richiama con confirmed: true solo ' +
+                'se dice sì. Se trova più eventi, chiedi quale.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    title: {type: 'string', description: 'Il titolo dell\'evento da cercare, anche solo una parola'},
+                    day: {type: 'string', description: 'Il giorno in cui sta adesso: ' + 'Giorno: "oggi", "domani", "dopodomani", un giorno della settimana come "lunedì", oppure una data "AAAA-MM-GG"'},
+                    new_title: {type: 'string', description: 'Il nuovo titolo, se va cambiato'},
+                    new_day: {type: 'string', description: 'Il nuovo giorno, se va spostato'},
+                    new_hour: {type: 'integer', description: 'La nuova ora, da 0 a 23'},
+                    new_minute: {type: 'integer', description: 'I nuovi minuti, da 0 a 59'},
+                    confirmed: {type: 'boolean', description: 'true solo dopo il sì dell\'utente'},
+                },
+                required: ['title', 'day'],
+            },
+        },
+    },
+    {
+        type: 'function',
+        function: {
+            name: 'delete_calendar_event',
+            description:
+                'Cancella un evento del calendario, cercandolo per titolo e giorno. La prima ' +
+                'volta chiamalo senza confirmed: ti dice cosa ha trovato. Chiedi conferma ' +
+                'all\'utente e richiama con confirmed: true solo se dice sì. Se l\'evento si ' +
+                'ripete, chiedi se solo questa volta o tutta la serie (all_series). Se trova più ' +
+                'eventi, chiedi quale.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    title: {type: 'string', description: 'Il titolo dell\'evento, anche solo una parola'},
+                    day: {type: 'string', description: 'Giorno: "oggi", "domani", "dopodomani", un giorno della settimana come "lunedì", oppure una data "AAAA-MM-GG"'},
+                    all_series: {type: 'boolean', description: 'Per un evento che si ripete: true tutta la serie, false solo questa volta'},
+                    confirmed: {type: 'boolean', description: 'true solo dopo il sì dell\'utente'},
+                },
+                required: ['title', 'day'],
             },
         },
     },
@@ -399,23 +485,35 @@ export async function executeTool(name, args, ctx) {
             return `Timer impostato per ${human}.`;
         }
         case 'set_reminder': {
-            await ctx.scheduleReminder(args.text, args.seconds);
-            const mins = Math.floor(args.seconds / 60);
-            const when = mins >= 1 ? `tra ${mins} minuti` : `tra ${args.seconds} secondi`;
-            return `Promemoria impostato: "${args.text}" ${when}.`;
+            const conOrario = args.day != null || args.hour != null;
+            return ctx.scheduleNotification({
+                testo: args.text,
+                titolo: args.title,
+                secondi: args.seconds,
+                giornoData: conOrario ? ctx.resolveDay(args.day || 'oggi') : null,
+                ora: conOrario ? (args.hour ?? 9) : null,
+                minuto: args.minute ?? 0,
+                ripeti: args.repeat || 'none',
+            });
         }
-        case 'list_reminders': {
-            const reminders = await ctx.listReminders();
-            if (!reminders.length) return 'Non ha promemoria attivi.';
-            const list = reminders
-                .map((r) => (r.time ? `— ${r.text} (alle ${r.time})` : `— ${r.text}`))
-                .join('\n');
-            return `Ecco i suoi promemoria attivi:\n${list}`;
-        }
-        case 'cancel_reminders': {
-            const removed = await ctx.cancelAllReminders();
-            return removed ? `Ho annullato ${removed} promemoria.` : 'Non c\'era alcun promemoria da annullare.';
-        }
+        case 'list_reminders':
+            return ctx.listNotifications();
+        case 'cancel_reminders':
+            return ctx.cancelNotifications(args.which);
+        case 'list_calendar_events':
+            return ctx.listCalendarEvents(args.day, args.days ?? 1);
+        case 'update_calendar_event':
+            return ctx.updateCalendarEvent(args.title, args.day, {
+                titolo: args.new_title,
+                giorno: args.new_day,
+                ora: args.new_hour,
+                minuto: args.new_minute,
+            }, {confermato: args.confirmed === true});
+        case 'delete_calendar_event':
+            return ctx.deleteCalendarEvent(args.title, args.day, {
+                confermato: args.confirmed === true,
+                tuttaLaSerie: typeof args.all_series === 'boolean' ? args.all_series : undefined,
+            });
         case 'get_weather': {
             // getWeatherByCity restituisce già una frase rivolta all'utente:
             // qui il "Signore" iniziale è di troppo, viene premesso da chi

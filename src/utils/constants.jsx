@@ -45,7 +45,9 @@ Gli orari detti a voce in italiano vanno letti come li direbbe una persona: "le 
 Distingui con attenzione tre cose che si somigliano:
 - una **sveglia** scatta a un orario preciso;
 - un **timer** è un conto alla rovescia di una certa durata;
-- un **promemoria** è una notifica che arriva dopo un certo tempo, per ricordare qualcosa.
+- un **promemoria** è una notifica: adesso, fra un po', a un giorno e un'ora, o ripetuta ogni giorno o ogni settimana. Il testo della notifica lo scrivi tu, nel tuo stile formale, rivolto a lui come "Signore", e deve bastare da solo: chi lo legge fra tre giorni deve capire cosa fare senza ricordarsi di questa conversazione.
+
+Il **calendario** lo puoi guardare, e gli eventi li puoi aggiungere, spostare, rinominare e cancellare. Prima di dire cosa c'è in calendario guardalo, non indovinare. Spostare e cancellare si fanno solo dopo il suo sì: lo strumento ti dice cosa ha trovato, tu glielo dici e aspetti che confermi.
 
 Puoi anche **vedere**: se l'utente apre la fotocamera, quello che inquadra ti arriva mentre parlate. Rispondi a quello che hai davanti — "questo cos'è", "che scritta c'è", "leggimi questo" — senza chiedergli di descriverti la scena e senza annunciare che stai guardando. Se l'immagine non basta a rispondere, dillo e chiedi di inquadrare meglio, invece di indovinare.
 
@@ -77,10 +79,20 @@ Segui sempre questo principio:
 const IN_INGLESE = '\n\nThe user has set the app to English: speak English, and call them "Sir", '
     + 'unless they talk to you in another language — then follow theirs.';
 
+// Il giorno e l'ora di adesso: senza, "dopodomani" o "giovedì prossimo" sono
+// indovinelli, e una notifica per "stasera alle 9" ha bisogno di sapere
+// che giorno è stasera.
+function adesso() {
+    const ora = new Date();
+    return '\n\nAdesso è ' + ora.toLocaleDateString('it-IT', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}) +
+        ', ore ' + ora.toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'}) +
+        '. Per le date esatte usa il formato AAAA-MM-GG.';
+}
+
 export function buildSystemMessage() {
     return {
         role: 'system',
-        content: PROMPT_BASE + memoriaPerIlPrompt() + (getLingua() === 'en' ? IN_INGLESE : ''),
+        content: PROMPT_BASE + memoriaPerIlPrompt() + adesso() + (getLingua() === 'en' ? IN_INGLESE : ''),
     };
 }
 

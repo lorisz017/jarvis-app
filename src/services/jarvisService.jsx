@@ -5,7 +5,11 @@ import {
     parseReminderDetails,
     listReminders,
     cancelAllReminders,
+    programmaNotifica,
+    elencaNotifiche,
+    annullaNotifiche,
 } from './notificationsService';
+import {risolviGiorno, elencaEventi, modificaEvento, eliminaEvento} from './deviceActions';
 import {getLatestCommits} from "../core/github/commits";
 import {createGitHubRepo} from "../core/github/createRepo";
 import {deleteGitHubRepo} from "../core/github/deleteRepo";
@@ -219,6 +223,13 @@ export function buildToolContext(dallaSchermata) {
         ...dallaSchermata,
         searchWeb: searchWebForTool,
         playMusic: riproduciMusica,
+        scheduleNotification: programmaNotifica,
+        listNotifications: elencaNotifiche,
+        cancelNotifications: annullaNotifiche,
+        resolveDay: (parola) => risolviGiorno(parola, {ancheOggi: true}),
+        listCalendarEvents: elencaEventi,
+        updateCalendarEvent: modificaEvento,
+        deleteCalendarEvent: eliminaEvento,
         controlMusic: tastoMusica,
         rememberFact: aggiungiRicordo,
         scheduleReminder,

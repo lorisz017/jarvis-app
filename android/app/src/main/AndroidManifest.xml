@@ -28,6 +28,11 @@
        non lo lascia partire nemmeno dopo il sì nella finestra di sistema. -->
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <!-- Le notifiche programmate ("alle 16:50") arrivano al minuto solo con le
+       sveglie esatte: senza, Android può ritardarle per risparmiare batteria.
+       USE_EXACT_ALARM è concesso da solo da Android 13; prima basta l'altro. -->
+  <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
 
   <queries>
     <intent>
