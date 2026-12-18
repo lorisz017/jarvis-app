@@ -1033,14 +1033,13 @@ export default function Home() {
     // come il congedo. Dentro l'app la conversazione è qui e non ha bisogno
     // della bolla: si spegne solo l'interruttore. L'esito dice al modello
     // dov'era, così risponde giusto.
-    // "Chiudi la bolla" (detto da lui): dentro l'app toglie bolla e schermo
-    // condiviso e l'app resta aperta, con la conversazione; da fuori è
-    // come trascinarla su Rimuovi, dopo il saluto.
+    // "Chiudi la bolla" (detto da lui): dentro l'app spegne solo
+    // l'interruttore — conversazione e schermo condiviso restano come sono;
+    // da fuori è come "vai a dormire", cioè come trascinarla su Rimuovi.
     const chiudiBolla = () => {
         if (AppState.currentState === 'active') {
-            fermaSchermo();
             setIsOverlayEnabled(false);
-            return 'Bolla spenta e schermo non più condiviso. Sei dentro l\'app: la conversazione resta aperta.';
+            return 'Bolla spenta. Sei dentro l\'app: la conversazione resta aperta, e lo schermo condiviso, se c\'è, anche.';
         }
         congedo();
         return 'Eri nella bolla: saluta con una frase breve, poi smetti di ascoltare e la bolla se ne va.';
