@@ -158,6 +158,13 @@ class JarvisScreenService : Service() {
     override fun onDestroy() {
         chiuso = true
         instance = null
+        // Come per la bolla: la notifica si toglie a mano, se no su alcuni
+        // telefoni resta dopo che si è smesso di guardare.
+        try {
+            (getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager).cancel(NOTIFICATION_ID)
+        } catch (e: Exception) {
+            // Già tolta.
+        }
 
         val g = gestore
         val f = filo

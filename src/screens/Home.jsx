@@ -1000,28 +1000,27 @@ export default function Home() {
         // Andare a dormire vuol dire smettere di ascoltare: la conversazione
         // si chiude anche se la bolla è accesa, e la bolla resta lì come il
         // modo per risvegliarlo.
+        // Smettere di ascoltare vuol dire anche smettere di guardare: lo
+        // schermo condiviso senza nessuno che ascolta è solo una notifica.
+        fermaSchermo();
         fermaLive();
         stopJarvisVoice();
-        // Dormire vuol dire anche smettere di guardare: lo schermo condiviso
-        // senza nessuno che ascolta è solo una notifica che resta lì.
-        fermaSchermo();
 
-        // "Chiudi la bolla" da fuori: si chiude **tutto**, come togliendo
-        // l'app dalle recenti — bolla, schermo, servizi e processo, con le
-        // loro notifiche. Prima si spegne l'interruttore e gli si dà il tempo
-        // di salvarsi, se no alla prossima apertura la bolla tornerebbe.
+        // "Chiudi la bolla": via la bolla e la sua notifica, e basta. L'app
+        // non si chiude. Si spegne l'interruttore e si ferma il servizio
+        // subito, senza aspettare che lo faccia l'effetto dell'interruttore.
         if (togliBolla) {
             setIsOverlayEnabled(false);
-            await attesa(1500);
-            chiudiTuttoLApp();
+            hideOverlay();
             return;
         }
 
-        // Torna alla schermata iniziale del telefono, come il tasto Home: si
-        // manda dietro, non si chiude. Chiuderla vorrebbe dire, per Android,
-        // toglierla dalle recenti — e da lì si ferma tutto, bolla compresa,
-        // mentre la bolla deve restare come il modo per risvegliarlo.
-        mandaAppDietro();
+        // "Vai a dormire" chiude **tutto**, come togliere l'app dalle recenti
+        // (detto da lui): conversazione, schermo, bolla, servizi e processo,
+        // con le loro notifiche. Restano le notifiche programmate, che tiene
+        // Android. L'interruttore della bolla non si tocca: alla prossima
+        // apertura la bolla c'è, come prima.
+        chiudiTuttoLApp();
     };
 
     // "Chiudi la bolla". Fuori dall'app vuol dire smettere di ascoltare e
@@ -1033,10 +1032,13 @@ export default function Home() {
         if (!bollaAccesaRef.current) return 'La bolla era già spenta.';
         if (AppState.currentState !== 'active') {
             congedo({togliBolla: true});
-            return 'Eri nella bolla, fuori dall\'app: saluta con una frase breve, poi l\'app si chiude del tutto, bolla compresa.';
+            return 'Eri nella bolla, fuori dall\'app: saluta con una frase breve, poi smetti di ascoltare e di guardare lo schermo, e la bolla se ne va.';
         }
+        // Dentro l'app la conversazione resta; lo schermo condiviso no,
+        // perché senza bolla non c'è niente da guardare fuori dall'app.
+        fermaSchermo();
         setIsOverlayEnabled(false);
-        return 'Bolla spenta. Sei dentro l\'app, quindi la conversazione resta aperta qui.';
+        return 'Bolla spenta e schermo non più condiviso. Sei dentro l\'app, quindi la conversazione resta aperta qui.';
     };
 
     // L'azione risponde **subito**: la conversazione aspetta l'esito di ogni

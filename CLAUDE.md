@@ -894,14 +894,19 @@ conversazione perde.
   è ancora passata). La riga ora riguarda l'evento dopo un minuto e mezzo:
   "ricomparso" = la sincronizzazione l'ha rimesso; "ancora sparito" con
   Google che lo mostra = la cancellazione non è mai arrivata a Google.
-- **Dopo la #43, chiesto da lui**: chiudendo la bolla mentre guardava lo
-  schermo restavano la notifica dello schermo condiviso e quella della
-  bolla, vuota. Ora **"chiudi la bolla" da fuori chiude tutto** come la
-  chiusura dalle recenti (`chiudiTutto` → `ChiusuraTotale`), dopo aver
-  spento l'interruttore e aspettato che si salvi; le notifiche programmate
-  restano perché le tiene Android. **"Vai a dormire" ferma anche lo schermo
-  condiviso**, e la notifica della bolla dice "In attesa: tocchi la bolla
-  per parlare" invece di "In ascolto" quando non ascolta.
+- **Dopo la #43, chiesto da lui (e corretto dopo un mio malinteso)**:
+  - **"Vai a dormire" chiude tutto**, come la chiusura dalle recenti
+    (`chiudiTutto` → `ChiusuraTotale`): conversazione, schermo, bolla,
+    servizi, processo e notifiche. Restano le notifiche programmate (le
+    tiene Android). L'interruttore della bolla non si tocca.
+  - **"Chiudi la bolla"** smette di guardare lo schermo e toglie la bolla
+    con la **sola** sua notifica; l'app **non** si chiude. Dentro l'app
+    spegne bolla e schermo, la conversazione continua.
+  - La notifica della bolla restava appesa e vuota: ora i due servizi la
+    tolgono a mano in `onDestroy`, e il cambio di testo ("In attesa" /
+    "In ascolto") non la ripubblica più a servizio chiuso.
+  - Avevo prima capito il contrario (bolla = chiudi tutto): **lui ha
+    corretto**. Il malinteso è stato fermato prima di una build.
 - **(Era da fare, ora fatto)** Il **calendario completo**. Oggi sa solo aggiungere
   (`create_calendar_event`) e legge gli impegni di oggi solo per il
   riepilogo. Servono tre azioni, tutte JavaScript con `expo-calendar`

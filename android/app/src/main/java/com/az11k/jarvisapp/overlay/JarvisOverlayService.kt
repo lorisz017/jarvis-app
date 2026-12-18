@@ -166,7 +166,28 @@ class JarvisOverlayService : Service() {
         params = null
         windowManager = null
         instance = null
+        // La notifica si toglie a mano: su Xiaomi, chiusa la bolla, restava
+        // a volte appesa e vuota, senza più nessun servizio dietro.
+        togliNotifica()
         super.onDestroy()
+    }
+
+    private fun togliNotifica() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                stopForeground(STOP_FOREGROUND_REMOVE)
+            } else {
+                @Suppress("DEPRECATION")
+                stopForeground(true)
+            }
+        } catch (e: Exception) {
+            // Non era in primo piano: niente da togliere.
+        }
+        try {
+            (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).cancel(NOTIFICATION_ID)
+        } catch (e: Exception) {
+            // Già tolta.
+        }
     }
 
     // Se la notifica dice "in ascolto" o "in attesa". Parte da "in attesa":
@@ -195,6 +216,9 @@ class JarvisOverlayService : Service() {
 
     /** Cambia solo il testo della notifica, se è cambiato lo stato. */
     fun aggiornaNotifica(ascolta: Boolean) {
+        // Solo un servizio ancora vivo: ripubblicarla dopo la chiusura la
+        // lascerebbe lì da sola, senza niente che la tolga.
+        if (instance !== this) return
         if (ascolta == inAscolto) return
         inAscolto = ascolta
         try {
