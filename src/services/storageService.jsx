@@ -6,6 +6,16 @@ const STATE_FILE = `${FileSystem.documentDirectory}jarvis-state.json`;
 // utile senza far crescere il file all'infinito.
 const MAX_PERSISTED_MESSAGES = 40;
 
+export const BUONGIORNO_PREDEFINITO = {
+    attivo: false,
+    ora: 8,
+    minuto: 0,
+    meteo: true,
+    impegni: true,
+    notifiche: true,
+    spesa: false,
+};
+
 export const DEFAULT_STATE = {
     messages: [],
     isVoiceEnabled: true,
@@ -23,7 +33,25 @@ export const DEFAULT_STATE = {
     vistaContinua: false,
     // La lingua dell'interfaccia. Vuota vuol dire "segui il telefono".
     lingua: '',
+    // Il buongiorno: una notifica ogni mattina all'ora scelta, e toccandola
+    // lui dice le cose scelte qui.
+    buongiorno: BUONGIORNO_PREDEFINITO,
 };
+
+function buongiornoValido(b) {
+    const x = b && typeof b === 'object' ? b : {};
+    const bool = (v, d) => (typeof v === 'boolean' ? v : d);
+    const num = (v, min, max, d) => (Number.isInteger(v) && v >= min && v <= max ? v : d);
+    return {
+        attivo: bool(x.attivo, false),
+        ora: num(x.ora, 0, 23, 8),
+        minuto: num(x.minuto, 0, 59, 0),
+        meteo: bool(x.meteo, true),
+        impegni: bool(x.impegni, true),
+        notifiche: bool(x.notifiche, true),
+        spesa: bool(x.spesa, false),
+    };
+}
 
 export async function loadState() {
     try {
@@ -54,6 +82,7 @@ export async function loadState() {
             homeCity: typeof saved.homeCity === 'string' && saved.homeCity ? saved.homeCity : DEFAULT_STATE.homeCity,
             vistaContinua: typeof saved.vistaContinua === 'boolean' ? saved.vistaContinua : false,
             lingua: saved.lingua === 'it' || saved.lingua === 'en' ? saved.lingua : '',
+            buongiorno: buongiornoValido(saved.buongiorno),
         };
     } catch (error) {
         console.warn('Lettura stato salvato:', error);
@@ -72,6 +101,7 @@ export async function saveState({
     apriConversazioneAllAvvio,
     vistaContinua,
     lingua,
+    buongiorno,
 }) {
     try {
         const persistable = (messages || [])
@@ -91,6 +121,7 @@ export async function saveState({
                 apriConversazioneAllAvvio,
                 vistaContinua,
                 lingua,
+                buongiorno,
             })
         );
     } catch (error) {

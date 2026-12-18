@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
+import {getLingua} from '../utils/lingua';
 
 export async function initNotifications() {
     if (!Device.isDevice) return;
@@ -39,10 +40,68 @@ export async function scheduleReminder(message, seconds) {
     });
 }
 
+// Annulla i promemoria e le notifiche programmate, ma non il buongiorno:
+// quello si accende e si spegne dalle impostazioni, non a voce.
 export async function cancelAllReminders() {
-    const pending = await Notifications.getAllScheduledNotificationsAsync();
-    await Notifications.cancelAllScheduledNotificationsAsync();
+    const pending = (await Notifications.getAllScheduledNotificationsAsync())
+        .filter((n) => !n.content?.data?.buongiorno);
+    for (const n of pending) await Notifications.cancelScheduledNotificationAsync(n.identifier);
     return pending.length;
+}
+
+// ============================================================
+// IL BUONGIORNO — una notifica ogni mattina all'ora scelta nelle
+// impostazioni. Il testo non contiene il riepilogo: quello si prepara al
+// tocco, così meteo e impegni sono quelli di quel momento e non quelli
+// della sera prima.
+// ============================================================
+
+const ID_BUONGIORNO = 'jarvis-buongiorno';
+
+export async function programmaBuongiorno(b) {
+    try {
+        await Notifications.cancelScheduledNotificationAsync(ID_BUONGIORNO);
+    } catch (error) {
+        // Non c'era.
+    }
+    if (!b?.attivo) return;
+    const inglese = getLingua() === 'en';
+    await Notifications.scheduleNotificationAsync({
+        identifier: ID_BUONGIORNO,
+        content: {
+            title: 'J.A.R.V.I.S.',
+            body: inglese
+                ? 'Good morning, Sir. Your briefing is ready: tap to hear it.'
+                : 'Buongiorno, Signore. Il riepilogo della giornata è pronto: tocchi per ascoltarlo.',
+            sound: 'default',
+            priority: Notifications.AndroidNotificationPriority.HIGH,
+            data: {buongiorno: true},
+        },
+        trigger: {type: 'daily', hour: b.ora, minute: b.minuto},
+    });
+}
+
+/** Le notifiche che arriveranno oggi, per il buongiorno: testo e ora. */
+export async function notificheDiOggi() {
+    const adesso = new Date();
+    const oggi = adesso.getDay();
+    const fine = new Date(adesso);
+    fine.setHours(23, 59, 59, 999);
+    const hm = (h, m) => `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    const programmate = await Notifications.getAllScheduledNotificationsAsync();
+    const righe = [];
+    for (const n of programmate) {
+        if (n.content?.data?.buongiorno) continue;
+        const t = n.trigger || {};
+        const testo = n.content?.body || '';
+        if (t.type === 'daily') righe.push({quando: hm(t.hour, t.minute), testo});
+        else if (t.type === 'weekly' && t.weekday === oggi + 1) righe.push({quando: hm(t.hour, t.minute), testo});
+        else {
+            const d = new Date(t.date ?? t.value ?? NaN);
+            if (!Number.isNaN(d.getTime()) && d >= adesso && d <= fine) righe.push({quando: hm(d.getHours(), d.getMinutes()), testo});
+        }
+    }
+    return righe.sort((a, b) => a.quando.localeCompare(b.quando));
 }
 
 // Promemoria ancora in attesa. L'orario si indica solo quando il trigger
@@ -162,7 +221,8 @@ export async function programmaNotifica({testo, titolo, secondi, giornoData, ora
 
 /** Le notifiche in attesa, ognuna con il suo quando e la sua ripetizione. */
 export async function elencaNotifiche() {
-    const programmate = await Notifications.getAllScheduledNotificationsAsync();
+    const programmate = (await Notifications.getAllScheduledNotificationsAsync())
+        .filter((n) => !n.content?.data?.buongiorno);
     if (!programmate.length) return 'Non ci sono notifiche né promemoria in attesa.';
     const righe = programmate.map((n) => {
         const t = n.trigger || {};
@@ -184,7 +244,8 @@ export async function annullaNotifiche(filtro) {
         const tutte = await cancelAllReminders();
         return tutte ? `Annullate tutte le notifiche in attesa (${tutte}).` : 'Non c\'era niente da annullare.';
     }
-    const programmate = await Notifications.getAllScheduledNotificationsAsync();
+    const programmate = (await Notifications.getAllScheduledNotificationsAsync())
+        .filter((n) => !n.content?.data?.buongiorno);
     const scelte = programmate.filter((n) =>
         `${n.content?.title || ''} ${n.content?.body || ''}`.toLowerCase().includes(cercato));
     for (const n of scelte) await Notifications.cancelScheduledNotificationAsync(n.identifier);

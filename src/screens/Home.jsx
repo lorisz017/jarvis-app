@@ -36,6 +36,8 @@ import {setNativeAlarm, setNativeTimer, getWeatherByCity, createCalendarEvent} f
 import {openApp, startNavigation} from '../services/appLauncher';
 import {callContact, sendWhatsAppToContact} from '../services/contactsService';
 import {loadState, saveState, DEFAULT_STATE} from '../services/storageService';
+import * as Notifications from 'expo-notifications';
+import {programmaBuongiorno} from '../services/notificationsService';
 import {
     LiveSession,
     isLiveSupported,
@@ -137,6 +139,12 @@ export default function Home() {
     const [isVoiceEnabled, setIsVoiceEnabled] = useState(true);
     // Città usata dal briefing di apertura per il meteo
     const [homeCity, setHomeCity] = useState(DEFAULT_STATE.homeCity);
+    const [buongiorno, setBuongiorno] = useState(DEFAULT_STATE.buongiorno);
+    // Toccata la notifica del buongiorno: appena la conversazione è in
+    // ascolto, lui dice il riepilogo con le parti scelte.
+    const buongiornoPendenteRef = useRef(false);
+    const buongiornoApertoRef = useRef(false);
+    const [giroBuongiorno, setGiroBuongiorno] = useState(0);
     const [isBriefingEnabled, setIsBriefingEnabled] = useState(true);
     // Voce Deepgram scelta nelle impostazioni; vuota = scelta automatica
     const [voiceName, setVoiceName] = useState('');
@@ -309,6 +317,7 @@ export default function Home() {
             setIsCommandModeEnabled(saved.isCommandModeEnabled);
             setApriConversazioneAllAvvio(saved.apriConversazioneAllAvvio);
             setVistaContinua(saved.vistaContinua);
+            setBuongiorno(saved.buongiorno);
             // Senza una scelta salvata si segue il telefono.
             setLingua(saved.lingua || linguaDelTelefono());
             if (!saved.isCommandModeEnabled) setModalita('conversazione');
@@ -331,6 +340,7 @@ export default function Home() {
             apriConversazioneAllAvvio,
             vistaContinua,
             lingua,
+            buongiorno,
         });
     }, [
         isStateLoaded,
@@ -344,7 +354,16 @@ export default function Home() {
         apriConversazioneAllAvvio,
         vistaContinua,
         lingua,
+        buongiorno,
     ]);
+
+    // La notifica del buongiorno segue le impostazioni: si riprogramma a
+    // ogni cambio di orario o d'interruttore, e anche al cambio di lingua,
+    // perché il testo della notifica la segue.
+    useEffect(() => {
+        if (!isStateLoaded) return;
+        programmaBuongiorno(buongiorno).catch((error) => console.warn('Buongiorno:', error));
+    }, [isStateLoaded, buongiorno, lingua]);
 
     const startPulsing = () => {
         Animated.loop(
@@ -518,6 +537,74 @@ export default function Home() {
             }
         })();
     }, [isStateLoaded, modalita, statoLive, giroApertura]);
+
+    // === Il buongiorno ===
+    // La notifica toccata: con l'app viva arriva come evento, con l'app
+    // chiusa la si trova all'avvio come "ultima risposta" — e la si cancella
+    // subito, se no ogni apertura successiva ripeterebbe il buongiorno.
+    useEffect(() => {
+        if (!isStateLoaded) return;
+        const avvia = () => {
+            buongiornoPendenteRef.current = true;
+            buongiornoApertoRef.current = false;
+            // Il riepilogo d'apertura di sempre lascia il posto a questo.
+            briefingDoneRef.current = true;
+            setGiroBuongiorno((g) => g + 1);
+        };
+        const eBuongiorno = (r) => Boolean(r?.notification?.request?.content?.data?.buongiorno);
+        const iscrizione = Notifications.addNotificationResponseReceivedListener((r) => {
+            if (!eBuongiorno(r)) return;
+            Notifications.clearLastNotificationResponseAsync?.().catch(() => {});
+            avvia();
+        });
+        Notifications.getLastNotificationResponseAsync()
+            .then((r) => {
+                if (!eBuongiorno(r)) return;
+                Notifications.clearLastNotificationResponseAsync?.().catch(() => {});
+                avvia();
+            })
+            .catch(() => {});
+        return () => iscrizione.remove();
+    }, [isStateLoaded]);
+
+    // Appena c'è una conversazione in ascolto, lui dice il buongiorno con le
+    // parti scelte nelle impostazioni. Se è chiusa la si apre, una volta
+    // sola: se non si apre, si lascia perdere invece di riprovare in tondo.
+    useEffect(() => {
+        if (!isStateLoaded || !buongiornoPendenteRef.current || serveLaChiave) return;
+
+        const riepilogo = () => buildBriefing(homeCity, buongiorno);
+
+        if (modalita === 'conversazione') {
+            if (statoLive === 'spenta') {
+                if (buongiornoApertoRef.current) {
+                    buongiornoPendenteRef.current = false;
+                    return;
+                }
+                buongiornoApertoRef.current = true;
+                apriSeChiusa();
+                return;
+            }
+            if (statoLive !== 'attiva' || !sessioneLiveRef.current) return;
+            buongiornoPendenteRef.current = false;
+            riepilogo()
+                .then((testo) => sessioneLiveRef.current?.sendText(
+                    '[BUONGIORNO — ha toccato la notifica del mattino, non sta parlando lui] ' +
+                    'Gli dia il buongiorno e gli riferisca questo con parole sue, in poche frasi, ' +
+                    'senza leggere etichette: ' + testo
+                ))
+                .catch((error) => console.warn('Buongiorno:', error));
+            return;
+        }
+
+        buongiornoPendenteRef.current = false;
+        riepilogo()
+            .then(async (testo) => {
+                setChatHistory((prev) => [...prev, {role: 'assistant', content: testo}]);
+                await speak(testo);
+            })
+            .catch((error) => console.warn('Buongiorno:', error));
+    }, [isStateLoaded, giroBuongiorno, statoLive, modalita, serveLaChiave]);
 
     const openCamera = async () => {
         try {
@@ -1832,6 +1919,8 @@ export default function Home() {
                 onToggleApriAllAvvio={() => setApriConversazioneAllAvvio((p) => !p)}
                 vistaContinua={vistaContinua}
                 onToggleVistaContinua={() => setVistaContinua((p) => !p)}
+                buongiorno={buongiorno}
+                onCambiaBuongiorno={(cambi) => setBuongiorno((p) => ({...p, ...cambi}))}
                 lingua={lingua}
                 onCambiaLingua={setLingua}
                 memoria={memoria}

@@ -1,4 +1,6 @@
 import {getWeatherByCity, getTodayEvents} from './deviceActions';
+import {notificheDiOggi} from './notificationsService';
+import {leggiLista} from './listeService';
 
 function greetingForHour(hour) {
     if (hour < 5) return 'Buonanotte';
@@ -22,15 +24,20 @@ function describeEvents(events) {
 // città impostata e impegni del giorno. Ogni pezzo è indipendente: se il
 // meteo o il calendario non rispondono, il briefing viene comunque dato con
 // quello che è riuscito a recuperare.
-export async function buildBriefing(homeCity) {
+//
+// Il buongiorno usa lo stesso riepilogo, con le parti scelte nelle
+// impostazioni: `parti` dice quali. Senza, è il riepilogo di sempre.
+export async function buildBriefing(homeCity, parti = {meteo: true, impegni: true}) {
     const now = new Date();
     const time = now.toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'});
 
     const parts = [`${greetingForHour(now.getHours())}, Signore. Sono le ${time}.`];
 
-    const [weather, events] = await Promise.all([
-        getWeatherByCity(homeCity).catch(() => null),
-        getTodayEvents().catch(() => null),
+    const [weather, events, notifiche, spesa] = await Promise.all([
+        parti.meteo ? getWeatherByCity(homeCity).catch(() => null) : null,
+        parti.impegni ? getTodayEvents().catch(() => null) : null,
+        parti.notifiche ? notificheDiOggi().catch(() => null) : null,
+        parti.spesa ? leggiLista('spesa').catch(() => null) : null,
     ]);
 
     if (weather) {
@@ -42,6 +49,14 @@ export async function buildBriefing(homeCity) {
     if (events) {
         parts.push(describeEvents(events));
     }
+
+    if (notifiche) {
+        parts.push(notifiche.length
+            ? `Promemoria di oggi: ${notifiche.map((n) => `alle ${n.quando}, ${n.testo}`).join('; ')}.`
+            : 'Nessun promemoria per oggi.');
+    }
+
+    if (spesa) parts.push(spesa);
 
     return parts.join(' ');
 }

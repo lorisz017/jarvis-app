@@ -254,6 +254,8 @@ export default function SettingsModal({
                                           onToggleApriAllAvvio,
                                           vistaContinua,
                                           onToggleVistaContinua,
+                                          buongiorno,
+                                          onCambiaBuongiorno,
                                           lingua,
                                           onCambiaLingua,
                                           memoria,
@@ -446,6 +448,63 @@ export default function SettingsModal({
                                     value={isBriefingEnabled}
                                     onToggle={() => setIsBriefingEnabled(!isBriefingEnabled)}
                                 />
+
+                                {buongiorno ? (
+                                <>
+                                <Text style={styles.settingsSectionTitle}>{scegli('BUONGIORNO', 'GOOD MORNING')}</Text>
+                                <ToggleRow
+                                    label={scegli('Buongiorno ogni mattina', 'Good morning every day')}
+                                    value={buongiorno.attivo}
+                                    onToggle={() => onCambiaBuongiorno?.({attivo: !buongiorno.attivo})}
+                                />
+                                <Text style={styles.settingsHint}>
+                                    {scegli(
+                                        "A quest'ora arriva una notifica: toccandola J.A.R.V.I.S. le dice le cose scelte qui sotto, con la sua voce.",
+                                        'At this time a notification arrives: tap it and J.A.R.V.I.S. tells you the things chosen below, in its own voice.'
+                                    )}
+                                </Text>
+                                <View style={styles.settingsTabRow}>
+                                    {[
+                                        {etichetta: '− 1h', cambio: {ora: (buongiorno.ora + 23) % 24}},
+                                        {etichetta: '+ 1h', cambio: {ora: (buongiorno.ora + 1) % 24}},
+                                        {etichetta: '− 5′', cambio: {minuto: (buongiorno.minuto + 55) % 60}},
+                                        {etichetta: '+ 5′', cambio: {minuto: (buongiorno.minuto + 5) % 60}},
+                                    ].map((tasto) => (
+                                        <TastoLiquido
+                                            key={tasto.etichetta}
+                                            raggio={12}
+                                            style={styles.settingsTab}
+                                            onPress={() => onCambiaBuongiorno?.(tasto.cambio)}
+                                        >
+                                            <Text style={styles.settingsTabText}>{tasto.etichetta}</Text>
+                                        </TastoLiquido>
+                                    ))}
+                                </View>
+                                <Text style={[styles.settingsHint, {textAlign: 'center', fontSize: 22, letterSpacing: 3}]}>
+                                    {`${String(buongiorno.ora).padStart(2, '0')}:${String(buongiorno.minuto - (buongiorno.minuto % 5)).padStart(2, '0')}`}
+                                </Text>
+                                <ToggleRow
+                                    label={scegli('Il meteo', 'The weather')}
+                                    value={buongiorno.meteo}
+                                    onToggle={() => onCambiaBuongiorno?.({meteo: !buongiorno.meteo})}
+                                />
+                                <ToggleRow
+                                    label={scegli('Gli impegni del giorno', "The day's appointments")}
+                                    value={buongiorno.impegni}
+                                    onToggle={() => onCambiaBuongiorno?.({impegni: !buongiorno.impegni})}
+                                />
+                                <ToggleRow
+                                    label={scegli('Le notifiche di oggi', "Today's notifications")}
+                                    value={buongiorno.notifiche}
+                                    onToggle={() => onCambiaBuongiorno?.({notifiche: !buongiorno.notifiche})}
+                                />
+                                <ToggleRow
+                                    label={scegli('La lista della spesa', 'The shopping list')}
+                                    value={buongiorno.spesa}
+                                    onToggle={() => onCambiaBuongiorno?.({spesa: !buongiorno.spesa})}
+                                />
+                                </>
+                                ) : null}
 
                                 <Text style={styles.settingsSectionTitle}>{scegli('VOCE', 'VOICE')}</Text>
                                 <ToggleRow
