@@ -1039,7 +1039,14 @@ export default function Home() {
     const chiudiBolla = () => {
         if (AppState.currentState === 'active') {
             setIsOverlayEnabled(false);
-            return 'Bolla spenta. Sei dentro l\'app: la conversazione resta aperta, e lo schermo condiviso, se c\'è, anche.';
+            // Senza bolla, uscire dall'app chiude la conversazione e con lei
+            // la condivisione: lo si dice adesso, non dopo (detto da lui).
+            if (schermoAttivoRef.current) {
+                return 'Bolla spenta, senza chiedere conferma. Lo schermo è ancora condiviso: dillo ' +
+                    'all\'utente con una frase sola, per esempio "Va bene, chiudo la bolla. Tenga ' +
+                    'presente che se uscirà dall\'app la condivisione dello schermo si disattiverà da sola."';
+            }
+            return 'Bolla spenta. Sei dentro l\'app: la conversazione resta aperta.';
         }
         congedo();
         return 'Eri nella bolla: saluta con una frase breve, poi smetti di ascoltare e la bolla se ne va.';

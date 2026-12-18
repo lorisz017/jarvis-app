@@ -899,9 +899,12 @@ conversazione perde.
   - **"Vai a dormire"**: dentro l'app smette di ascoltare e va alla
     schermata iniziale; **da fuori** (dalla bolla) chiude la bolla, come
     Rimuovi.
-  - **"Chiudi la bolla"**: dentro l'app spegne **solo l'interruttore** —
-    conversazione e schermo condiviso restano; da fuori è come "vai a
-    dormire", cioè come Rimuovi.
+  - **"Chiudi la bolla"**: dentro l'app spegne **solo l'interruttore**,
+    senza chiedere conferma — conversazione e schermo condiviso restano; se
+    lo schermo è condiviso **lo avvisa**: uscendo dall'app la condivisione
+    si disattiverà da sola (ed è vero: senza bolla l'uscita chiude la
+    conversazione e la vista). Da fuori è come "vai a dormire", cioè come
+    Rimuovi.
   - **Rimuovi** (e i due comandi detti da fuori): smette di ascoltare e di
     guardare lo schermo, la bolla se ne va con la **sola** sua notifica
     "in ascolto". **Le notifiche programmate restano.** Il processo non si
