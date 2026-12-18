@@ -125,6 +125,19 @@
       </intent-filter>
     </activity>
 
+    <!-- Il riquadro nelle impostazioni rapide: un tocco apre la bolla in
+         ascolto, come la pressione lunga sul tasto di accensione. -->
+    <service
+            android:name=".overlay.JarvisTileService"
+            android:exported="true"
+            android:label="J.A.R.V.I.S."
+            android:icon="@drawable/ic_jarvis_notification"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+      <intent-filter>
+        <action android:name="android.service.quicksettings.action.QS_TILE" />
+      </intent-filter>
+    </service>
+
     <service
             android:name=".overlay.JarvisScreenService"
             android:exported="false"
