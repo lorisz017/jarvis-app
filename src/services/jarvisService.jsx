@@ -16,7 +16,7 @@ import {createGitHubRepo} from "../core/github/createRepo";
 import {deleteGitHubRepo} from "../core/github/deleteRepo";
 import {TOOLS, executeTool} from './tools';
 import {searchWithDuckDuckGo, searchWithGemini, searchWebForTool, hasGeminiKey} from './webSearchService';
-import {bringAppToFront, riproduciMusica, tastoMusica} from './overlayService';
+import {bringAppToFront, riproduciMusica, tastoMusica, comandoTelefono} from './overlayService';
 import {requestGeminiCompletion, hasGeminiChat} from './geminiChatService';
 import {chiave} from './chiaviService';
 import {aggiungiRicordo} from './memoryService';
@@ -235,6 +235,7 @@ export function buildToolContext(dallaSchermata) {
         readList: leggiLista,
         removeFromList: togliDallaLista,
         controlMusic: tastoMusica,
+        phone: comandoTelefono,
         rememberFact: aggiungiRicordo,
         scheduleReminder,
         listReminders,

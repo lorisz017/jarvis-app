@@ -32,6 +32,10 @@
        sveglie esatte: senza, Android può ritardarle per risparmiare batteria.
        USE_EXACT_ALARM è concesso da solo da Android 13; prima basta l'altro. -->
   <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+  <!-- I comandi del telefono: "non disturbare" e luminosità. Tutti e due si
+       concedono a mano da una schermata di Android, la prima volta. -->
+  <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+  <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
   <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
 
   <queries>

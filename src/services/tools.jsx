@@ -294,6 +294,37 @@ export const TOOLS = [
     {
         type: 'function',
         function: {
+            name: 'phone_control',
+            description:
+                'Comandi del telefono: torcia ("accendi la torcia"), volume ("alza il volume", ' +
+                '"volume della suoneria al 30%", "silenzia la musica"), non disturbare ("attiva ' +
+                'non disturbare", "toglilo"), luminosità ("luminosità al massimo", "automatica").',
+            parameters: {
+                type: 'object',
+                properties: {
+                    control: {type: 'string', enum: ['torch', 'volume', 'do_not_disturb', 'brightness']},
+                    on: {type: 'boolean', description: 'Torcia e non disturbare: true accende, false spegne'},
+                    stream: {
+                        type: 'string',
+                        enum: ['media', 'ring', 'alarm', 'call'],
+                        description: 'Quale volume: media (musica e video, predefinito), ring (suoneria), alarm (sveglia), call (chiamata)',
+                    },
+                    change: {
+                        type: 'string',
+                        enum: ['up', 'down', 'mute', 'set'],
+                        description: 'Volume: up, down, mute, oppure set con level',
+                    },
+                    level: {type: 'integer', description: 'Livello in percentuale, da 0 a 100 (volume o luminosità)'},
+                    total_silence: {type: 'boolean', description: 'Non disturbare: true blocca proprio tutto, anche sveglie e chiamate importanti'},
+                    auto: {type: 'boolean', description: 'Luminosità: true per quella automatica'},
+                },
+                required: ['control'],
+            },
+        },
+    },
+    {
+        type: 'function',
+        function: {
             name: 'manage_list',
             description:
                 'Le liste salvate sul telefono: la spesa, le cose da fare, i regali… ' +
@@ -485,6 +516,46 @@ export const TOOLS = [
 
 const two = (n) => String(n).padStart(2, '0');
 
+const PERMESSO = 'Android chiede un permesso che si dà una volta sola: ho aperto la ' +
+    'schermata giusta. Spiega all\'utente di attivare J.A.R.V.I.S. lì, tornare indietro e ' +
+    'richiedere: da quel momento funziona sempre.';
+
+async function eseguiComandoTelefono(ctx, args) {
+    const c = args.control;
+    if (c === 'torch') {
+        const r = await ctx.phone('torcia', args.on === false ? 'spenta' : 'accesa');
+        if (r === 'ok') return args.on === false ? 'Torcia spenta.' : 'Torcia accesa.';
+        if (r === 'senza flash') return 'Questo telefono non ha un flash da usare come torcia.';
+        return 'La torcia non si accende mentre la fotocamera è in uso: va chiusa prima la vista.';
+    }
+    if (c === 'volume') {
+        const flusso = {ring: 'suoneria', alarm: 'sveglia', call: 'chiamata'}[args.stream] || 'musica';
+        const azione = {up: 'su', down: 'giu', mute: 'muto'}[args.change] || 'imposta';
+        const r = await ctx.phone('volume', flusso, azione, args.level ?? 50);
+        if (r === 'permesso') return PERMESSO;
+        if (String(r).startsWith('ok:')) return `Volume ${flusso === 'musica' ? 'multimediale' : `della ${flusso}`} al ${r.slice(3)}%.`;
+        return `Non sono riuscito a cambiare il volume: ${r}.`;
+    }
+    if (c === 'do_not_disturb') {
+        const modo = args.on === false ? 'spento' : args.total_silence ? 'silenzio' : 'acceso';
+        const r = await ctx.phone('nondisturbare', modo);
+        if (r === 'permesso') return PERMESSO;
+        if (r === 'ok') {
+            return modo === 'spento' ? 'Non disturbare disattivato.'
+                : modo === 'silenzio' ? 'Non disturbare attivo, in silenzio totale.'
+                    : 'Non disturbare attivo: passano solo le cose importanti.';
+        }
+        return `Non sono riuscito a cambiare "non disturbare": ${r}.`;
+    }
+    if (c === 'brightness') {
+        const r = await ctx.phone('luminosita', '', '', args.auto ? -1 : (args.level ?? 50));
+        if (r === 'permesso') return PERMESSO;
+        if (r === 'ok') return args.auto ? 'Luminosità automatica.' : `Luminosità al ${args.level ?? 50}%.`;
+        return `Non sono riuscito a cambiare la luminosità: ${r}.`;
+    }
+    return 'Comando del telefono sconosciuto.';
+}
+
 // Esegue una singola azione richiesta dal modello e restituisce la frase da
 // dire all'utente. Gli errori vengono lasciati salire: chi chiama decide come
 // raccontarli.
@@ -578,6 +649,8 @@ export async function executeTool(name, args, ctx) {
         case 'open_telegram':
             await ctx.openTelegram();
             return 'Apro Telegram.';
+        case 'phone_control':
+            return eseguiComandoTelefono(ctx, args);
         case 'manage_list':
             if (args.action === 'add') return ctx.addToList(args.list, args.items);
             if (args.action === 'remove') return ctx.removeFromList(args.list, args.items, false);

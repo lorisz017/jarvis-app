@@ -291,6 +291,24 @@ class JarvisOverlayModule(private val contesto: ReactApplicationContext) :
         ChiusuraTotale.esegui(contesto)
     }
 
+    /** I comandi del telefono (vedi Telefono.kt). */
+    @ReactMethod
+    fun telefono(comando: String, a: String, b: String, numero: Double, promise: Promise) {
+        try {
+            promise.resolve(
+                when (comando) {
+                    "torcia" -> Telefono.torcia(contesto, a == "accesa")
+                    "volume" -> Telefono.volume(contesto, a, b, numero.toInt())
+                    "nondisturbare" -> Telefono.nonDisturbare(contesto, a)
+                    "luminosita" -> Telefono.luminosita(contesto, numero.toInt())
+                    else -> "comando sconosciuto"
+                }
+            )
+        } catch (e: Exception) {
+            promise.resolve(e.message ?: e.javaClass.simpleName)
+        }
+    }
+
     /** Musica su Spotify (vedi Musica.kt): dice quale strada ha funzionato. */
     @ReactMethod
     fun riproduciMusica(cosa: String, tipo: String, artista: String, soloCerca: Boolean, promise: Promise) {

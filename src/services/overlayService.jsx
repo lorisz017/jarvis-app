@@ -113,6 +113,13 @@ export async function riproduciMusica(cosa, tipo = 'any', artista = '', soloCerc
     return modulo.riproduciMusica(String(cosa), String(tipo || 'any'), String(artista || ''), Boolean(soloCerca));
 }
 
+// I comandi del telefono: torcia, volume, non disturbare, luminosità. Il
+// nativo risponde con una parola ("ok", "ok:NN", "permesso", o l'errore).
+export async function comandoTelefono(comando, a = '', b = '', numero = 0) {
+    if (!modulo?.telefono) throw new Error('disponibile solo su Android');
+    return modulo.telefono(String(comando), String(a), String(b), Number(numero) || 0);
+}
+
 // Pausa, riprendi, avanti, indietro, su qualunque app stia suonando.
 export async function tastoMusica(azione) {
     if (!modulo?.tastoMusica) throw new Error('disponibile solo su Android');
