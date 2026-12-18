@@ -121,6 +121,9 @@ class OverlayBubbleView(context: Context) : View(context) {
         )
     }
 
+    // Il livello della voce ammorbidito fra un disegno e l'altro.
+    private var voce = 0f
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
 
@@ -136,10 +139,16 @@ class OverlayBubbleView(context: Context) : View(context) {
         val t = (System.currentTimeMillis() - avvio) / 1000f
         preparaSfumature(cx, cy, raggio, esterno, colore)
 
-        // 1. L'alone, che pulsa appena mentre ascolta o parla.
+        // La voce che sta uscendo, ammorbidita: sale subito con le sillabe e
+        // scende piano, come un ago che segue il suono.
+        val voceAdesso = JarvisAudioModule.livelloAdesso()
+        voce = if (voceAdesso > voce) voce * 0.4f + voceAdesso * 0.6f else voce * 0.82f + voceAdesso * 0.18f
+
+        // 1. L'alone, che pulsa appena mentre ascolta, e con le parole mentre parla.
         val vivo = state == STATE_LISTENING || state == STATE_SPEAKING
         pieno.shader = alone
-        pieno.alpha = if (vivo) (190 + 65 * sin(t * 4.0).toFloat()).toInt().coerceIn(0, 255) else 170
+        pieno.alpha = if (voce > 0.02f) (170 + 85 * voce).toInt().coerceIn(0, 255)
+            else if (vivo) (190 + 65 * sin(t * 4.0).toFloat()).toInt().coerceIn(0, 255) else 170
         canvas.drawCircle(cx, cy, esterno, pieno)
         pieno.alpha = 255
 
@@ -179,7 +188,11 @@ class OverlayBubbleView(context: Context) : View(context) {
         }
 
         // 5. Il nucleo: un punto di luce, più grande quando ascolta o parla.
-        val pulsazione = if (vivo) 0.30f + 0.06f * sin(t * 6.0).toFloat() else 0.27f
+        val pulsazione = when {
+            voce > 0.02f -> 0.28f + 0.16f * voce
+            vivo -> 0.30f + 0.06f * sin(t * 6.0).toFloat()
+            else -> 0.27f
+        }
         val rNucleo = raggio * pulsazione
         pieno.shader = RadialGradient(
             cx, cy, rNucleo,

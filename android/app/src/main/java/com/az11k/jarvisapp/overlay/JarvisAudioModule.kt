@@ -45,6 +45,46 @@ class JarvisAudioModule(private val contesto: ReactApplicationContext) :
          * quello che non serve più si butta invece di uscire in ritardo.
          */
         private const val BYTE_PER_FETTA = FREQUENZA_RISPOSTA * 2 / 25
+
+        /**
+         * Quanto è forte la voce che sta uscendo adesso, da 0 a 1. Si misura
+         * fetta per fetta nel momento in cui va all'altoparlante, quindi va a
+         * tempo con quello che si sente, non con quando arriva da Google. La
+         * leggono la bolla (direttamente) e il radar (da JavaScript), per
+         * pulsare con le parole.
+         */
+        @Volatile private var livelloVoce = 0f
+        @Volatile private var livelloAlle = 0L
+
+        fun livelloAdesso(): Float {
+            // Una misura vecchia vuol dire che ha smesso di parlare.
+            return if (System.currentTimeMillis() - livelloAlle > 200) 0f else livelloVoce
+        }
+
+        private fun misura(dati: ByteArray, da: Int, quanti: Int) {
+            var somma = 0.0
+            var campioni = 0
+            var i = da
+            val fine = da + quanti - 1
+            while (i < fine) {
+                val campione = ((dati[i + 1].toInt() shl 8) or (dati[i].toInt() and 0xFF)).toShort().toInt()
+                somma += campione.toDouble() * campione
+                campioni++
+                i += 2
+            }
+            if (campioni == 0) return
+            val rms = Math.sqrt(somma / campioni) / 32768.0
+            // La voce parlata sta più o meno fra 0,02 e 0,2: la si porta fra
+            // 0 e 1 perché il movimento si veda senza saturare.
+            livelloVoce = (rms * 5.0).coerceIn(0.0, 1.0).toFloat()
+            livelloAlle = System.currentTimeMillis()
+        }
+    }
+
+    /** Per il radar: il livello della voce adesso, da 0 a 1. */
+    @ReactMethod
+    fun livelloVoce(promise: com.facebook.react.bridge.Promise) {
+        promise.resolve(livelloAdesso().toDouble())
     }
 
     override fun getName(): String = "JarvisAudio"
@@ -247,6 +287,7 @@ class JarvisAudioModule(private val contesto: ReactApplicationContext) :
                     if (mio != generazione) return@execute
                     val quanti = minOf(BYTE_PER_FETTA, dati.size - scritti)
                     val fatti = track.write(dati, scritti, quanti)
+                    if (fatti > 0) misura(dati, scritti, fatti)
                     if (fatti <= 0) return@execute
                     scritti += fatti
                 }

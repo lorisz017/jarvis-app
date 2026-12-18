@@ -177,6 +177,15 @@ export function annotaDiagnosi(campi) {
     Object.assign(conteggi, campi);
 }
 
+/** Il livello della voce che esce adesso, da 0 a 1: per far pulsare il radar. */
+export async function livelloVoce() {
+    try {
+        return (await audio?.livelloVoce?.()) || 0;
+    } catch (error) {
+        return 0;
+    }
+}
+
 export async function diagnosticaAudio() {
     try {
         return await audio?.diagnosticaAudio();

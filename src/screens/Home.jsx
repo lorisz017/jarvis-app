@@ -46,6 +46,7 @@ import {
     annotaDiagnosi,
     statisticheLive,
     chiudiSessioneOrfana,
+    livelloVoce,
 } from '../services/liveService';
 import {caricaChiavi, mancaIlNecessario} from '../services/chiaviService';
 import {
@@ -386,6 +387,33 @@ export default function Home() {
         animatedScale.stopAnimation();
         animatedScale.setValue(1);
     };
+
+    // Il cuore del radar pulsa con la sua voce mentre parla in
+    // conversazione: il livello lo misura il nativo nel momento in cui il
+    // suono esce dall'altoparlante. Si chiede una dozzina di volte al
+    // secondo, solo con l'app davanti e la conversazione aperta.
+    useEffect(() => {
+        if (statoLive !== 'attiva') return;
+        let fermo = false;
+        let ultimo = 1;
+        const giro = setInterval(async () => {
+            if (fermo || AppState.currentState !== 'active') return;
+            const livello = await livelloVoce();
+            const scala = 1 + 0.22 * livello;
+            if (Math.abs(scala - ultimo) < 0.01) return;
+            ultimo = scala;
+            Animated.timing(animatedScale, {
+                toValue: scala,
+                duration: scala > 1.01 ? 70 : 220,
+                useNativeDriver: true,
+            }).start();
+        }, 80);
+        return () => {
+            fermo = true;
+            clearInterval(giro);
+            animatedScale.setValue(1);
+        };
+    }, [statoLive]);
 
     // Usato sia dal pulsante in alto a destra sia dalla riga nelle
     // impostazioni: spegnendo la voce, quella in corso si ferma subito.
