@@ -10,6 +10,7 @@ import {
     annullaNotifiche,
 } from './notificationsService';
 import {risolviGiorno, elencaEventi, modificaEvento, eliminaEvento} from './deviceActions';
+import {aggiungiAllaLista, leggiLista, togliDallaLista} from './listeService';
 import {getLatestCommits} from "../core/github/commits";
 import {createGitHubRepo} from "../core/github/createRepo";
 import {deleteGitHubRepo} from "../core/github/deleteRepo";
@@ -230,6 +231,9 @@ export function buildToolContext(dallaSchermata) {
         listCalendarEvents: elencaEventi,
         updateCalendarEvent: modificaEvento,
         deleteCalendarEvent: eliminaEvento,
+        addToList: aggiungiAllaLista,
+        readList: leggiLista,
+        removeFromList: togliDallaLista,
         controlMusic: tastoMusica,
         rememberFact: aggiungiRicordo,
         scheduleReminder,

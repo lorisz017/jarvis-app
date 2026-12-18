@@ -294,6 +294,30 @@ export const TOOLS = [
     {
         type: 'function',
         function: {
+            name: 'manage_list',
+            description:
+                'Le liste salvate sul telefono: la spesa, le cose da fare, i regali… ' +
+                '"Aggiungi il latte alla lista della spesa", "cosa c\'è nella lista?", ' +
+                '"togli il pane", "svuota la lista della spesa", "che liste ho?". Se non dice ' +
+                'quale lista, è quella della spesa.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    action: {
+                        type: 'string',
+                        enum: ['add', 'show', 'remove', 'clear'],
+                        description: 'add (aggiungi), show (leggi; senza nome elenca le liste), remove (togli delle voci), clear (svuota tutta la lista)',
+                    },
+                    list: {type: 'string', description: 'Il nome della lista, es. "spesa", "cose da fare"'},
+                    items: {type: 'string', description: 'Le voci, separate da virgole'},
+                },
+                required: ['action'],
+            },
+        },
+    },
+    {
+        type: 'function',
+        function: {
             name: 'close_bubble',
             description:
                 'Toglie la bolla flottante: "chiudi la bolla", "togli la bolla", "spegni la ' +
@@ -554,6 +578,11 @@ export async function executeTool(name, args, ctx) {
         case 'open_telegram':
             await ctx.openTelegram();
             return 'Apro Telegram.';
+        case 'manage_list':
+            if (args.action === 'add') return ctx.addToList(args.list, args.items);
+            if (args.action === 'remove') return ctx.removeFromList(args.list, args.items, false);
+            if (args.action === 'clear') return ctx.removeFromList(args.list, '', true);
+            return ctx.readList(args.action === 'show' && !args.list ? '' : args.list);
         case 'close_bubble':
             if (!ctx.closeBubble) return 'La bolla si toglie dalla conversazione continua, non da qui.';
             return ctx.closeBubble();
