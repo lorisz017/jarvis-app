@@ -297,9 +297,9 @@ export const TOOLS = [
             name: 'close_bubble',
             description:
                 'Toglie la bolla flottante: "chiudi la bolla", "togli la bolla", "spegni la ' +
-                'bolla". Smette anche di guardare lo schermo. Diverso dal congedo ("vai a ' +
-                'dormire"), che chiude del tutto l\'app. Fuori dall\'app smetti anche di ' +
-                'ascoltare; dentro l\'app la conversazione continua senza bolla.',
+                'bolla". Smette anche di guardare lo schermo. Dentro l\'app la conversazione ' +
+                'continua senza bolla; da fuori smetti di ascoltare e la bolla se ne va, come ' +
+                'il congedo.',
             parameters: {type: 'object', properties: {}},
         },
     },

@@ -79,7 +79,6 @@ import {
     setSchermoSempreAcceso,
     setTimerSvegli,
     attesa,
-    chiudiTuttoLApp,
     setBollaVoluta,
     setOverlayVisible,
     showOverlay,
@@ -148,6 +147,9 @@ export default function Home() {
     // sapere se la bolla è accesa *adesso* serve un riferimento, non lo stato
     // di quel momento.
     const bollaAccesaRef = useRef(false);
+    // L'ascolto di "Rimuovi" nasce una volta sola: chiama sempre la versione
+    // più recente di addormenta, non quella del primo disegno.
+    const addormentaRef = useRef(() => {});
     useEffect(() => {
         bollaAccesaRef.current = isOverlayEnabled;
     }, [isOverlayEnabled]);
@@ -825,11 +827,9 @@ export default function Home() {
     // c'è più, e riaccenderla richiederebbe due passaggi invece di uno.
     useEffect(() => {
         return onOverlayRemoved(() => {
-            setIsOverlayEnabled(false);
-            // Senza il servizio in primo piano Android non concede più il
-            // microfono da fuori: lasciare la conversazione aperta vorrebbe
-            // dire lasciarla muta senza dirlo.
-            fermaLive();
+            // Trascinarla su Rimuovi è come dirgli "vai a dormire": stessa
+            // fine, senza il saluto.
+            addormentaRef.current();
         });
     }, []);
 
@@ -958,7 +958,7 @@ export default function Home() {
     // Le attese passano da `attesa`, non da `setTimeout`: dalla bolla l'app
     // è dietro, React Native ferma i timer, e il congedo restava sospeso —
     // salutava e restava lì, e si chiudeva solo rientrando nell'app.
-    const congedo = async ({togliBolla = false} = {}) => {
+    const congedo = async () => {
         const sessione = sessioneLiveRef.current;
         // Il tetto è generoso perché un congedo può essere uno scambio, non
         // una frase: serve solo a non restare appesi se qualcosa si inceppa.
@@ -1000,45 +1000,50 @@ export default function Home() {
         // Andare a dormire vuol dire smettere di ascoltare: la conversazione
         // si chiude anche se la bolla è accesa, e la bolla resta lì come il
         // modo per risvegliarlo.
-        // Smettere di ascoltare vuol dire anche smettere di guardare: lo
-        // schermo condiviso senza nessuno che ascolta è solo una notifica.
+        // "Vai a dormire" (detto da lui): dentro l'app smette di ascoltare e
+        // porta alla schermata iniziale; da fuori, cioè dalla bolla, chiude la
+        // bolla come trascinarla su Rimuovi.
+        if (AppState.currentState === 'active') {
+            fermaSchermo();
+            fermaLive();
+            stopJarvisVoice();
+            mandaAppDietro();
+            return;
+        }
+        togliLaBolla();
+    };
+
+    // La bolla trascinata su Rimuovi, e "chiudi la bolla" o "vai a dormire"
+    // detti da fuori: smette di ascoltare e di guardare lo schermo, e la
+    // bolla se ne va con la sua notifica "in ascolto". Le notifiche
+    // programmate restano dove sono.
+    const togliLaBolla = () => {
         fermaSchermo();
         fermaLive();
         stopJarvisVoice();
-
-        // "Chiudi la bolla": via la bolla e la sua notifica, e basta. L'app
-        // non si chiude. Si spegne l'interruttore e si ferma il servizio
-        // subito, senza aspettare che lo faccia l'effetto dell'interruttore.
-        if (togliBolla) {
-            setIsOverlayEnabled(false);
-            hideOverlay();
-            return;
-        }
-
-        // "Vai a dormire" chiude **tutto**, come togliere l'app dalle recenti
-        // (detto da lui): conversazione, schermo, bolla, servizi e processo,
-        // con le loro notifiche. Restano le notifiche programmate, che tiene
-        // Android. L'interruttore della bolla non si tocca: alla prossima
-        // apertura la bolla c'è, come prima.
-        chiudiTuttoLApp();
+        setIsOverlayEnabled(false);
+        // Subito, senza aspettare l'effetto dell'interruttore: è il servizio
+        // che porta la notifica "in ascolto".
+        hideOverlay();
     };
+    addormentaRef.current = togliLaBolla;
 
     // "Chiudi la bolla". Fuori dall'app vuol dire smettere di ascoltare e
     // togliere il cerchio, come trascinarlo su Rimuovi — dopo il saluto,
     // come il congedo. Dentro l'app la conversazione è qui e non ha bisogno
     // della bolla: si spegne solo l'interruttore. L'esito dice al modello
     // dov'era, così risponde giusto.
+    // "Chiudi la bolla" (detto da lui): dentro l'app toglie bolla e schermo
+    // condiviso e l'app resta aperta, con la conversazione; da fuori è
+    // come trascinarla su Rimuovi, dopo il saluto.
     const chiudiBolla = () => {
-        if (!bollaAccesaRef.current) return 'La bolla era già spenta.';
-        if (AppState.currentState !== 'active') {
-            congedo({togliBolla: true});
-            return 'Eri nella bolla, fuori dall\'app: saluta con una frase breve, poi smetti di ascoltare e di guardare lo schermo, e la bolla se ne va.';
+        if (AppState.currentState === 'active') {
+            fermaSchermo();
+            setIsOverlayEnabled(false);
+            return 'Bolla spenta e schermo non più condiviso. Sei dentro l\'app: la conversazione resta aperta.';
         }
-        // Dentro l'app la conversazione resta; lo schermo condiviso no,
-        // perché senza bolla non c'è niente da guardare fuori dall'app.
-        fermaSchermo();
-        setIsOverlayEnabled(false);
-        return 'Bolla spenta e schermo non più condiviso. Sei dentro l\'app, quindi la conversazione resta aperta qui.';
+        congedo();
+        return 'Eri nella bolla: saluta con una frase breve, poi smetti di ascoltare e la bolla se ne va.';
     };
 
     // L'azione risponde **subito**: la conversazione aspetta l'esito di ogni

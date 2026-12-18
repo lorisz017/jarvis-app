@@ -894,14 +894,17 @@ conversazione perde.
   è ancora passata). La riga ora riguarda l'evento dopo un minuto e mezzo:
   "ricomparso" = la sincronizzazione l'ha rimesso; "ancora sparito" con
   Google che lo mostra = la cancellazione non è mai arrivata a Google.
-- **Dopo la #43, chiesto da lui (e corretto dopo un mio malinteso)**:
-  - **"Vai a dormire" chiude tutto**, come la chiusura dalle recenti
-    (`chiudiTutto` → `ChiusuraTotale`): conversazione, schermo, bolla,
-    servizi, processo e notifiche. Restano le notifiche programmate (le
-    tiene Android). L'interruttore della bolla non si tocca.
-  - **"Chiudi la bolla"** smette di guardare lo schermo e toglie la bolla
-    con la **sola** sua notifica; l'app **non** si chiude. Dentro l'app
-    spegne bolla e schermo, la conversazione continua.
+- **Dopo la #43, le regole definitive, dette da lui** (dopo due miei
+  malintesi, fermati prima di una build):
+  - **"Vai a dormire"**: dentro l'app smette di ascoltare e va alla
+    schermata iniziale; **da fuori** (dalla bolla) chiude la bolla, come
+    Rimuovi.
+  - **"Chiudi la bolla"**: dentro l'app toglie bolla e schermo condiviso e
+    **l'app resta aperta** con la conversazione; da fuori è come Rimuovi.
+  - **Rimuovi** (e i due comandi detti da fuori): smette di ascoltare e di
+    guardare lo schermo, la bolla se ne va con la **sola** sua notifica
+    "in ascolto". **Le notifiche programmate restano.** Il processo non si
+    uccide (`chiudiTutto` esiste nel nativo ma non si usa).
   - La notifica della bolla restava appesa e vuota: ora i due servizi la
     tolgono a mano in `onDestroy`, e il cambio di testo ("In attesa" /
     "In ascolto") non la ripubblica più a servizio chiuso.
