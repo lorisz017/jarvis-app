@@ -262,6 +262,8 @@ export default function SettingsModal({
                                           onSalvaNota,
                                           onDimentica,
                                           onRileggiMemoria,
+                                          onEsporta,
+                                          onImporta,
                                       }) {
     useLingua();
     const [activeTab, setActiveTab] = useState('settings');
@@ -581,6 +583,22 @@ export default function SettingsModal({
                                         'The older way: a sentence is recorded, transcribed, and the model answers with commands. It works, but it is slower and understands less — the conversation hears the voice, not a cleaned-up text. Turning it on adds a switch at the top of the screen to move between the two. It speaks Italian only.'
                                     )}
                                 </Text>
+
+                                <Text style={styles.settingsSectionTitle}>{scegli('I SUOI DATI', 'YOUR DATA')}</Text>
+                                <Text style={styles.settingsHint}>
+                                    {scegli(
+                                        "Un file con tutto: memoria, liste, conversazione, impostazioni e notifiche in attesa. Serve a cambiare telefono o app senza ripartire da zero. Le chiavi API non ci sono. Chi apre il file legge tutto il resto: non lo condivida, e importi solo file suoi.",
+                                        'One file with everything: memory, lists, conversation, settings and pending notifications. It lets you change phone or app without starting over. The API keys are not in it. Whoever opens the file can read the rest: do not share it, and only import your own files.'
+                                    )}
+                                </Text>
+                                <View style={styles.settingsTabRow}>
+                                    <TastoLiquido raggio={12} style={styles.settingsTab} onPress={() => onEsporta?.(APP_VERSION)}>
+                                        <Text style={styles.settingsTabText}>{scegli('ESPORTA', 'EXPORT')}</Text>
+                                    </TastoLiquido>
+                                    <TastoLiquido raggio={12} style={styles.settingsTab} onPress={() => onImporta?.()}>
+                                        <Text style={styles.settingsTabText}>{scegli('IMPORTA', 'IMPORT')}</Text>
+                                    </TastoLiquido>
+                                </View>
 
                                 <Text style={styles.settingsSectionTitle}>{scegli('MEMORIA', 'MEMORY')}</Text>
                                 <Text style={styles.settingsHint}>

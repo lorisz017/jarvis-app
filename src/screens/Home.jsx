@@ -38,6 +38,8 @@ import {callContact, sendWhatsAppToContact} from '../services/contactsService';
 import {loadState, saveState, DEFAULT_STATE} from '../services/storageService';
 import * as Notifications from 'expo-notifications';
 import {programmaBuongiorno} from '../services/notificationsService';
+import {preparaBackup, leggiBackup, applicaBackup} from '../services/backupService';
+import {salvaFile, apriFile} from '../services/fileService';
 import {
     LiveSession,
     isLiveSupported,
@@ -302,29 +304,124 @@ export default function Home() {
             // senza sapere niente di lui.
             setMemoria(await caricaMemoria());
 
-            const saved = await loadState();
-            // Il messaggio di sistema si costruisce **qui**, dopo la memoria:
-            // quello preparato all'importazione del modulo è nato prima che il
-            // file fosse letto, e portava dentro una memoria vuota.
-            setChatHistory([buildSystemMessage(), ...saved.messages]);
-            setIsVoiceEnabled(saved.isVoiceEnabled);
-            setIsBriefingEnabled(saved.isBriefingEnabled);
-            setVoiceName(saved.voiceName);
-            setPreferredVoice(saved.voiceName);
-            setHomeCity(saved.homeCity);
-            // La bolla si riattiva solo se il permesso c'è ancora: può essere
-            // stato revocato dalle impostazioni di Android nel frattempo.
-            setIsOverlayEnabled(saved.isOverlayEnabled && (await hasOverlayPermission()));
-            setIsCommandModeEnabled(saved.isCommandModeEnabled);
-            setApriConversazioneAllAvvio(saved.apriConversazioneAllAvvio);
-            setVistaContinua(saved.vistaContinua);
-            setBuongiorno(saved.buongiorno);
-            // Senza una scelta salvata si segue il telefono.
-            setLingua(saved.lingua || linguaDelTelefono());
-            if (!saved.isCommandModeEnabled) setModalita('conversazione');
+            await mettiStato(await loadState());
             setIsStateLoaded(true);
         })();
     }, []);
+
+    // Le impostazioni e la conversazione al loro posto: all'avvio dal file
+    // salvato, e dopo un'importazione da quello scelto da lui.
+    const mettiStato = async (saved) => {
+        // Il messaggio di sistema si costruisce **qui**, dopo la memoria:
+        // quello preparato all'importazione del modulo è nato prima che il
+        // file fosse letto, e portava dentro una memoria vuota.
+        setChatHistory([buildSystemMessage(), ...saved.messages]);
+        setIsVoiceEnabled(saved.isVoiceEnabled);
+        setIsBriefingEnabled(saved.isBriefingEnabled);
+        setVoiceName(saved.voiceName);
+        setPreferredVoice(saved.voiceName);
+        setHomeCity(saved.homeCity);
+        // La bolla si riattiva solo se il permesso c'è ancora: può essere
+        // stato revocato dalle impostazioni di Android nel frattempo.
+        setIsOverlayEnabled(saved.isOverlayEnabled && (await hasOverlayPermission()));
+        setIsCommandModeEnabled(saved.isCommandModeEnabled);
+        setApriConversazioneAllAvvio(saved.apriConversazioneAllAvvio);
+        setVistaContinua(saved.vistaContinua);
+        setBuongiorno(saved.buongiorno);
+        // Senza una scelta salvata si segue il telefono.
+        setLingua(saved.lingua || linguaDelTelefono());
+        if (!saved.isCommandModeEnabled) setModalita('conversazione');
+    };
+
+    // === Esportare e importare ===
+    const contaDati = (r) => scegli(
+        `• nota: ${r.nota} caratteri\n• ricordi: ${r.ricordi}\n• liste: ${r.liste}\n• notifiche in attesa: ${r.notifiche}\n• messaggi della conversazione: ${r.messaggi}\n• impostazioni`,
+        `• note: ${r.nota} characters\n• memories: ${r.ricordi}\n• lists: ${r.liste}\n• pending notifications: ${r.notifiche}\n• conversation messages: ${r.messaggi}\n• settings`
+    );
+
+    const esportaDati = async (versione) => {
+        try {
+            const {testo, riepilogo, senzaOra} = await preparaBackup({
+                messages: chatHistory,
+                isVoiceEnabled,
+                isBriefingEnabled,
+                homeCity,
+                voiceName,
+                isOverlayEnabled,
+                isCommandModeEnabled,
+                apriConversazioneAllAvvio,
+                vistaContinua,
+                lingua,
+                buongiorno,
+            }, versione);
+            const oggi = new Date();
+            const due = (n) => String(n).padStart(2, '0');
+            const nome = `jarvis-dati-${oggi.getFullYear()}-${due(oggi.getMonth() + 1)}-${due(oggi.getDate())}.json`;
+            if (!(await salvaFile(nome, testo))) return;
+            Alert.alert(
+                scegli('Dati esportati', 'Data exported'),
+                scegli('Nel file ci sono:\n', 'The file contains:\n') + contaDati(riepilogo)
+                    + (senzaOra ? scegli(
+                        `\n\n⚠ ${senzaOra} promemoria "fra un po'" non si possono esportare: Android non dice più a che ora scadono.`,
+                        `\n\n⚠ ${senzaOra} "in a while" reminders cannot be exported: Android no longer tells when they expire.`
+                    ) : '')
+                    + scegli('\n\nLe chiavi API non ci sono, di proposito.', '\n\nThe API keys are left out on purpose.')
+            );
+        } catch (error) {
+            Alert.alert(scegli('Esportazione non riuscita', 'Export failed'), String(error?.message || error));
+        }
+    };
+
+    const importaDati = async () => {
+        try {
+            const testo = await apriFile();
+            if (testo == null) return;
+            const {backup, riepilogo} = leggiBackup(testo);
+            const creato = new Date(riepilogo.creato);
+            const quando = Number.isNaN(creato.getTime()) ? '' : ` (${creato.toLocaleString()})`;
+
+            Alert.alert(
+                scegli('Importare questi dati?', 'Import this data?'),
+                scegli(`Nel file${quando}:\n`, `In the file${quando}:\n`) + contaDati(riepilogo) + scegli(
+                    '\n\nMemoria, liste, conversazione e impostazioni di adesso vengono SOSTITUITE. Le notifiche si aggiungono.',
+                    '\n\nThe current memory, lists, conversation and settings are REPLACED. Notifications are added.'
+                ),
+                [
+                    {text: scegli('Annulla', 'Cancel'), style: 'cancel'},
+                    {
+                        text: scegli('Importa', 'Import'),
+                        onPress: async () => {
+                            try {
+                                const {stato, notifiche} = await applicaBackup(backup);
+                                // La conversazione aperta conosce la memoria di
+                                // prima: si chiude, e la prossima legge la nuova.
+                                fermaLive();
+                                setMemoria({...getMemoria()});
+                                await mettiStato(stato);
+                                Alert.alert(
+                                    scegli('Dati importati', 'Data imported'),
+                                    scegli(`Notifiche rimesse: ${notifiche.rimesse}`, `Notifications restored: ${notifiche.rimesse}`)
+                                        + (notifiche.scadute ? scegli(`, già passate: ${notifiche.scadute}`, `, already past: ${notifiche.scadute}`) : '')
+                                        + (notifiche.errore ? scegli(`\n⚠ Le altre no: ${notifiche.errore}`, `\n⚠ The others failed: ${notifiche.errore}`) : '')
+                                        + (stato.isOverlayEnabled && !(await hasOverlayPermission()) ? scegli(
+                                            '\n\nLa bolla va riaccesa a mano: in questa app manca ancora il permesso.',
+                                            '\n\nTurn the bubble on by hand: this app does not have the permission yet.'
+                                        ) : '')
+                                );
+                            } catch (error) {
+                                Alert.alert(
+                                    scegli('Importazione non riuscita', 'Import failed'),
+                                    scegli('I dati di prima sono rimasti. ', 'The previous data is still there. ') + String(error?.message || error)
+                                );
+                            }
+                        },
+                    },
+                ]
+            );
+        } catch (error) {
+            Alert.alert(scegli('File non importato', 'File not imported'), String(error?.message || error));
+        }
+    };
 
     // Salva solo dopo il caricamento iniziale: salvare prima sovrascriverebbe
     // il file con lo stato vuoto di partenza.
@@ -1981,6 +2078,8 @@ export default function Home() {
                     setMemoria({...getMemoria()});
                 }}
                 onRileggiMemoria={() => setMemoria({...getMemoria()})}
+                onEsporta={esportaDati}
+                onImporta={importaDati}
             />
         </SafeAreaView>
     );

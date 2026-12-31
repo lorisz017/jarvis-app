@@ -53,6 +53,36 @@ function buongiornoValido(b) {
     };
 }
 
+/**
+ * Lo stato con la forma giusta, da qualunque parte arrivi: il file salvato o
+ * uno importato. Quello che manca o è storto prende il valore predefinito.
+ */
+export function statoValido(saved) {
+    return {
+        // Si salvano solo i messaggi di utente e assistente: il messaggio
+        // di sistema viene sempre ripreso dalla versione attuale del
+        // codice, altrimenti un vecchio prompt salvato mesi prima
+        // continuerebbe a girare senza i comandi aggiunti dopo.
+        messages: Array.isArray(saved.messages)
+            ? saved.messages.filter((m) => m?.role === 'user' || m?.role === 'assistant')
+            : [],
+        isVoiceEnabled: typeof saved.isVoiceEnabled === 'boolean' ? saved.isVoiceEnabled : true,
+        isBriefingEnabled: typeof saved.isBriefingEnabled === 'boolean' ? saved.isBriefingEnabled : true,
+        voiceName: typeof saved.voiceName === 'string' ? saved.voiceName : '',
+        isOverlayEnabled: typeof saved.isOverlayEnabled === 'boolean' ? saved.isOverlayEnabled : false,
+        isCommandModeEnabled:
+            typeof saved.isCommandModeEnabled === 'boolean' ? saved.isCommandModeEnabled : false,
+        apriConversazioneAllAvvio:
+            typeof saved.apriConversazioneAllAvvio === 'boolean'
+                ? saved.apriConversazioneAllAvvio
+                : true,
+        homeCity: typeof saved.homeCity === 'string' && saved.homeCity ? saved.homeCity : DEFAULT_STATE.homeCity,
+        vistaContinua: typeof saved.vistaContinua === 'boolean' ? saved.vistaContinua : false,
+        lingua: saved.lingua === 'it' || saved.lingua === 'en' ? saved.lingua : '',
+        buongiorno: buongiornoValido(saved.buongiorno),
+    };
+}
+
 export async function loadState() {
     try {
         const info = await FileSystem.getInfoAsync(STATE_FILE);
@@ -61,29 +91,7 @@ export async function loadState() {
         const raw = await FileSystem.readAsStringAsync(STATE_FILE);
         const saved = JSON.parse(raw);
 
-        return {
-            // Si salvano solo i messaggi di utente e assistente: il messaggio
-            // di sistema viene sempre ripreso dalla versione attuale del
-            // codice, altrimenti un vecchio prompt salvato mesi prima
-            // continuerebbe a girare senza i comandi aggiunti dopo.
-            messages: Array.isArray(saved.messages)
-                ? saved.messages.filter((m) => m?.role === 'user' || m?.role === 'assistant')
-                : [],
-            isVoiceEnabled: typeof saved.isVoiceEnabled === 'boolean' ? saved.isVoiceEnabled : true,
-            isBriefingEnabled: typeof saved.isBriefingEnabled === 'boolean' ? saved.isBriefingEnabled : true,
-            voiceName: typeof saved.voiceName === 'string' ? saved.voiceName : '',
-            isOverlayEnabled: typeof saved.isOverlayEnabled === 'boolean' ? saved.isOverlayEnabled : false,
-            isCommandModeEnabled:
-                typeof saved.isCommandModeEnabled === 'boolean' ? saved.isCommandModeEnabled : false,
-            apriConversazioneAllAvvio:
-                typeof saved.apriConversazioneAllAvvio === 'boolean'
-                    ? saved.apriConversazioneAllAvvio
-                    : true,
-            homeCity: typeof saved.homeCity === 'string' && saved.homeCity ? saved.homeCity : DEFAULT_STATE.homeCity,
-            vistaContinua: typeof saved.vistaContinua === 'boolean' ? saved.vistaContinua : false,
-            lingua: saved.lingua === 'it' || saved.lingua === 'en' ? saved.lingua : '',
-            buongiorno: buongiornoValido(saved.buongiorno),
-        };
+        return statoValido(saved);
     } catch (error) {
         console.warn('Lettura stato salvato:', error);
         return DEFAULT_STATE;

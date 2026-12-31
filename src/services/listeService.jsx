@@ -40,6 +40,23 @@ async function salva() {
     await FileSystem.writeAsStringAsync(FILE, JSON.stringify(liste));
 }
 
+/**
+ * Tutte le liste, per l'esportazione. A differenza di `carica`, un file che
+ * non si legge qui è un errore: esportare "nessuna lista" al suo posto
+ * vorrebbe dire perderle credendole salvate.
+ */
+export async function tutteLeListe() {
+    const info = await FileSystem.getInfoAsync(FILE);
+    if (!info.exists) return {};
+    return JSON.parse(await FileSystem.readAsStringAsync(FILE));
+}
+
+/** Rimpiazza tutte le liste, per un'importazione. */
+export async function sostituisciListe(nuove) {
+    await FileSystem.writeAsStringAsync(FILE, JSON.stringify(nuove));
+    liste = {...nuove};
+}
+
 /** Aggiunge una o più voci (separate da virgole o "e"). */
 export async function aggiungiAllaLista(nome, voci) {
     await carica();

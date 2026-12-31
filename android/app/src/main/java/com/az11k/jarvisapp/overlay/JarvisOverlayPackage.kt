@@ -12,6 +12,7 @@ class JarvisOverlayPackage : ReactPackage {
         JarvisOverlayModule(reactContext),
         JarvisAudioModule(reactContext),
         JarvisScreenModule(reactContext),
+        JarvisFileModule(reactContext),
     )
 
     override fun createViewManagers(

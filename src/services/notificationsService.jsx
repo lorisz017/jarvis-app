@@ -31,6 +31,8 @@ export async function scheduleReminder(message, seconds) {
             body: `Signore, ${message}`,
             sound: 'default',
             priority: Notifications.AndroidNotificationPriority.HIGH,
+            // L'ora la si segna qui, perché Android poi non la dice più.
+            data: {alle: Date.now() + seconds * 1000},
         },
         trigger: {
             type: 'timeInterval',
@@ -174,6 +176,9 @@ export async function programmaNotifica({testo, titolo, secondi, giornoData, ora
     // Adesso, o fra un po': nessuna ripetizione ha senso qui.
     if (giornoData == null && ora == null) {
         const s = Math.max(0, Math.round(Number(secondi) || 0));
+        // Una notifica "fra N secondi", una volta programmata, non dice più a
+        // che ora scade: la si segna adesso, se no non si può esportare.
+        contenuto.data.alle = Date.now() + s * 1000;
         await Notifications.scheduleNotificationAsync({
             content: contenuto,
             trigger: s < 1 ? null : {type: 'timeInterval', seconds: s, repeats: false},
@@ -235,6 +240,60 @@ export async function elencaNotifiche() {
         return data && !Number.isNaN(data.getTime()) ? `"${testo}" ${quandoLeggibile(data)}` : `"${testo}"`;
     });
     return righe.join('; ') + '.';
+}
+
+// Il "quando" di una notifica in una forma che non dipende dalla libreria:
+// è quella che va nel file esportato. Null se l'ora non si può sapere.
+function quandoDi(n) {
+    const t = n.trigger || {};
+    if (t.type === 'daily') return {tipo: 'ogni giorno', ora: t.hour, minuto: t.minute};
+    if (t.type === 'weekly') return {tipo: 'ogni settimana', giorno: t.weekday, ora: t.hour, minuto: t.minute};
+    const alle = Number(new Date(t.date ?? t.value ?? n.content?.data?.alle ?? NaN));
+    return Number.isFinite(alle) ? {tipo: 'data', alle} : null;
+}
+
+/**
+ * Le notifiche in attesa, pronte per il file. Il buongiorno no: rinasce dalle
+ * impostazioni. `senzaOra` conta quelle che non si possono portare via.
+ */
+export async function notificheDaEsportare() {
+    const programmate = (await Notifications.getAllScheduledNotificationsAsync())
+        .filter((n) => !n.content?.data?.buongiorno);
+    const notifiche = programmate
+        .map((n) => ({titolo: n.content?.title || '', testo: n.content?.body || '', quando: quandoDi(n)}))
+        .filter((n) => n.quando && n.testo);
+    return {notifiche, senzaOra: programmate.length - notifiche.length};
+}
+
+/** Riprogramma quelle di un file: niente doppioni, niente già passate. */
+export async function ripristinaNotifiche(notifiche) {
+    const impronta = (n) => JSON.stringify([n.testo, n.quando.tipo, n.quando.alle, n.quando.giorno, n.quando.ora, n.quando.minuto]);
+    const giaPresenti = new Set((await notificheDaEsportare()).notifiche.map(impronta));
+    let rimesse = 0;
+    let scadute = 0;
+    for (const n of notifiche) {
+        const q = n.quando;
+        if (q.tipo === 'data' && q.alle <= Date.now()) {
+            scadute += 1;
+            continue;
+        }
+        if (giaPresenti.has(impronta(n))) continue;
+        giaPresenti.add(impronta(n));
+        await Notifications.scheduleNotificationAsync({
+            content: {
+                title: n.titolo || 'J.A.R.V.I.S.',
+                body: n.testo,
+                sound: 'default',
+                priority: Notifications.AndroidNotificationPriority.HIGH,
+                data: {jarvis: true, ...(q.tipo === 'data' ? {alle: q.alle} : {})},
+            },
+            trigger: q.tipo === 'data' ? {type: 'date', date: new Date(q.alle)}
+                : q.tipo === 'ogni giorno' ? {type: 'daily', hour: q.ora, minute: q.minuto}
+                    : {type: 'weekly', weekday: q.giorno, hour: q.ora, minute: q.minuto},
+        });
+        rimesse += 1;
+    }
+    return {rimesse, scadute};
 }
 
 /** Annulla quelle il cui testo contiene `filtro`; senza filtro, tutte. */

@@ -40,6 +40,14 @@ Due debiti d'origine, entrambi nei crediti e da tenere così:
   riscrivere e ricontrollare col `blame` che sia zero, poi provare la build,
   poi il repository nuovo — e da lì le build private puntano al nuovo.
 
+  **Prima di tutto, chiesto da lui: esportare e importare i dati**
+  (Impostazioni → I SUOI DATI, `backupService.jsx`, `JarvisFileModule.kt`),
+  nell'app **vecchia** con la firma vecchia: l'app nuova per Android è
+  un'altra e parte vuota. Il formato (`jarvis-mobile-dati`, `formato: 1`) va
+  tenuto **identico** nel repository nuovo, o il file non si importa. Le
+  chiavi non ci sono di proposito. L'ordine: build, esporta, controlla il
+  file, installa la nuova, importa, e **solo dopo** disinstalla la vecchia.
+
   **IL VIA È ARRIVATO il 31 dicembre** ("è il momento giusto per farlo…
   facciamo una pulizia totale"): via il suo codice, **nome del pacchetto
   nuovo** e **firma nuova**. Si aspetta da lui il repository vuoto (da qui
@@ -281,6 +289,8 @@ Quella riga adesso dice quattro cose, e ognuna si è guadagnata il posto:
 | `src/services/deviceActions.jsx` | Sveglie, timer, meteo, calendario |
 | `src/services/overlayService.jsx` | Il ponte con la bolla nativa, e la chiamata dell'assistente digitale |
 | `src/services/memoryService.jsx` | La memoria personale: la nota e i ricordi |
+| `src/services/backupService.jsx` | Esportare e importare tutto in un file JSON, chiavi escluse |
+| `src/services/listeService.jsx` | Le liste, in un file sul telefono |
 | `src/services/chiaviService.jsx` | Le chiavi API: quelle scritte a mano e quelle compilate dentro |
 | `src/components/Benvenuto.jsx` | Il primo avvio di chi non ha le chiavi nell'APK |
 | `src/utils/constants.jsx` | Il prompt di sistema, costruito con la memoria dentro |

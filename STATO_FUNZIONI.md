@@ -146,6 +146,7 @@ L'ultima versione provata sul telefono e funzionante è sul ramo `funzionante`.
 | Prima apertura senza chiavi | Automatica | ✅ provata su un telefono senza chiavi: una schermata sola che chiede la chiave Gemini, e la conversazione parte appena la si incolla |
 | Chiavi nelle impostazioni | Impostazioni → Chiavi | ⏳ nuova: le quattro chiavi, con scritto da dove viene ciascuna. Quella scritta a mano ha la precedenza su quella compilata |
 | Pulisci chat | Pill "PULISCI" | ✅ la conferma si toglie toccando **fuori** dal riquadro, senza centrare nessun tasto |
+| Esportare e importare i dati | Impostazioni → I suoi dati | ⏳ nuova, da provare: un file JSON con memoria, liste, conversazione, impostazioni e notifiche in attesa. Le chiavi API non ci sono, di proposito. Provata con Node in 27 casi, file rovinati compresi |
 | Tablet e rotazione | Automatico | ✅ confermato su uno Xiaomi Pad 8: colonna, radar e riquadri crescono con lo schermo, e la rotazione funziona. Sul telefono in verticale le misure sono **identiche a prima**, e confermato anche quello. In orizzontale sul tablet si scorre ancora: le due colonne sono il passo dopo |
 | Animazioni in vetro | Pannelli, leva, tasti, interruttori | ✅ il vetro vive solo durante il movimento: da fermo tutto è identico a prima |
 | Barra in fondo di vetro | Le pastiglie in fondo | ✅ una capsula sola con sfocatura vera (#38). Le impostazioni invece sono tornate pannello pieno: trasparenti si leggevano male |

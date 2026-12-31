@@ -121,6 +121,17 @@ export async function dimenticaRicordo(indice) {
     await salva();
 }
 
+/** Rimpiazza tutta la memoria, per un'importazione. Se non si salva, lancia. */
+export async function sostituisciMemoria({nota, ricordi}) {
+    const prima = memoria;
+    memoria = {nota: nota || '', ricordi: (ricordi || []).slice(-MAX_RICORDI)};
+    const errore = await salva();
+    if (errore) {
+        memoria = prima;
+        throw new Error(errore);
+    }
+}
+
 export async function dimenticaTutto() {
     memoria = {nota: '', ricordi: []};
     await salva();
