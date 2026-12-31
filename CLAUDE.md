@@ -40,6 +40,28 @@ Due debiti d'origine, entrambi nei crediti e da tenere così:
   riscrivere e ricontrollare col `blame` che sia zero, poi provare la build,
   poi il repository nuovo — e da lì le build private puntano al nuovo.
 
+  **IL VIA È ARRIVATO il 31 dicembre** ("è il momento giusto per farlo…
+  facciamo una pulizia totale"): via il suo codice, **nome del pacchetto
+  nuovo** e **firma nuova**. Si aspetta da lui il repository vuoto (da qui
+  non se ne possono creare, né scrivere secret) e l'ok sul pacchetto.
+  - Contato sulla **storia intera** (il clone nasce troncato e `blame`
+    dice zero: prima `git fetch --unshallow`): **1.085 righe** sue fuori da
+    `android/` e `ios/`, più file rimasti identici, fra cui `hello.mp3`,
+    `splash-icon.png` e i cinque `splashscreen_logo.png`.
+  - Pacchetto e firma sono gli stessi del suo repository. La firma
+    (`debug.keystore`) è quella del modello di React Native: **pubblica**,
+    chiunque può firmare un finto aggiornamento.
+  - La firma nuova si genera in un workflow del repository privato e la
+    mette lui nei Secrets, in tutti e due i repository. Mai nel codice, mai
+    in conversazione. Persa quella, l'app non si aggiorna più.
+  - Nello stesso giro, trovati guardando la sicurezza il 23 dicembre:
+    `allowBackup` da spegnere (chiavi e memoria finiscono nel backup di
+    Google), chiavi da cifrare, testo del web e dello schermo da trattare
+    come non fidato, e la conferma delle cancellazioni verificata dal
+    codice: oggi il modello può passare `confirmed: true` da solo.
+  - Il repository vecchio non si cancella finché il nuovo non è provato, e
+    lo fa lui: con lui spariscono le release.
+
   **Come, l'ha deciso lui:** il lavoro si fa **in un repository nuovo e
   vergine**, senza toccare `main`, e **solo quando lo dice** ("non ora").
   Quello che era emerso guardando, prima che fermasse tutto:
