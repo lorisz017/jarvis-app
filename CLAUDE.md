@@ -5,6 +5,63 @@ per quella ci sono `README.md` e `STATO_FUNZIONI.md`. Qui stanno le cose che
 altrimenti vivrebbero solo nella conversazione, e che si perdono quando la
 conversazione viene compattata.
 
+## ⭐ DA LEGGERE PER PRIMO — a che punto siamo (31 dicembre)
+
+Scritto perché lui l'ha chiesto prima di una compattazione. È la parte più
+fresca: dove il resto del file dice altro, vale questa.
+
+**Il lavoro in corso è l'indipendenza dal fork: "facciamo una pulizia
+totale".** Va in quest'ordine, e un passo non parte se quello prima non è a
+posto:
+
+1. **Build privata #44** da `020e6ef`, nell'app vecchia (stesso pacchetto e
+   stessa firma, si installa sopra). Serve a **esportare i dati**. L'ha
+   chiesta lui, e ha chiesto **l'APK direttamente in chat**: si scarica
+   dagli artifact del repository privato e si manda come file. Contiene le
+   sue chiavi: ricordargli di non inoltrarlo.
+2. **Lui esporta**: Impostazioni → I SUOI DATI → ESPORTA, e controlla che i
+   numeri dell'avviso siano quelli giusti.
+3. **Lui crea il repository** vuoto e pubblico (proposto `jarvis-mobile`),
+   senza README né licenza, e ne dice il nome. Poi si aggiunge alla sessione
+   con `add_repo`, accesso `push`. Da qui non si può creare.
+4. **Nomi**: pacchetto `com.lorisz017.jarvis`, sotto l'icona `J.A.R.V.I.S.`
+   (oggi `jarvis-app`, scritto da az11k). Proposti, e lui ha risposto "va
+   bene, fai tutto ciò": accettati.
+5. **La pulizia**, tutta nel repository nuovo e senza storia vecchia:
+   - via il codice morto e i file suoi (elenco più sotto, in "L'indipendenza"),
+     compresi `.idea/`, `.husky/`, `CHANGELOG.md`, `hello.mp3`, splash;
+   - riscritto quello che serve, logo d'avvio nuovo;
+   - pacchetto e firma nuovi, `versionCode` di nuovo da 1;
+   - via il suo nome da app, README, LICENSE; restano le licenze di React
+     Native ed Expo per i loro file, e il grazie a Mark;
+   - confronto riga per riga col suo ultimo commit, `7d93f43`: deve dare
+     zero, a parte i file del modello Expo.
+6. **La sicurezza, nello stesso giro**: `allowBackup` spento, chiavi cifrate
+   (Keystore), testo di web e schermo trattato come non fidato, conferma
+   delle cancellazioni verificata dal codice e non dal modello, assistente
+   muto a schermo bloccato.
+7. **La firma**: la genera un workflow del repository privato, lui la copia
+   nei Secrets dal telefono (vanno guidati i passaggi). Mai in chat, mai nel
+   codice.
+8. **Build nuova → la installa accanto alla vecchia → IMPORTA → controlla →
+   solo allora disinstalla la vecchia.** Poi, quando lo dice lui, release
+   nuova e addio al repository vecchio, che cancella lui dal browser.
+
+**Ha chiesto test veri alla fine, "anche tu, se riesci"**: quello che si può
+si prova con Node (l'esportazione ha 27 controlli), il resto lo prova lui.
+
+**Dopo la pulizia, in lista:** leggere e rispondere ai messaggi (build a
+parte, e solo a sicurezza fatta: sono testo scritto da altri); le due colonne
+sul tablet in orizzontale (non ha ancora risposto se le vuole). **Scartati da
+lui**: i suoni dell'interfaccia ("per ora no").
+
+**`funzionante` = `55321b4`** (build #43). Nella #44, mai provati sul
+telefono: esporta/importa, liste, comandi del telefono, buongiorno, radar e
+bolla a tempo con la voce, riquadro nelle impostazioni rapide, le regole
+nuove di "vai a dormire" e "chiudi la bolla", la riga di Info sull'ultima
+cancellazione. **Aperto**: gli eventi cancellati che restano in Google
+Calendar.
+
 ## Che cos'è
 
 J.A.R.V.I.S. Mobile: un assistente vocale Android in italiano, che oltre a
