@@ -19,6 +19,16 @@ posto:
    chiesta lui, e ha chiesto **l'APK direttamente in chat**: si scarica
    dagli artifact del repository privato e si manda come file. Contiene le
    sue chiavi: ricordargli di non inoltrarlo.
+   **La #44 ha compilato ma non ha consegnato l'APK**: spazio degli
+   artifact del repository privato pieno (10 da 48 MB, tetto 500 MB; dopo
+   aver cancellato, il conto si aggiorna in 6-12 ore). Cancellare i vecchi
+   tenendo i 3 più nuovi: **chiesto a lui, aspettare il sì**. Al suo posto
+   gli è stato dato il link all'APK **pubblico** dello stesso commit (run
+   53050771754): stessa firma, si installa sopra, ma senza chiavi, quindi
+   alla prima apertura chiede quella Gemini. In chat non si è potuto
+   mandare: la rete della sessione blocca
+   `productionresultssaN.blob.core.windows.net`, da cui GitHub consegna gli
+   artifact (la N cambia).
 2. **Lui esporta**: Impostazioni → I SUOI DATI → ESPORTA, e controlla che i
    numeri dell'avviso siano quelli giusti.
 3. **Lui crea il repository** vuoto e pubblico (proposto `jarvis-mobile`),
