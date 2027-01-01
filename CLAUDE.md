@@ -23,14 +23,12 @@ posto:
    artifact del repository privato pieno (tetto 500 MB). **Il 1° gennaio,
    col suo ok, cancellati i 7 vecchi** (restano #41, #42, #43) **e rilanciata
    come #45** dallo stesso commit. GitHub aggiorna il conto dello spazio in
-   6-12 ore: se la #45 fallisce solo su "Pubblica l'APK" è quello, e si
-   rilancia più tardi, senza toccare il codice. Nel frattempo
-   gli è stato dato il link all'APK **pubblico** dello stesso commit (run
-   53050771754): stessa firma, si installa sopra, ma senza chiavi, quindi
-   alla prima apertura chiede quella Gemini. In chat non si è potuto
-   mandare: la rete della sessione blocca
-   `productionresultssaN.blob.core.windows.net`, da cui GitHub consegna gli
-   artifact (la N cambia).
+   6-12 ore, ma stavolta è passata subito: **la #45 è riuscita** (02:20), APK
+   con le chiavi, run 53059622489. Gli è stato dato il link; in chat non si
+   può mandare, perché la rete della sessione blocca
+   `productionresultssaN.blob.core.windows.net` (la N cambia).
+   **Da tenere d'occhio**: ogni APK privato pesa 48 MB, cancellare i vecchi
+   prima che arrivino a dieci — chiedendoglielo.
 2. **Lui esporta**: Impostazioni → I SUOI DATI → ESPORTA, e controlla che i
    numeri dell'avviso siano quelli giusti.
 3. **Lui crea il repository** vuoto e pubblico (proposto `jarvis-mobile`),
