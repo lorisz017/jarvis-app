@@ -5,57 +5,28 @@ per quella ci sono `README.md` e `STATO_FUNZIONI.md`. Qui stanno le cose che
 altrimenti vivrebbero solo nella conversazione, e che si perdono quando la
 conversazione viene compattata.
 
-## ⭐ DA LEGGERE PER PRIMO — a che punto siamo (31 dicembre)
+## ⭐ DA LEGGERE PER PRIMO — il lavoro si è spostato (1° gennaio 2027)
 
-Scritto perché lui l'ha chiesto prima di una compattazione. È la parte più
-fresca: dove il resto del file dice altro, vale questa.
+**Questo repository è il VECCHIO.** Si lavora in `lorisz017/jarvis-mobile`
+(clonato in `/home/user/jarvis-mobile`; se non c'è, `add_repo` con accesso
+`push`). **Gli appunti buoni sono nel suo `CLAUDE.md`: leggere quello prima di
+tutto.** Qui sotto resta la storia, e dove i due si contraddicono vale il nuovo.
+Qui non si scrive più codice.
 
-**Il lavoro in corso è l'indipendenza dal fork: "facciamo una pulizia
-totale".** Va in quest'ordine, e un passo non parte se quello prima non è a
-posto:
+Dove si è arrivati, il 1° gennaio:
 
-1. **Build privata #44** da `020e6ef`, nell'app vecchia (stesso pacchetto e
-   stessa firma, si installa sopra). Serve a **esportare i dati**. L'ha
-   chiesta lui, e ha chiesto **l'APK direttamente in chat**: si scarica
-   dagli artifact del repository privato e si manda come file. Contiene le
-   sue chiavi: ricordargli di non inoltrarlo.
-   **La #44 ha compilato ma non ha consegnato l'APK**: spazio degli
-   artifact del repository privato pieno (tetto 500 MB). **Il 1° gennaio,
-   col suo ok, cancellati i 7 vecchi** (restano #41, #42, #43) **e rilanciata
-   come #45** dallo stesso commit. GitHub aggiorna il conto dello spazio in
-   6-12 ore, ma stavolta è passata subito: **la #45 è riuscita** (02:20), APK
-   con le chiavi, run 53059622489. Gli è stato dato il link; in chat non si
-   può mandare, perché la rete della sessione blocca
-   `productionresultssaN.blob.core.windows.net` (la N cambia).
-   **Da tenere d'occhio**: ogni APK privato pesa 48 MB, cancellare i vecchi
-   prima che arrivino a dieci — chiedendoglielo.
-2. **Lui esporta**: Impostazioni → I SUOI DATI → ESPORTA, e controlla che i
-   numeri dell'avviso siano quelli giusti.
-3. **Lui crea il repository** vuoto e pubblico (proposto `jarvis-mobile`),
-   senza README né licenza, e ne dice il nome. Poi si aggiunge alla sessione
-   con `add_repo`, accesso `push`. Da qui non si può creare.
-4. **Nomi**: pacchetto `com.lorisz017.jarvis`, sotto l'icona `J.A.R.V.I.S.`
-   (oggi `jarvis-app`, scritto da az11k). Proposti, e lui ha risposto "va
-   bene, fai tutto ciò": accettati.
-5. **La pulizia**, tutta nel repository nuovo e senza storia vecchia:
-   - via il codice morto e i file suoi (elenco più sotto, in "L'indipendenza"),
-     compresi `.idea/`, `.husky/`, `CHANGELOG.md`, `hello.mp3`, splash;
-   - riscritto quello che serve, logo d'avvio nuovo;
-   - pacchetto e firma nuovi, `versionCode` di nuovo da 1;
-   - via il suo nome da app, README, LICENSE; restano le licenze di React
-     Native ed Expo per i loro file, e il grazie a Mark;
-   - confronto riga per riga col suo ultimo commit, `7d93f43`: deve dare
-     zero, a parte i file del modello Expo.
-6. **La sicurezza, nello stesso giro**: `allowBackup` spento, chiavi cifrate
-   (Keystore), testo di web e schermo trattato come non fidato, conferma
-   delle cancellazioni verificata dal codice e non dal modello, assistente
-   muto a schermo bloccato.
-7. **La firma**: la genera un workflow del repository privato, lui la copia
-   nei Secrets dal telefono (vanno guidati i passaggi). Mai in chat, mai nel
-   codice.
-8. **Build nuova → la installa accanto alla vecchia → IMPORTA → controlla →
-   solo allora disinstalla la vecchia.** Poi, quando lo dice lui, release
-   nuova e addio al repository vecchio, che cancella lui dal browser.
+1. ✅ Dati esportati da lui (nota 49 caratteri, 7 ricordi, 11 messaggi).
+2. ✅ Repository nuovo, codice pulito (confronto con l'autore originale: zero),
+   Android dal modello di Expo, sicurezza, 28 prove automatiche. 4.0.0,
+   `versionCode 1`, pacchetto `com.lorisz017.jarvis`.
+3. ✅ Firma creata nel privato, run 53148026892, impronta che comincia per
+   `81563400`. **L'artifact "firma" scade il 2 gennaio alle 15:55 (ora sua).**
+   Lui deve copiare `FIRMA.txt` nel secret `JARVIS_FIRMA` del privato e di
+   `jarvis-mobile`, e tenerne una copia. Se scade prima, si rilancia *Crea la
+   firma* (finché il secret non c'è, si può) e l'impronta cambia.
+4. Poi: impronta in `strumenti/impronta-firma.txt`, build privata
+   (*J.A.R.V.I.S. Mobile*) **quando la chiede lui**, installa accanto,
+   IMPORTA, controlla, disinstalla la vecchia.
 
 **Ha chiesto test veri alla fine, "anche tu, se riesci"**: quello che si può
 si prova con Node (l'esportazione ha 27 controlli), il resto lo prova lui.
