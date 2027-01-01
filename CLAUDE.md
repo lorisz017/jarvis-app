@@ -20,9 +20,11 @@ posto:
    dagli artifact del repository privato e si manda come file. Contiene le
    sue chiavi: ricordargli di non inoltrarlo.
    **La #44 ha compilato ma non ha consegnato l'APK**: spazio degli
-   artifact del repository privato pieno (10 da 48 MB, tetto 500 MB; dopo
-   aver cancellato, il conto si aggiorna in 6-12 ore). Cancellare i vecchi
-   tenendo i 3 più nuovi: **chiesto a lui, aspettare il sì**. Al suo posto
+   artifact del repository privato pieno (tetto 500 MB). **Il 1° gennaio,
+   col suo ok, cancellati i 7 vecchi** (restano #41, #42, #43) **e rilanciata
+   come #45** dallo stesso commit. GitHub aggiorna il conto dello spazio in
+   6-12 ore: se la #45 fallisce solo su "Pubblica l'APK" è quello, e si
+   rilancia più tardi, senza toccare il codice. Nel frattempo
    gli è stato dato il link all'APK **pubblico** dello stesso commit (run
    53050771754): stessa firma, si installa sopra, ma senza chiavi, quindi
    alla prima apertura chiede quella Gemini. In chat non si è potuto
